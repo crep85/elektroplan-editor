@@ -1081,7 +1081,7 @@ async function folderDlg(){
 function welcomeDlg(){
  openDlg('Willkommen',`<p>Der Elektroplan Editor speichert die Projekte im gemeinsamen OneDrive-Ordner der Firma. So hat jeder auf Handy, Tablet und PC denselben Stand.</p>
  <div class="row"><button class="pri" id="wIn">Mit Microsoft-Firmenkonto anmelden</button></div>
- <div class="row"><button id="wLoc">Ohne Anmeldung, nur auf diesem Gerät</button></div>`);
+ <div class="row"><button id="wLoc">Ohne Anmeldung testen (nur dieses Gerät)</button></div>`);
  $('wIn').onclick=()=>OD.login();$('wLoc').onclick=()=>{lsSet('skipLogin',true);dlg.close();startProjects()};
 }
 async function startProjects(){
