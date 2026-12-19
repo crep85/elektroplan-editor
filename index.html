@@ -296,6 +296,13 @@ const SYM={
  roZS:{n:'Zentral-Rolloschalter',p:[['r',-5,-5,5,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]],['t',7.5,5,4.2,'Z']]},
  dz:{n:'Dämmerungssensor',p:[['c',0,0,4.2],['t',0,0,3.4,'lx'],['l',0,6,0,8.5],['l',0,-6,0,-8.5],['l',6,0,8.5,0],['l',-6,0,-8.5,0],['l',4.3,4.3,6,6],['l',-4.3,-4.3,-6,-6],['l',4.3,-4.3,6,-6],['l',-4.3,4.3,-6,6]]},
  knx:{n:'KNX-Tastsensor',p:[['r',-7,-5,7,5],['t',0,0,4,'KNX']],c:'#0a6e8a'},
+ knx1:{n:'KNX-Tastsensor 1-fach',p:[['r',-7,-5,7,5],['t',0,-1.6,3.2,'KNX'],['t',0,2.6,3.2,'1f']],c:'#0a6e8a'},
+ knx2:{n:'KNX-Tastsensor 2-fach',p:[['r',-7,-5,7,5],['t',0,-1.6,3.2,'KNX'],['t',0,2.6,3.2,'2f']],c:'#0a6e8a'},
+ knx3:{n:'KNX-Tastsensor 3-fach',p:[['r',-7,-5,7,5],['t',0,-1.6,3.2,'KNX'],['t',0,2.6,3.2,'3f']],c:'#0a6e8a'},
+ knx4:{n:'KNX-Tastsensor 4-fach',p:[['r',-7,-5,7,5],['t',0,-1.6,3.2,'KNX'],['t',0,2.6,3.2,'4f']],c:'#0a6e8a'},
+ kbe2:{n:'KNX-Tasterschnittstelle 2-fach',p:[['r',-5.5,-4,5.5,4],['t',0,-1.3,3,'BE'],['t',0,2.2,2.8,'2f']],c:'#0a6e8a'},
+ kbe4:{n:'KNX-Tasterschnittstelle 4-fach',p:[['r',-5.5,-4,5.5,4],['t',0,-1.3,3,'BE'],['t',0,2.2,2.8,'4f']],c:'#0a6e8a'},
+ kbe6:{n:'KNX-Tasterschnittstelle 6-fach',p:[['r',-5.5,-4,5.5,4],['t',0,-1.3,3,'BE'],['t',0,2.2,2.8,'6f']],c:'#0a6e8a'},
  kth:{n:'KNX-Raumtemperaturregler',p:[['r',-7,-5.5,7,5.5],['t',0,0,4,'RTR']],c:'#0a6e8a'},
  kpm:{n:'KNX-Präsenzmelder',p:[['c',0,0,6],['t',0,0,4.2,'PM']],c:'#0a6e8a'},
  kbe:{n:'KNX-Tasterschnittstelle',p:[['r',-5.5,-4,5.5,4],['t',0,0,3.8,'BE']],c:'#0a6e8a'},
@@ -324,7 +331,7 @@ const SYM={
 const GROUPS=[
  ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['sd',{n:4},'4-fach'],['sd',{n:5},'5-fach'],['sd',{n:6},'6-fach'],['sdS',{},'geschaltet'],['sdB',{},'bipasso 10/16 A'],['sdU',{},'universale'],['sd10',{},'10 A (P11)'],['sdUSB',{},'USB A/C'],['sdSU',{},'Schuko + USB'],['sdKD',{},'Klappdeckel'],['sdL',{},'mit Kontrolll.'],['sdUe',{},'Überspannung'],['sdN',{},'Notstrom/USV'],['sdBo',{},'Boden'],['sdC16',{},'CEE 16 A'],['sdC32',{},'CEE 32 A'],['ga'],['ev',{},'Wallbox'],['evD',{},'Wallbox + Daten']]],
  ['Schalter',[['sw'],['sw2'],['swS'],['swW'],['swWS'],['swK'],['swC'],['swT'],['swTS'],['swTW'],['swTL'],['swTZ'],['swZ'],['swSl'],['dim'],['dimT'],['swZt'],['ro',{},'Rollladen-Taster'],['roS',{},'Rollladen-Schalter'],['roZT',{},'Zentral-Rollotaster'],['roZS',{},'Zentral-Rolloschalter'],['bm'],['pmK'],['dz']]],
- ['KNX',[['knx',{},'Tastsensor'],['kth',{},'Raumtemp.-Regler'],['kpm',{},'Präsenzmelder'],['kbe',{},'Tasterschnittst.'],['kdi',{},'Touchpanel']]],
+ ['KNX',[['knx1',{},'Tastsensor 1-fach'],['knx2',{},'Tastsensor 2-fach'],['knx3',{},'Tastsensor 3-fach'],['knx4',{},'Tastsensor 4-fach'],['knx',{},'Tastsensor (alle)'],['kth',{},'Raumtemp.-Regler'],['kpm',{},'Präsenzmelder'],['kbe2',{},'Tasterschnittst. 2-fach'],['kbe4',{},'Tasterschnittst. 4-fach'],['kbe6',{},'Tasterschnittst. 6-fach'],['kbe',{},'Tasterschnittst. (alle)'],['kdi',{},'Touchpanel']]],
  ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['le',{lab:'SE'},'Notleuchte'],['rm']]],
  ['Haustechnik',[['th'],['tv'],['td'],['ap'],['vs'],['kl'],['mo'],['vmc'],['ac']]],
  ['Verteilung',[['pt',{},'Abzweigdose'],['qe'],['dv',{},'Datenvert./Rack'],['mmv',{},'Multimedia-Vert.'],['tr'],['tx']]]
@@ -346,10 +353,14 @@ const KNXM={
   ['SCN-TS1UP.01','Raumtemperatursensor 55'],['SCN-TFS55.01','Raumtemperatur-/Feuchtesensor 55'],['SCN-RTRGW.02','Glas Raumtemperaturregler Smart'],['BE-GT2TW.02','Glastaster II Smart mit Temperatursensor (Regler)'],['BE-TAS55T4.01','Taster Smart 55 mit Temperatur/Feuchte (Regler)']],
  kpm:[['SCN-P360D1.01','Mini Präsenzmelder 360°'],['SCN-P360D3.03','Präsenzmelder 360°, 3 Sensoren'],['SCN-P360K3.03','Präsenzmelder 360°, 3 Sensoren, Konstantlicht'],['SCN-P360D4.03','Präsenzmelder 360°, 4 Sensoren'],['SCN-P360K4.03','Präsenzmelder 360°, 4 Sensoren, Konstantlicht'],
   ['SCN-P360L2.03','Präsenzmelder 360° L2 IP44'],['SCN-P360L3.03','Präsenzmelder 360° L3 TS'],['SCN-G360D3.03','Glaspräsenzmelder 360°, 3 Sensoren'],['PSE-PMC01.01S','Micro Präsenzmelder 360°, Secure'],['BWM-55001.03S','Bewegungsmelder/Automatikschalter 55 (Wand), Secure'],['PSE-B552T01.02S','Bewegungsmelder 2,2 m TS 55, Secure']],
- kbe:[['BE-02001.03S','Tasterschnittstelle 2-fach, potentialfrei, Secure'],['BE-04001.03S','Tasterschnittstelle 4-fach, potentialfrei, Secure'],['BE-02230.03S','Tasterschnittstelle 2-fach, 230 V, Secure']],
+ kbe:[['BE-02001.03S','Tasterschnittstelle 2-fach, potentialfrei, Secure'],['BE-04001.03S','Tasterschnittstelle 4-fach, potentialfrei, Secure'],['BE-06001.03S','Tasterschnittstelle 6-fach, potentialfrei, Secure'],['BE-02230.03S','Tasterschnittstelle 2-fach, 230 V, Secure']],
  kdi:[['GTS-04TS.01S','Glas Touch Smart 4 Zoll, Secure'],['GTS-P4TS.01S','Glas Touch Smart Plus 4 Zoll, Secure'],['BE-GTS06TS.01S','Glas Touch Smart 6 Zoll, Secure'],['BE-GTSP6TS.01S','Glas Touch Smart Plus 6 Zoll, Secure'],['BE-GBZW.01','Glas Bedienzentrale Smart']]
 };
-const knxName=m=>{for(const l of Object.values(KNXM)){const x=l.find(y=>y[0]===m);if(x)return x[1]}return ''};
+/* n-fach = Anzahl Wippen/Tastenpaare (MDT Taster 55: 0x02 = 1 Tastenpaar … 0x08 = 4 Tastenpaare); Taster Light/Glastaster Light: MDT-Bezeichnung n-fach */
+{const F={1:/BE-TA55[PT0]?2\.|TAL-55(01|T1)|GTL[1]/,2:/BE-TA55[PT0]?4\.|TAL-55(02|T2)|GTL[2]/,3:/BE-TA55[PT0]?6\./,4:/BE-TA55[PT0]?8\.|TAL-55(04|T4)|GTL[4]|BE-GT[0T]4W/};
+ for(const f in F)KNXM['knx'+f]=KNXM.knx.filter(x=>F[f].test(x[0])).map(([m,d])=>[m,d.replace(/(\d)-fach/,(a,n)=>/BE-TA55/.test(m)?(n/2)+'-fach ('+n+' Taster)':a)]);
+ for(const f of [2,4,6])KNXM['kbe'+f]=KNXM.kbe.filter(x=>new RegExp('BE-0'+f).test(x[0]));}
+const knxName=m=>{for(const l of Object.values(KNXM).reverse()){const x=l.find(y=>y[0]===m);if(x)return x[1]}return ''};
 const SDV=['sdS','sdB','sdU','sd10','sdUSB','sdSU','sdKD','sdL','sdUe','sdN','sdBo','sdC16','sdC32'];const isSD=t=>t==='sd'||SDV.includes(t);
 const RED='#d40d0d';
 const col=t=>SYM[t]?.c||RED;
@@ -1015,7 +1026,7 @@ async function exportPDF(){
 }
 
 /* --- DXF R12 für AutoCAD --- */
-const LAY={sdB:'E-STECKDOSE',sdU:'E-STECKDOSE',sd10:'E-STECKDOSE',sdUSB:'E-STECKDOSE',sdSU:'E-STECKDOSE',sdKD:'E-STECKDOSE',sdL:'E-STECKDOSE',sdUe:'E-STECKDOSE',sdN:'E-STECKDOSE',sdBo:'E-STECKDOSE',sdC16:'E-STECKDOSE',sdC32:'E-STECKDOSE',sw2:'E-SCHALTER',swWS:'E-SCHALTER',swC:'E-SCHALTER',swTS:'E-SCHALTER',swTW:'E-SCHALTER',swTL:'E-SCHALTER',swTZ:'E-SCHALTER',swZ:'E-SCHALTER',swSl:'E-SCHALTER',dim:'E-SCHALTER',dimT:'E-SCHALTER',swZt:'E-SCHALTER',pmK:'E-SCHALTER',dv:'E-VERTEILUNG',mmv:'E-VERTEILUNG',sdS:'E-STECKDOSE',evD:'E-STECKDOSE',roS:'E-SCHALTER',roZT:'E-SCHALTER',roZS:'E-SCHALTER',dz:'E-SCHALTER',kth:'E-HAUSTECHNIK',kpm:'E-SCHALTER',kbe:'E-SCHALTER',kdi:'E-HAUSTECHNIK',sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',le:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
+const LAY={sdB:'E-STECKDOSE',sdU:'E-STECKDOSE',sd10:'E-STECKDOSE',sdUSB:'E-STECKDOSE',sdSU:'E-STECKDOSE',sdKD:'E-STECKDOSE',sdL:'E-STECKDOSE',sdUe:'E-STECKDOSE',sdN:'E-STECKDOSE',sdBo:'E-STECKDOSE',sdC16:'E-STECKDOSE',sdC32:'E-STECKDOSE',sw2:'E-SCHALTER',swWS:'E-SCHALTER',swC:'E-SCHALTER',swTS:'E-SCHALTER',swTW:'E-SCHALTER',swTL:'E-SCHALTER',swTZ:'E-SCHALTER',swZ:'E-SCHALTER',swSl:'E-SCHALTER',dim:'E-SCHALTER',dimT:'E-SCHALTER',swZt:'E-SCHALTER',pmK:'E-SCHALTER',dv:'E-VERTEILUNG',mmv:'E-VERTEILUNG',sdS:'E-STECKDOSE',evD:'E-STECKDOSE',roS:'E-SCHALTER',roZT:'E-SCHALTER',roZS:'E-SCHALTER',dz:'E-SCHALTER',kth:'E-HAUSTECHNIK',kpm:'E-SCHALTER',kbe:'E-SCHALTER',knx1:'E-SCHALTER',knx2:'E-SCHALTER',knx3:'E-SCHALTER',knx4:'E-SCHALTER',kbe2:'E-SCHALTER',kbe4:'E-SCHALTER',kbe6:'E-SCHALTER',kdi:'E-HAUSTECHNIK',sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',le:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
 const LCOL={'E-STECKDOSE':1,'E-SCHALTER':1,'E-LICHT':30,'E-HAUSTECHNIK':5,'E-VERTEILUNG':6,'E-TEXT':7,'E-HOEHE':8,'E-NOTIZ':40,'E-RAHMEN':9};
 const dxs=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>'\\U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
 function dxf(){
@@ -1359,7 +1370,7 @@ function qePropose(){
  if(has(i=>i.t==='ac'))add('Klima',16,2.5,{zone:'tag'});
  if(has(i=>i.t==='vmc'))add('Lüftung VMC',10,1.5,{zone:'tag'});
  if(has(i=>['mo','ro','roS','roZT','roZS'].includes(i.t)))add('Rollläden',10,1.5,{zone:'nacht'});
- if(has(i=>['vs','kl','td','ap','tv','knx','th','bm','rm','tr'].includes(i.t)))add('Schwachstrom / Sprechanlage',10,1.5,{zone:'tag'});
+ if(has(i=>/^(knx|kbe)/.test(i.t))||has(i=>['vs','kl','td','ap','tv','knx','th','bm','rm','tr'].includes(i.t)))add('Schwachstrom / Sprechanlage',10,1.5,{zone:'tag'});
  const A=P.std?.area||rooms.reduce((a,r)=>a+mm2(r),0);
  const minC=A?STD_CIRC(A,L):2;let k=1;while(C.length<minC)add('Reserve '+(k++),16,2.5,{zone:'tag'});
  // zwei FI-Gruppen über Kreuz (Tag-Licht mit Nacht-Steckdosen usw.)
@@ -1370,10 +1381,10 @@ function qePropose(){
  if(L===3)devs.splice(1,0,qeDev('spd',{label:'Überspannungsschutz Typ 2',In:0}));
  const ev=P.items.filter(i=>i.t==='ev'||i.t==='evD');
  if(ev.length){const fe=qeDev('rcd',{label:'FI Wallbox',In:40,typ:'A',note:'Typ A nur mit DC-Fehlerstromerkennung (RDC-DD) in der Wallbox, sonst Typ B'});devs.push(fe);devs.push(qeDev('mcb',{label:'Wallbox',In:32,cs:6,grp:fe.id}))}
- const KT=['knx','kth','kpm','kbe','kdi'];let knx=null;
+ const KT=['knx','knx1','knx2','knx3','knx4','kth','kpm','kbe','kbe2','kbe4','kbe6','kdi'];let knx=null;
  if(P.items.some(i=>KT.includes(i.t))){const rn=it=>{const r=roomOf(it);return r?(r.name||RTN[r.type].split(' (')[0]):''};
   const light=[];if(rooms.length){for(const r of rooms){if(P.items.some(i=>['li','wl'].includes(i.t)&&roomOf(i)===r))light.push('Licht '+(r.name||RTN[r.type].split(' (')[0]))}}
-  else{const n=P.items.filter(i=>i.t==='knx').length;for(let k=1;k<=n;k++)light.push('Licht '+k)}
+  else{const n=P.items.filter(i=>/^knx/.test(i.t)).length;for(let k=1;k<=n;k++)light.push('Licht '+k)}
   const num=(arr,base)=>{const c={};return arr.map(x=>{const b=(base+' '+x).trim();c[b]=(c[b]||0)+1;return b+(arr.filter(y=>(base+' '+y).trim()===b).length>1?' '+c[b]:'')})};
   knx={on:true,light,roll:num(P.items.filter(i=>i.t==='mo').map(rn),'Rollo'),heat:num(P.items.filter(i=>i.t==='kth'&&i.m!=='SCN-RTN55S.01'&&i.m!=='SCN-TS1UP.01'&&i.m!=='SCN-TFS55.01').map(rn),'Heizung')}}
  for(const it of P.items.filter(i=>/^sdC/.test(i.t))){const b=it.t==='sdC32'?32:16;devs.push(qeDev('rcbo',{label:(it.lab||'CEE')+' '+b+' A',In:b,cs:b===32?6:2.5,poles:'3P+N'}))}

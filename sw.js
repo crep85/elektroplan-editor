@@ -1,5 +1,5 @@
 /* Offline-Speicher für die App-Dateien. Pläne liegen in OneDrive, nicht hier. */
-const V='epe-v3';
+const V='epe-v4';
 const SHELL=['./','index.html','config.js','manifest.webmanifest','brand/logo.png','icons/icon-192.png','vendor/msal-browser.min.js','vendor/jspdf.umd.min.js','vendor/jszip.min.js','vendor/pdf.min.js','vendor/pdf.worker.min.js','vendor/exceljs.min.js','verteiler.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('epe-v')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
