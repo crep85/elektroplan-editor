@@ -178,7 +178,8 @@ dialog::backdrop{background:rgba(0,20,10,.45)}
 .lt td,.lt th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .lt svg{width:30px;height:30px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0}
-.dxl{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0}.dxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.dxr small{display:block;color:var(--mut);font-size:12px}.dxr b{overflow-wrap:anywhere;font-size:14px}.dxr select{width:100%}
+.dxpv{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.dxpv canvas{display:block;cursor:crosshair;max-width:100%}
+.dxl{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0}.dxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.dxr small{display:block;color:var(--mut);font-size:12px}.dxr b{overflow-wrap:anywhere;font-size:14px}.dxr select{width:100%}
 @media (max-width:520px){.dxr{grid-template-columns:1fr}}
 .imp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff4e5;border:1px solid #ffb35c;border-radius:10px;padding:8px}.imp span{flex:1 1 100%;font-size:14px}
 .msg{padding:10px 12px;border-radius:10px;background:var(--pink);margin:10px 0;font-size:15px}
@@ -870,11 +871,11 @@ const DXK=[ // Stichwörter in Blockname/Layer → Symbol (DE/IT/EN); Reihenfolg
  [/(?:^|[^a-z])e_([a-z0-9]+)$/i,null],
  [/cee.?32/i,'sdC32'],[/cee.?16|\bcee\b/i,'sdC16'],[/usb/i,'sdUSB'],[/wallbox|ricarica|ladestat|ladesta/i,'ev'],
  [/presa.?tv|tv.?sat|antenn|\bsat\b|\btv\b|\brtv\b/i,'tv'],[/rj.?45|\bdati\b|\blan\b|\bedv\b|netzwerk|daten/i,'td'],[/wlan|wifi|access.?point/i,'ap'],
- [/pavimento|boden.?steck|bodendose/i,'sdBo'],[/bipass/i,'sdB'],[/univers/i,'sdU'],[/presa|steckdos|socket|outlet|schuko|\bsd\b|\bsk\b/i,'sd'],
- [/geräteansch|geraeteansch|punto.?alim/i,'ga'],
+ [/pavimento|boden.?steck|bodendose/i,'sdBo'],[/bipass/i,'sdB'],[/univers/i,'sdU'],[/steckdose.?gesch|geschaltet/i,'sdS'],[/presa|steckdo|socket|outlet|schuko|\bsd\b|\bsk\b/i,'sd'],
+ [/auslass.?(alarm|brand|eib)|sirene|videocam|steigle|alarmme|nottast|tueroef|türöff/i,''],[/geräteansch|geraeteansch|punto.?alim|herd|^auslass$/i,'ga'],[/telefon|datenausl/i,'td'],[/belauss|scheinwe|1x\d+w|notlampe/i,'li'],[/beltast/i,'swTL'],[/aus.?aus/i,'swS'],[/doppel.?wechsel/i,'swWS'],[/aussch/i,'sw'],[/rollosch/i,'roS'],
  [/dimmer/i,'dim'],[/invert|kreuz/i,'swK'],[/deviat|wechsel/i,'swW'],[/tirante|zugtast|zugsch/i,'swTZ'],[/tapparel|rolllad|rollad|rollo|jalous|persian/i,'ro'],
  [/pulsant|taster|push.?b/i,'swT'],[/doppio|serie/i,'swS'],[/interrut|schalter|switch/i,'sw'],
- [/knx/i,'knx'],[/termost|thermost|cronot|\brtr\b/i,'th'],[/fumo|rauch|smoke/i,'rm'],[/presenz|bewegung|\bpir\b|movimen|rivelat/i,'bm'],
+ [/knx|\beib\b/i,'knx'],[/termost|thermost|cronot|\brtr\b/i,'th'],[/fumo|rauch|smoke/i,'rm'],[/presenz|bewegu|\bpir\b|movimen|rivelat/i,'bm'],
  [/emerg|notleucht|sicurez/i,'le'],[/applique|wandleu|wall.?l|parete/i,'wl'],[/luce|lampad|leucht|light|lamp|plafon|deckenl|faretto|spot|punto.?l/i,'li'],
  [/videocit|citof|sprech|intercom|posto.?est/i,'vs'],[/campanel|suoner|klingel|ronzat|gong/i,'kl'],
  [/quadro|centralin|verteil|\bqe\b|\bqg\b|\buv\b|\bhv\b/i,'qe'],[/rack|armadio.?rete/i,'dv'],
@@ -940,29 +941,70 @@ function dxfWalk(D,list,m,lay0,top,prims,syms,depth=0){const {val,num}=D;
     if(top&&syms&&!bn.startsWith('*')){const p=dxAp(M,B.bx,B.by);syms.push({bn,lay:ly,x:p[0],y:p[1],r:Math.atan2(M[1],M[0])*180/Math.PI,M,B})}
     else dxfWalk(D,B.ents,M,ly,false,prims,null,depth+1)}}
  }}
+/* Legenden-Texte (DE/IT, Aufbau der Pernthaler-Pläne) → Symbol; Reihenfolge = Vorrang. '' = nicht übernehmen */
+const DXL=[
+ [/rückstell|rueckstell|überfall|ueberfall|panic|fingerprint|card-system|lautstärke|lautstaerke|leerrohr|potential|equipot|fensterkontakt|türkontakt|tuerkontakt|alarm|haltemagnet|raumnummer|staubsauger|türöffner|tueroeffner|serratura|sirene|videocam|kamera/i,''],
+ [/tastsensor\s*8|8\s*fach.*(eib|knx)/i,'knx'],[/tastsensor\s*4|4\s*fach.*(eib|knx)/i,'knx4'],[/tastsensor\s*3/i,'knx3'],[/tastsensor\s*2|2\s*fach.*(eib|knx)/i,'knx2'],[/tastsensor\s*1/i,'knx1'],[/\beib\b|\bknx\b/i,'knx'],
+ [/rauchmeld|rivelatore.*fumo/i,'rm'],[/bewegungsmeld|rilevator.*mov/i,'bm'],[/präsenz|praesenz/i,'pmK'],[/dämmerung|daemmerung|crepuscol/i,'dz'],
+ [/raumthermostat|thermostat|termostato/i,'th'],
+ [/wechselschalter\s*2\s*fach|doppel.?wechsel|due interruttori dev/i,'swWS'],[/wechsel.*ein.?\/?.?aus|wechsel.*aus/i,'swW'],[/wechselschalter|deviatore/i,'swW'],[/kreuzschalter|invertitore/i,'swK'],
+ [/ein.?\/?.?ausschalter\s*2\s*fach|due interruttori/i,'swS'],[/beleuchtet|luminoso/i,'swC'],[/2\s*polig|bipolare/i,'sw2'],[/serienschalter|in serie/i,'swS'],
+ [/dimmer|regolatore/i,'dim'],[/rolloschalter\s*2|due tap/i,'roS'],[/rolloschalter|comando tap/i,'roS'],[/rollomotor|motore tap/i,'mo'],
+ [/taster\s*bel|pulsante lumin/i,'swTL'],[/zugtaster|tirante/i,'swTZ'],[/klingeltaster|posto esterno|targhetta/i,'kl'],[/glocke|campanello|summer/i,'kl'],[/nottaster|emergenza/i,'swT'],[/taster|pulsante/i,'swT'],
+ [/schlüsselschalter|schluesselschalter|chiave/i,'swSl'],[/ein.?\/?.?ausschalter|interruttore unipol|ausschalter/i,'sw'],
+ [/cee/i,'sdC16'],[/antennen|presa antenna|\btv\b/i,'tv'],[/telefon|datensteckdose|presa dati|presa telefono|rj45/i,'td'],
+ [/steckdosenkombination|combinazione/i,'sd'],[/steckdose geschaltet|presa controllata/i,'sdS'],[/stabilisiert|stabilizz|usv/i,'sdN'],[/bodendose|pavimento/i,'sdBo'],
+ [/händetrockner|haendetrockner|asciugat|küchenanschl|kuechenanschl|anschlu(ss|ß)dose|230\s*v anschl|attacco 230|allgemeiner auslass|carico generale|herd/i,'ga'],[/steckdose|presa/i,'sd'],
+ [/ventilator|aspira/i,'vmc'],[/sprechanlage|citofono/i,'vs'],[/lautsprecher|altoparl/i,''],
+ [/notlampe|notleucht|emergenz/i,'le'],[/wandlampe|wandleucht|a parete|applique/i,'wl'],[/deckenauslass|lichtpunkt|punto luce|scheinwerfer|proiettore|einbaustrahler|faretto|leuchte|lampada/i,'li']
+];
+function dxlGuess(t){if(!t)return null;for(const [re,v] of DXL)if(re.test(t))return v;return null}
 async function dxfToProject(txt,opt={}){
- const D=dxfParse(txt);if(!Object.keys(D.blocks).length&&!D.ents.length)throw new Error('Keine gültige DXF-Datei (bitte als ASCII-DXF speichern).');
+ const D=dxfParse(txt);if(!Object.keys(D.blocks).length&&!D.ents.length)throw new Error('Keine gültige Zeichnung (bitte als ASCII-DXF speichern).');
  const prims=[],syms=[];dxfWalk(D,D.ents,[1,0,0,1,0,0],'',true,prims,syms);
- // Blockgröße: große Blöcke (Möbel, Grundriss-Teile) nicht als Symbol vorschlagen
  const bsz={};const bSize=bn=>{if(bsz[bn]!==undefined)return bsz[bn];const B=D.blocks[bn],pr=[];dxfWalk(D,B.ents,[1,0,0,1,0,0],'',false,pr,null,1);let a=1/0,b=-1/0,c=1/0,d=-1/0;
   for(const p of pr)for(const q of p.p){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}return bsz[bn]=isFinite(a)?Math.max(b-a,d-c):0};
- const groups={};for(const s of syms){const g=groups[s.bn]=groups[s.bn]||{bn:s.bn,lay:s.lay,n:0,list:[],size:0};g.n++;g.list.push(s);g.size=Math.max(g.size,bSize(s.bn)*Math.hypot(s.M[0],s.M[1]))}
- // Einheit
- const allx=[],ally=[];for(const p of prims)for(const q of p.p){if(isFinite(q[0])&&isFinite(q[1])){allx.push(q[0]);ally.push(q[1])}}for(const s of syms){allx.push(s.x);ally.push(s.y)}
- if(allx.length<2)throw new Error('In der DXF wurden keine Zeichnungselemente gefunden.');
- allx.sort((a,b)=>a-b);ally.sort((a,b)=>a-b);const Q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*f)))];
- let x0=Q(allx,0.003),x1=Q(allx,0.997),y0=Q(ally,0.003),y1=Q(ally,0.997);const ext=Math.max(x1-x0,y1-y0)||1;
+ const groups={};for(const s of syms){const g=groups[s.bn]=groups[s.bn]||{bn:s.bn,lay:s.lay,n:0,list:[],size:0};g.n++;g.list.push(s);s.sz=bSize(s.bn)*Math.hypot(s.M[0],s.M[1]);g.size=Math.max(g.size,s.sz)}
+ // Vorschau: alles (auch Blöcke) zeichnen
+ const all=prims.slice();for(const s of syms)dxfWalk(D,s.B.ents,s.M,s.lay,false,all,null,1);
+ const xs=[],ys=[];for(const p of all)for(const q of p.p){if(isFinite(q[0])&&isFinite(q[1])){xs.push(q[0]);ys.push(q[1])}}for(const s of syms){xs.push(s.x);ys.push(s.y)}
+ if(xs.length<2)throw new Error('In der Zeichnung wurden keine Elemente gefunden.');
+ xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const Q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*f)))];
+ const ext0=[Q(xs,0.002),Q(ys,0.002),Q(xs,0.998),Q(ys,0.998)],ext=Math.max(ext0[2]-ext0[0],ext0[3]-ext0[1])||1;
+ // Einheit: $INSUNITS, sonst so wählen, dass die Zeichnung 4–200 m groß ist
  const iu=D.hdr.$INSUNITS?+D.hdr.$INSUNITS[0]:0,UM={1:25.4,2:304.8,4:1,5:10,6:1000};
- const unit=opt.unit&&opt.unit!=='auto'?+opt.unit:(UM[iu]||(ext>2500?1:ext>250?10:1000)); // mm je Zeichnungseinheit
+ const ok=u=>{const m=ext*u/1000;return m>=4&&m<=250},score=u=>Math.abs(Math.log(ext*u/1000/25));
+ let unit=UM[iu]&&ok(UM[iu])?UM[iu]:[1,10,1000].sort((a,b)=>score(a)-score(b))[0];
+ // Plausibilität über die Größe der Elektro-Symbole (gezeichnet meist 10–80 cm groß)
+ {const sz=Object.values(groups).filter(g=>dxfGuess(g.bn,g.lay)&&g.size>0).flatMap(g=>g.list.map(s=>s.sz)).filter(v=>v>0).sort((a,b)=>a-b);
+  if(sz.length>=3){const md=sz[sz.length>>1],fit=u=>md*u>=80&&md*u<=900&&ext*u/1000>=3&&ext*u/1000<=400;
+   if(!fit(unit)){const alt=[1,10,1000].filter(fit).sort((a,b)=>Math.abs(Math.log(md*a/300))-Math.abs(Math.log(md*b/300)))[0];if(alt)unit=alt}}}
+ if(opt.unit&&opt.unit!=='auto')unit=+opt.unit;
+ // Legende erkennen: viele Blöcke untereinander in einer Spalte (gleiches x), meist mit Text rechts daneben
+ const tol=ext*0.003,cols={};for(const s of syms){const k=Math.round(s.x/tol);(cols[k]=cols[k]||[]).push(s)}
+ for(const k in cols){const c=(cols[k]||[]).concat(cols[+k+1]||[]);if(c.length>=6&&new Set(c.map(s=>s.bn)).size>=4)c.forEach(s=>s.leg=1)}
+ const texts=prims.filter(p=>p.k==='t');
+ for(const s of syms)if(s.leg){let best=null,bs=1/0;const dyMax=Math.max(s.sz*0.8,ext*0.002);
+  for(const t of texts){const dx=t.p[0][0]-s.x,dy=Math.abs(t.p[0][1]-s.y);if(dx>0&&dx<ext*0.04&&dy<dyMax){const sc=dy*4+dx;if(sc<bs){bs=sc;best=t}}}if(best)s.lt=best.s}
  const memo=lsGet('dxfMap')||{};
- const G=Object.values(groups).sort((a,b)=>b.n-a.n);
- for(const g of G){const big=g.size*unit>1500;g.t=memo[g.bn]!==undefined?memo[g.bn]:(big?'':dxfGuess(g.bn,g.lay));g.big=big}
- if(G.length&&opt.mapUI){const ok=await opt.mapUI(G,{unit,iu});if(!ok)throw new Error('Abgebrochen')}
- for(const g of G)memo[g.bn]=g.t;lsSet('dxfMap',memo);
+ const G=Object.values(groups);for(const g of G){g.nLeg=g.list.filter(s=>s.leg).length;g.nPlan=g.n-g.nLeg;const lts=[...new Set(g.list.filter(s=>s.lt).map(s=>s.lt))];g.lt=lts.length===1?lts[0]:''}
+ G.sort((a,b)=>b.nPlan-a.nPlan||b.n-a.n);
+ for(const g of G){g.big=g.size*unit>1200;const lg=dxlGuess(g.lt);g.t=memo[g.bn]!==undefined?memo[g.bn]:(g.big?'':lg!==null?lg:(dxlGuess(g.bn)??dxfGuess(g.bn,g.lay)))}
+ // Plan-Ausschnitt vorschlagen: Bereiche durch Lücken trennen, den mit den meisten Symbolen (ohne Legende) wählen
+ let crop=null;{const nb=240,[ax,ay,bx,by]=ext0,occ=new Array(nb).fill(0),bin=x=>Math.max(0,Math.min(nb-1,Math.floor((x-ax)/(bx-ax)*nb)));
+  for(const p of all){if(p.p.length===1){occ[bin(p.p[0][0])]++;continue}for(let j=1;j<p.p.length;j++){let a=bin(p.p[j-1][0]),b=bin(p.p[j][0]);if(a>b)[a,b]=[b,a];for(let i=a;i<=b;i++)occ[i]++}}
+  const segs=[];let st=-1;for(let i=0;i<=nb;i++){const f=i<nb&&occ[i]>0;if(f&&st<0)st=i;if(!f&&st>=0){segs.push([st,i-1]);st=-1}}
+  const mg=[];for(const sg of segs){if(mg.length&&sg[0]-mg[mg.length-1][1]<=Math.ceil(nb*0.012))mg[mg.length-1][1]=sg[1];else mg.push(sg.slice())}
+  if(mg.length>1){const on=s=>!s.leg&&G.find(g=>g.bn===s.bn)?.t;let best=null,bn=-1;
+   for(const sg of mg){const x0=ax+sg[0]/nb*(bx-ax),x1=ax+(sg[1]+1)/nb*(bx-ax),n=syms.filter(s=>on(s)&&s.x>=x0&&s.x<=x1).length;if(n>bn){bn=n;best=[x0,x1]}}
+   if(best&&bn>0){let y0=1/0,y1=-1/0;for(const p of all)for(const q of p.p)if(q[0]>=best[0]&&q[0]<=best[1]){y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}if(isFinite(y0))crop=[best[0],Math.max(ay,y0),best[1],Math.min(by,y1)]}}}
+ const info={unit,iu,ext0,all,syms,crop,legN:syms.filter(s=>s.leg).length,inclLeg:false};
+ if(opt.mapUI){const r=await opt.mapUI(G,info);if(!r)throw new Error('Abgebrochen')}
+ unit=info.unit;for(const g of G)memo[g.bn]=g.t;lsSet('dxfMap',memo);
  const own=G.some(g=>/^E_/i.test(g.bn)&&g.t);
- for(const g of G)if(!g.t)for(const s of g.list)dxfWalk(D,s.B.ents,s.M,s.lay,false,prims,null,1);
- const pad=ext*0.03;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
- const k=Math.min(4200/(x1-x0),4200/(y1-y0),0.4*unit); // max 4200 px, höchstens 4 px je cm
+ for(const g of G)for(const s of g.list)if(!g.t||(s.leg&&!info.inclLeg))dxfWalk(D,s.B.ents,s.M,s.lay,false,prims,null,1);
+ let [x0,y0,x1,y1]=info.crop||ext0;const pad=Math.max(x1-x0,y1-y0)*0.02;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+ const k=Math.min(4200/(x1-x0),4200/(y1-y0),0.4*unit);
  const W=Math.max(200,Math.round((x1-x0)*k)),H=Math.max(200,Math.round((y1-y0)*k));
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);
  const X=x=>(x-x0)*k,Y=y=>(y1-y)*k;c.strokeStyle='#1d1d1d';c.fillStyle='#1d1d1d';c.lineWidth=Math.max(1,Math.max(W,H)/2400);c.lineJoin='round';c.lineCap='round';
@@ -972,10 +1014,11 @@ async function dxfToProject(txt,opt={}){
   else if(p.k==='t'){if(own&&/^E-/.test(p.lay||''))continue;const fh=p.h*k;if(fh<3)continue;c.save();c.translate(X(p.p[0][0]),Y(p.p[0][1]));c.rotate(-p.rot*Math.PI/180);c.font=`${fh.toFixed(1)}px Arial,sans-serif`;
    c.textAlign=p.al===1||p.al===4?'center':p.al===2?'right':'left';c.textBaseline=p.va===3?'top':p.va===2?'middle':'alphabetic';c.fillText(p.s,0,0);c.restore()}}
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const mmpx=unit/k;
- const items=[];for(const g of G)if(g.t)for(const s of g.list){const x=X(s.x),y=Y(s.y);if(x<-50||y<-50||x>W+50||y>H+50)continue;
-  items.push({id:uid(),t:g.t,x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(((-s.r)%360+360)%360),n:1,lab:'',h:null,note:'',imp:1})}
- return {blob,w:W,h:H,mmpx,items,nBg:G.filter(g=>!g.t).reduce((a,g)=>a+g.n,0),unit}}
-/* Zuordnungs-Dialog im Bereich el: Blockname → Symbol */
+ const items=[],szs=[];for(const g of G)if(g.t)for(const s of g.list){if(s.leg&&!info.inclLeg)continue;const x=X(s.x),y=Y(s.y);if(x<0||y<0||x>W||y>H)continue;
+  items.push({id:uid(),t:g.t,x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(((-s.r)%360+360)%360),n:1,lab:'',h:null,note:'',imp:1});if(s.sz>0)szs.push(s.sz*k)}
+ // Symbolgröße an die Symbole der Zeichnung anpassen (Median), sonst ca. 19 cm
+ szs.sort((a,b)=>a-b);let sym=szs.length?szs[szs.length>>1]/1.15:190/mmpx;sym=Math.round(Math.max(190/mmpx,Math.min(190/mmpx*2.5,sym)));
+ return {blob,w:W,h:H,mmpx,items,sym,nBg:G.filter(g=>!g.t).reduce((a,g)=>a+g.n,0),unit}}
 /* DWG → DXF im Browser mit LibreDWG (WebAssembly, GPL-3.0, vendor/libredwg) */
 let LDW=null;
 async function dwgToDxf(buf){
@@ -986,16 +1029,45 @@ async function dwgToDxf(buf){
   if(!M.FS.analyzePath(outF,false).exists)throw new Error('Diese DWG konnte nicht gelesen werden (Fehlercode '+err+'). Bitte in AutoCAD als DXF speichern und die DXF laden.');
   const o=M.FS.readFile(outF);return o.buffer.slice(o.byteOffset,o.byteOffset+o.byteLength)}
  finally{try{M.FS.unlink(inF)}catch(e){}try{M.FS.unlink(outF)}catch(e){}}}
+/* Zuordnungs-Dialog: Ausschnitt wählen, Einheit, Blockname → Symbol */
 function dxfMapUI(el){return (G,info)=>new Promise(res=>{
  const opts=t=>`<option value="">– nicht übernehmen (bleibt im Grundriss) –</option>`+Object.keys(SYM).filter(k=>k!=='tx').map(k=>`<option value="${k}"${k===t?' selected':''}>${esc(SYM[k].n)}</option>`).join('');
- const un={1:'Millimeter',10:'Zentimeter',1000:'Meter',25.4:'Zoll',304.8:'Fuß'}[info.unit]||info.unit+' mm';
- el.innerHTML=`<div class="dxmap"><p class="hint"><b>${G.reduce((a,g)=>a+g.n,0)} Blöcke</b> in ${G.length} Arten gefunden (Einheit: ${un}${info.iu?'':' – geschätzt'}). Bitte prüfen, welches Symbol jeder Block ist. Vorschläge kommen aus Blockname und Layer, die Zuordnung wird für die nächste Datei gemerkt.</p>
- <div class="dxl">${G.map((g,i)=>`<div class="dxr"><div><b>${esc(g.bn)}</b><small>${g.n}× · Layer ${esc(g.lay)}${g.big?' · groß (Möbel/Bauteil?)':''}</small></div><select data-g="${i}" aria-label="Symbol für ${esc(g.bn)}">${opts(g.t)}</select></div>`).join('')}</div>
+ const [ex0,ey0,ex1,ey1]=info.ext0,UN=[[1,'Millimeter'],[10,'Zentimeter'],[1000,'Meter'],[25.4,'Zoll']];
+ el.innerHTML=`<div class="dxmap">
+ <p class="hint"><b>1. Ausschnitt:</b> ${info.crop?'Der Plan mit den meisten Symbolen ist vorgewählt (grün).':'Es wird die ganze Zeichnung übernommen.'} Anderen Bereich: mit Finger oder Maus ein Rechteck ziehen.${info.legN?` <b>Legende erkannt</b> (${info.legN} Symbole, grau): sie wird nicht als Symbole übernommen, ihre Texte dienen zur Zuordnung. <label style="display:inline"><input type="checkbox" id="dxLeg"> Legende trotzdem übernehmen</label>`:''}</p>
+ <div class="dxpv"><canvas id="dxCv"></canvas></div><div class="row" style="margin:4px 0 8px"><button id="dxAll">Ganze Zeichnung</button><span class="hint" id="dxSel" style="margin:0;align-self:center"></span></div>
+ <p class="hint"><b>2. Einheit der Zeichnung:</b> <select id="dxU" aria-label="Einheit">${UN.map(([u,n])=>`<option value="${u}"${u===info.unit?' selected':''}>${n}</option>`).join('')}</select> <span id="dxSz"></span></p>
+ <p class="hint"><b>3. Symbole:</b> ${G.reduce((a,g)=>a+g.n,0)} Blöcke in ${G.length} Arten. Welches Symbol ist jeder Block? Die Zuordnung wird für die nächste Datei gemerkt. Große Blöcke (Möbel, Pläne) bleiben im Grundriss.</p>
+ <div class="dxl">${G.map((g,i)=>`<div class="dxr"><div><b>${esc(g.lt?g.lt.split(' - ')[0]:g.bn)}</b><small>${g.nPlan}× im Plan${g.nLeg?' · in Legende':''} · Block ${esc(g.bn)} · ${esc(g.lay)}${g.big?' · groß':''}</small></div><select data-g="${i}" aria-label="Symbol für ${esc(g.bn)}">${opts(g.t)}</select></div>`).join('')}</div>
  <div class="row"><button id="dxNo">Abbrechen</button><button class="pri" id="dxOk">Übernehmen</button></div></div>`;
- el.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{G[+s.dataset.g].t=s.value});
+ const cv=el.querySelector('#dxCv'),box=el.querySelector('.dxpv'),cw=Math.max(280,Math.min(900,box.clientWidth||600)),dw=ex1-ex0,dh=ey1-ey0,sc=cw/dw,ch=Math.max(120,Math.min(520,dh*sc));
+ const s2=Math.min(cw/dw,ch/dh),ox=(cw-dw*s2)/2,oy=(ch-dh*s2)/2,dpr=window.devicePixelRatio||1;
+ cv.width=cw*dpr;cv.height=ch*dpr;cv.style.width=cw+'px';cv.style.height=ch+'px';const c=cv.getContext('2d');
+ const X=x=>ox+(x-ex0)*s2,Y=y=>oy+(ey1-y)*s2,IX=px=>ex0+(px-ox)/s2,IY=py=>ey1-(py-oy)/s2;let sel=info.crop,drag=null;
+ const draw=()=>{c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#fff';c.fillRect(0,0,cw,ch);c.strokeStyle='#444';c.lineWidth=0.6;c.beginPath();
+  for(const p of info.all){if(p.k==='t'||p.p.length<2)continue;c.moveTo(X(p.p[0][0]),Y(p.p[0][1]));for(let j=1;j<p.p.length;j++)c.lineTo(X(p.p[j][0]),Y(p.p[j][1]))}c.stroke();
+  const on=new Set(G.filter(g=>g.t).map(g=>g.bn));for(const s of info.syms)if(on.has(s.bn)){c.fillStyle=s.leg&&!info.inclLeg?'#9aa0a6':'#d40d0d';c.beginPath();c.arc(X(s.x),Y(s.y),2.2,0,7);c.fill()}
+  if(sel){const a=X(sel[0]),b=Y(sel[3]),w=X(sel[2])-a,h=Y(sel[1])-b;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,cw,ch);c.clearRect(a,b,w,h);
+   c.save();c.beginPath();c.rect(a,b,w,h);c.clip();c.globalAlpha=1;c.restore();c.strokeStyle='#00a86b';c.lineWidth=2.5;c.strokeRect(a,b,w,h)}};
+ const redraw=()=>{draw();if(sel){/* Ausschnitt hell nachzeichnen */c.save();const a=X(sel[0]),b=Y(sel[3]);c.beginPath();c.rect(a,b,X(sel[2])-a,Y(sel[1])-b);c.clip();c.fillStyle='#fff';c.fillRect(0,0,cw,ch);c.strokeStyle='#222';c.lineWidth=0.7;c.beginPath();
+  for(const p of info.all){if(p.k==='t'||p.p.length<2)continue;c.moveTo(X(p.p[0][0]),Y(p.p[0][1]));for(let j=1;j<p.p.length;j++)c.lineTo(X(p.p[j][0]),Y(p.p[j][1]))}c.stroke();
+  const on=new Set(G.filter(g=>g.t).map(g=>g.bn));for(const s of info.syms)if(on.has(s.bn)){c.fillStyle=s.leg&&!info.inclLeg?'#9aa0a6':'#d40d0d';c.beginPath();c.arc(X(s.x),Y(s.y),2.2,0,7);c.fill()}c.restore()}upd()};
+ const upd=()=>{const r=sel||info.ext0,u=+el.querySelector('#dxU').value;info.unit=u;info.crop=sel;
+  el.querySelector('#dxSz').textContent=`Ausschnitt ca. ${fmt((r[2]-r[0])*u/1000,1)} × ${fmt((r[3]-r[1])*u/1000,1)} m`;
+  const on=new Set(G.filter(g=>g.t).map(g=>g.bn));const n=info.syms.filter(s=>on.has(s.bn)&&(!s.leg||info.inclLeg)&&(!sel||s.x>=sel[0]&&s.x<=sel[2]&&s.y>=sel[1]&&s.y<=sel[3])).length;
+  el.querySelector('#dxSel').textContent=`${n} Symbole ${sel?'im Ausschnitt':'gesamt'}`};
+ const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+ cv.style.touchAction='none';
+ cv.addEventListener('pointerdown',e=>{drag=pos(e);cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const q=pos(e);if(Math.abs(q[0]-drag[0])+Math.abs(q[1]-drag[1])<6)return;
+  sel=[IX(Math.min(drag[0],q[0])),IY(Math.max(drag[1],q[1])),IX(Math.max(drag[0],q[0])),IY(Math.min(drag[1],q[1]))];redraw()});
+ cv.addEventListener('pointerup',()=>{drag=null});
+ el.querySelector('#dxAll').onclick=()=>{sel=null;redraw()};
+ el.querySelector('#dxU').onchange=upd;
+ if(el.querySelector('#dxLeg'))el.querySelector('#dxLeg').onchange=e=>{info.inclLeg=e.target.checked;redraw()};
+ el.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{G[+s.dataset.g].t=s.value;redraw()});
  el.querySelector('#dxOk').onclick=()=>{el.innerHTML='<p class="hint">Plan wird erstellt …</p>';res(true)};el.querySelector('#dxNo').onclick=()=>{el.innerHTML='';res(false)};
- el.scrollIntoView({block:'nearest'})})}
-
+ redraw();el.scrollIntoView({block:'nearest'})})}
 function newProjectDlg(){
  openDlg('Neues Projekt',`<div class="grid2"><div><label for="nJ">Jahr</label><input id="nJ" type="number" inputmode="numeric" value="${new Date().getFullYear()}"></div><div><label for="nR">Projektnummer</label><input id="nR" placeholder="z. B. G2" autocomplete="off"></div></div>
  <div class="grid2"><div><label for="nK">Kunde</label><input id="nK" placeholder="z. B. Greiner Gleirscher"></div><div><label for="nO">Objekt</label><input id="nO" placeholder="z. B. Wohnung EG"></div></div>
@@ -1037,7 +1109,7 @@ function newProjectDlg(){
     cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));w=cv.width;h=cv.height;
    }
    const m=newMeta();
-   const p={...m,name:projName(m),adresse:$('nA').value,bg:{w,h,mmpx},sym:Math.round(mmpx?190/mmpx:Math.max(w,h)/70),items,showH:true};
+   const p={...m,name:projName(m),adresse:$('nA').value,bg:{w,h,mmpx},sym:dx&&dx.sym?dx.sym:Math.round(mmpx?190/mmpx:Math.max(w,h)/70),items,showH:true};
    E.innerHTML='<p class="hint">Wird in OneDrive gespeichert …</p>';
    const id=await store.create(p,blob);dlg.close();openProject(id);
    if(dx)setTimeout(()=>toast(`${items.length} Symbole aus der Zeichnung übernommen. Orange markierte bitte prüfen (antippen → Geprüft).`+(dx.nBg?` ${dx.nBg} Blöcke bleiben im Grundriss.`:''),6500),700);
