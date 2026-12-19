@@ -1856,7 +1856,16 @@ penOnly=!!lsGet('pen');$('bPen').classList.toggle('on',penOnly);
  if(OD.acc&&!OD.base){folderDlg();return}
  startProjects();
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Updates: neue Version wird bei jedem Start und alle 30 min gesucht; sobald sie aktiv ist, lädt die App einmal neu (Projekte sind bereits gespeichert). */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});setInterval(()=>r.update().catch(()=>{}),30*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloaded)return;reloaded=true;
+  const go=async()=>{try{if(typeof dirty!=='undefined'&&dirty)await flush()}catch(e){}location.reload()};
+  const busy=()=>document.querySelector('dialog[open]')||document.getElementById('vsv')?.classList.contains('open');
+  if(busy()){toast('Neue App-Version geladen. Sie wird nach dem Schließen des Fensters aktiv.',6000);const t=setInterval(()=>{if(!busy()){clearInterval(t);go()}},1500)}else go()});
+}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 }
 </script>
