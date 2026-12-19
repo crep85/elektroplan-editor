@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verteiler Studio</title>
+<meta name="claude:search" content="Werkzeug zum Zusammenstellen von Elektroverteilern auf Hutschiene: Geräte wie Hauptschalter, FI, Leitungsschutzschalter und KNX-Geräte in Reihen setzen, maßstäbliche Frontansicht, automatisches Einlinienschema, Stromkreisliste mit Spannungsfall, Phasenverteilung, Stückliste mit Preisen und PDF für den Kunden mit Beschriftungsstreifen. Mit Siemens-Bestellnummern, Normprüfung nach CEI 64-8 und CEI EN 61439 für Wohnungs- und Industrieverteiler, Erkennung oder Abzeichnen eines fertigen Verteilers aus Fotos. Ähnlich wie Programme zur Planung von Unterverteilern oder Quadri elettrici. Eigene Ansichten für Handy, Tablet und PC. MDT-KNX-Aktoren mit Kanalbezeichnungen und Gruppenadressen. Projekte werden in einer gemeinsamen Datenbank für alle Geräte und Kollegen gespeichert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for electricians, exact and calm
+   IDEA an engineering datasheet: the distribution board drawn as built, TE by TE
+   PICTURE the live front view of the board with DIN rails, devices to scale, label strips
+   COLOUR white ground, ink, cobalt #1240e0 strip and accents, pale cobalt zones, alarm red
+   TYPE Space Grotesk 600 for titles, Inter for everything else
+   LAYOUT strip on top; board 60% left + palette/inspector right; tabbed sheets below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0d1020,#e7eaf6);--mute:light-dark(#596075,#9ba4be);--cob:light-dark(#1240e0,#809aff);--pale:light-dark(#eef2ff,#121933);--line:light-dark(#d3d9ea,#273153);--red:light-dark(#cf1d12,#ff7468);--ok:light-dark(#137a3e,#62d595)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+.mute{color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-weight:500;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--cob)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.pal:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.btn.pri{background:var(--cob);color:#fff;border-color:transparent}
+.btn.warn{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:#1240e0;color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(26px,3.4vw,36px)}
+.top .sub{opacity:.85;font-size:15px;margin-top:4px}
+.hl{display:flex;align-items:center;gap:14px}
+.hlogo{height:48px;width:auto;max-width:180px;object-fit:contain;background:#fff;border-radius:8px;padding:5px 8px}
+.top .acts{display:flex;flex-wrap:wrap;gap:8px}
+.top .btn{background:#fff;color:#1240e0;border-color:#fff}
+.top .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.note{font-size:13px;color:var(--mute);padding:6px max(4vw,16px) 0}
+html.emb #b-proj{display:none}
+</style>
+<header class="top">
+  <div class="hl"><img id="h-logo" class="hlogo" alt="Firmenlogo" hidden><div><h1 id="h-title">Verteiler</h1><div class="sub" id="h-sub"></div></div></div>
+  <div class="acts">
+    <button class="btn" id="b-back" hidden>← Zurück zum Plan</button>
+    <button class="btn ghost" id="b-photo">Foto → Plan</button>
+    <button class="btn ghost" id="b-proj">Projekte</button>
+    <button class="btn ghost" id="b-undo" title="Strg+Z">Rückgängig</button>
+    <button class="btn ghost" id="b-lbl">Etiketten Brother</button>
+    <button class="btn ghost" id="b-dxf">AutoCAD (DXF)</button>
+    <button class="btn" id="b-pdf">PDF für Kunden</button>
+    <select class="btn ghost vsel" id="v-mode" aria-label="Ansicht wählen"><option value="auto">Ansicht: automatisch</option><option value="handy">Ansicht: Handy</option><option value="tablet">Ansicht: Tablet</option><option value="pc">Ansicht: Windows-PC</option></select>
+  </div>
+</header>
+<div class="note" id="sample-note"></div>
+<div class="note" id="sync" aria-live="polite"></div>
+
+<style>
+.encbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;font-size:15px}
+.encbar .lab{color:var(--mute);font-size:13px}
+.encbar .sq{min-width:44px;padding:0;font-size:20px;line-height:1}
+.encbar b{min-width:1.6em;text-align:center;font:600 20px "Space Grotesk",Inter,sans-serif}
+.encbar select,.encbar input{min-height:44px;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.work{display:grid;gap:20px;padding:14px max(4vw,16px) 8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.work{grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);align-items:start}}
+.figs{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:10px;align-items:baseline}
+.figs b{font:600 24px/1 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute);margin-left:4px}
+.figs .bad b{color:var(--red)}
+.sheet{background:var(--pale);border-radius:12px;padding:clamp(8px,1.6vw,18px)}
+.sheet svg{display:block;width:100%;height:auto;max-height:72vh;cursor:pointer;user-select:none}
+.rowbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:14px}
+.chip{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.chip.on{background:var(--cob);color:#fff;border-color:transparent}
+.side{display:grid;gap:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font-size:20px;margin-bottom:10px}
+.palg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.pal{hyphens:auto;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-align:center;font-size:13px;line-height:1.2;min-height:44px}
+.pal:hover{border-color:var(--cob);background:var(--pale)}
+.pal svg{height:44px;width:auto;margin-bottom:4px}
+.pal small{color:var(--mute);font-size:13px}
+.ih{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.f.wide{grid-column:1/-1}
+.f input,.f select{min-height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.iacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.iacts .btn{padding:0 11px}
+</style>
+<main class="work">
+  <section>
+    <div class="figs" id="figs"></div>
+    <div class="encbar" id="encbar">
+      <span class="lab">Reihen</span><button class="btn sq" data-enc="r-" aria-label="Reihe weniger">−</button><b id="enc-r">3</b><button class="btn sq" data-enc="r+" aria-label="Reihe mehr">+</button>
+      <span class="lab">TE pro Reihe</span><select id="enc-te" aria-label="TE pro Reihe"><option>8</option><option>12</option><option>13</option><option>18</option><option>24</option><option>33</option><option>36</option><option>42</option><option>48</option><option>54</option><option>60</option><option>72</option><option value="x">andere …</option></select><input id="enc-tex" type="number" min="4" max="96" step="1" hidden aria-label="TE pro Reihe frei" style="width:5em">
+      <span class="mute" id="enc-sum"></span>
+    </div>
+    <div class="sheet"><div id="front"></div></div>
+    <div class="rowbar" id="rowbar"></div>
+    <p class="kb mute" style="font-size:13px;margin:8px 0 0">Tastatur: Gerät anklicken, dann Pfeil links/rechts verschiebt, Entf löscht, Strg+Z macht rückgängig.</p>
+    <div class="box" id="tracebar" hidden style="margin-top:12px"></div>
+  </section>
+  <aside class="side">
+    <div class="box"><h2>Gerät einfügen</h2>
+      <div class="cats" id="cats"></div>
+      <input id="cq" class="cq" type="search" placeholder="Suchen, z. B. C16, 4P 40A, 5SY6216" aria-label="Produkte suchen">
+      <div id="cfil"></div>
+      <div id="clist" class="clist"></div>
+      <div class="palg" id="pal" hidden></div>
+    </div>
+    <div class="box"><h2>Eigenschaften</h2><div id="insp"></div></div>
+  </aside>
+</main>
+
+<style>
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.cats .chip,.fil .chip{flex:none;min-height:36px;font-size:14px}
+.cq{width:100%;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.fil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mute)}
+.fil span{min-width:5.5em}
+.clist{max-height:min(420px,55vh);overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.ci:hover,.ci:focus-visible{background:var(--pale)}
+.ci b{font-size:15px}.ci small{color:var(--mute);font-size:13px}.ci em{font-style:normal;color:var(--cob);font-weight:600;white-space:nowrap;align-self:center;grid-row:1/3;grid-column:2}
+.cmore{padding:10px 12px;font-size:13px;color:var(--mute)}
+</style>
+<style>
+.lower{padding:10px max(4vw,16px) 48px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab{flex:none;min-height:44px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;font-weight:500;white-space:nowrap;color:var(--mute)}
+.tab.on{color:var(--ink);border-bottom-color:var(--cob)}
+.pane{display:none}.pane.on{display:block}
+.scroll{overflow-x:auto}
+.sld svg{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover{background:var(--pale)}
+tr.sel{background:var(--pale)}
+.red{color:var(--red);font-weight:600}
+.cols2{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.ph{display:grid;grid-template-columns:2.4em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.ph i{display:block;height:18px;background:var(--cob);border-radius:3px}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk li::before{content:"";width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--mute)}
+.chk li.w::before{background:var(--red)}
+.chk li.o::before{background:var(--ok)}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;max-width:420px;margin:14px 0 0 auto;font-size:15px}
+.tot b{font-size:18px}
+td input{min-height:40px;width:7.5em;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right}
+.pform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));max-width:980px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
+</style>
+<section class="lower">
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-p="sld">Einlinienschema</button>
+    <button class="tab" data-p="circ">Stromkreise</button>
+    <button class="tab" data-p="bom">Stückliste</button>
+    <button class="tab" data-p="chk">Prüfung</button>
+    <button class="tab" data-p="knx">KNX</button>
+    <button class="tab" data-p="proj">Projektdaten</button>
+  </nav>
+  <div class="pane on" id="p-sld"><div class="scroll sld" id="sld"></div><p class="mute" style="font-size:13px">Zuordnung automatisch: Jedes Gerät hängt am FI links davon in derselben Reihe, sonst am Hauptschalter. Unter Eigenschaften → Vorgeschaltet lässt sich das ändern.</p></div>
+  <div class="pane" id="p-circ"><div class="cols2"><div class="scroll" id="circ"></div><div><div class="box" id="zl" style="margin-bottom:18px"></div><button class="btn" id="b-cabok" style="margin-bottom:16px">Alle offenen Querschnitte bestätigen</button><h3 style="font-size:20px">Phasenbelastung</h3><div id="phases"></div><button class="btn" id="b-bal" style="margin-top:8px">Phasen automatisch verteilen</button><p class="mute" style="font-size:13px">Ib mit cos φ 0,9, Spannungsfall Kupfer (56 m/Ω·mm²) ab Verteiler. Grenzwert 4 % nach CEI 64-8 Art. 525, inklusive Zuleitung.</p></div></div></div>
+  <div class="pane" id="p-bom"><div class="scroll" id="bom"></div></div>
+  <div class="pane" id="p-chk"><div class="cols2"><div><h3 style="font-size:20px">Normprüfung CEI 64-8 · CEI 23-51 · CEI EN 61439</h3><ul class="chk" id="cei"></ul><p class="mute" style="font-size:13px">Automatische Prüfung der planbaren Punkte. Ersetzt nicht die Prüfungen vor Ort (Isolationswiderstand, Schleifenimpedanz, FI-Auslösung) und die Dichiarazione di conformità nach DM 37/08.</p></div><div><h3 style="font-size:20px">Weitere Hinweise</h3><ul class="chk" id="chk"></ul></div></div></div>
+  <div class="pane" id="p-knx"><div class="iacts" style="margin:0 0 12px"><button class="btn" id="b-pa">Physikalische Adressen vergeben</button><button class="btn" id="b-ets">Import-Datei für ETS</button><button class="btn" id="b-gacsv">Liste für Excel (CSV)</button></div><div class="scroll" id="knx"></div><p class="mute" style="font-size:13px">Zeile antippen, um den Aktor zu bearbeiten. Ungültige Adressen sind rot. DPT sind Standardwerte je Aktortyp, in der ETS nach der Parametrierung prüfen. Die ETS-Datei ist eine CSV im Format 1/1 (Trennzeichen Semikolon, UTF-8) für Gruppenadressen → Importieren; beim ersten Mal an einem Testprojekt ausprobieren.</p></div>
+  <div class="pane" id="p-proj">
+    <form class="pform" id="pform" onsubmit="return false">
+      <label class="f"><span>Kunde</span><input id="p-kunde" data-k="kunde"></label>
+      <label class="f"><span>Anlage / Adresse</span><input id="p-ort" data-k="ort"></label>
+      <label class="f"><span>Verteiler-Bezeichnung</span><input id="p-vert" data-k="vert"></label>
+      <label class="f"><span>Erstellt von (Firma)</span><input id="p-firma" data-k="firma"></label>
+      <label class="f"><span>Techniker (Ersteller)</span><input id="p-tech" data-k="tech" placeholder="Vor- und Nachname" autocomplete="name"></label>
+      <label class="f"><span>Speichern in der Datenbank</span><select id="p-sh" data-k="sh"><option value="1">Für alle (Kollegen sehen es)</option><option value="0">Privat (nur ich)</option></select></label>
+      <label class="f"><span>Datum</span><input id="p-datum" type="date" data-k="datum"></label>
+      <label class="f"><span>Netz</span><select id="p-netz" data-k="netz"><option value="3P">3/N/PE 400 V</option><option value="1P">1/N/PE 230 V</option></select></label>
+      <label class="f"><span>Reihen</span><select id="p-rows" data-k="rows"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>10</option><option>12</option></select></label>
+      <label class="f"><span>TE pro Reihe</span><select id="p-te" data-k="te"><option>8</option><option>12</option><option>13</option><option>18</option><option>24</option><option>33</option><option>36</option><option>42</option><option>48</option><option>54</option><option>60</option><option>72</option></select></label>
+      <label class="f"><span>Raster Beschriftung</span><select id="p-pitch" data-k="pitch"><option value="18">18 mm (Siemens)</option><option value="17.5">17,5 mm</option></select></label>
+      <label class="f"><span>Etikettenband Brother</span><select id="p-tape" data-k="tape"><option value="9">9 mm</option><option value="12">12 mm</option><option value="18">18 mm</option><option value="24">24 mm</option></select></label>
+      <label class="f"><span>Anlagentyp / Norm</span><select id="p-typ" data-k="typ"><option value="wohn">Wohnung (CEI 64-8 Kap. 37, CEI 23-51)</option><option value="gew">Gewerbe, Laienbedienung (CEI EN 61439-3)</option><option value="ind">Industrie, Schaltanlage (CEI EN 61439-2)</option></select></label>
+      <label class="f"><span>Ik am Verteiler (kA)</span><input id="p-ik" type="number" min="0" step="0.5" data-k="ik" placeholder="z. B. 6 oder 10"></label>
+      <label class="f"><span>Bemessungsstrom InA (A)</span><input id="p-ina" type="number" min="0" step="1" data-k="ina" placeholder="leer = Einspeisung"></label>
+      <label class="f"><span>Schutzart</span><select id="p-ip" data-k="ip"><option>IP30</option><option>IP40</option><option>IP41</option><option>IP43</option><option>IP54</option><option>IP55</option><option>IP65</option></select></label>
+      <label class="f"><span>Innere Unterteilung</span><select id="p-form" data-k="form"><option value="1">Form 1</option><option value="2a">Form 2a</option><option value="2b">Form 2b</option><option value="3a">Form 3a</option><option value="3b">Form 3b</option><option value="4a">Form 4a</option><option value="4b">Form 4b</option></select></label>
+      <label class="f"><span>Wohnfläche (m²)</span><input id="p-fl" type="number" min="0" step="1" data-k="fl"></label>
+      <label class="f"><span>Livello (Ausstattung)</span><select id="p-liv" data-k="liv"><option value="1">Livello 1 (Basis)</option><option value="2">Livello 2 (Standard)</option><option value="3">Livello 3 (Domotik)</option></select></label>
+      <label class="f"><span>Geräte-Hersteller</span><select id="p-brand" data-k="brand"><option value="siemens">Siemens (mit Bestellnummern)</option><option value="neutral">Herstellerneutral</option></select></label>
+      <label class="f"><span>PDF-Sprache</span><select id="p-lang" data-k="lang"><option value="de">Deutsch</option><option value="it">Italiano</option></select></label>
+      <label class="f"><span>MwSt. / IVA (%)</span><input id="p-vat" type="number" step="1" data-k="vat"></label>
+    </form>
+    <h3 style="font-size:20px;margin:26px 0 10px">Firmendaten (für alle Projekte und PDFs)</h3>
+    <form class="pform" id="cform" onsubmit="return false">
+      <label class="f"><span>Firma</span><input id="c-name" data-c="name"></label>
+      <label class="f"><span>Adresse</span><input id="c-adr" data-c="adr"></label>
+      <label class="f"><span>Telefon</span><input id="c-tel" data-c="tel" inputmode="tel"></label>
+      <div class="f"><span>Firmenlogo (PNG, JPG oder SVG)</span><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="btn" style="display:inline-flex;align-items:center">Logo wählen<input type="file" id="f-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label><button type="button" class="btn warn" id="b-logo-del" hidden>Eigenes Logo entfernen</button><img id="c-logo-prev" alt="Logo-Vorschau" hidden style="height:44px;max-width:160px;object-fit:contain;border:1px solid var(--line);border-radius:6px;padding:3px;background:#fff"></div></div>
+    </form>
+    <div class="iacts" style="margin-top:18px">
+      <button class="btn" id="b-json">Projekt als JSON sichern</button>
+      <label class="btn" style="display:inline-flex;align-items:center">JSON laden<input type="file" id="f-json" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="mute" style="font-size:13px">Projekte werden in diesem Browser gespeichert. Für ein anderes Gerät als JSON sichern und dort laden.</p>
+  </div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:14px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px}
+.pl{list-style:none;padding:0;margin:12px 0}
+.pl li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;display:none;z-index:10;max-width:90vw}
+.toast.on{display:block}
+</style>
+<div class="ov" id="ov"><div class="dlg"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px">Projekte</h2><button class="btn" id="b-close">Schließen</button></div><ul class="pl" id="plist"></ul><div class="iacts"><button class="btn pri" id="b-new">Neues Projekt</button><button class="btn" id="b-dup">Aktuelles duplizieren</button><button class="btn" id="b-sample">Beispiel Wohnung</button><button class="btn" id="b-sample2">Beispiel Industrie</button></div></div></div>
+<style>
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.thumbs img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.res{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.res ol{padding-left:20px;margin:8px 0}.res li{margin:4px 0;font-size:15px}
+.unsure{color:#c26a00}
+.prog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.prog i{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--cob);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<div class="ov" id="ov2"><div class="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px">Verteiler vom Foto</h2><button class="btn" id="b-close2">Schließen</button></div>
+  <p style="margin:10px 0 0">Fotografiere den fertigen Verteiler möglichst gerade von vorne, mit lesbaren Aufdrucken und Beschriftungen. Bei großen Verteilern ein Foto pro Reihe. Claude erkennt die Geräte und zeichnet daraus den Plan.</p>
+  <p class="mute" id="ph-lim" style="font-size:13px;margin:6px 0 0"></p>
+  <div class="iacts"><label class="btn pri" style="display:inline-flex;align-items:center">Fotos wählen oder aufnehmen<input type="file" id="f-img" accept="image/jpeg,image/png,image/webp" multiple hidden></label></div>
+  <div class="thumbs" id="thumbs"></div>
+  <label class="f wide"><span>Hinweise für die Auswertung (optional)</span><input id="i-hint" placeholder="z. B. Reihe 3 ist KNX, Abgänge mit 2,5 mm²"></label>
+  <div class="iacts"><button class="btn pri" id="b-ana" disabled>Mit Claude auswerten</button><button class="btn" id="b-stop" hidden>Stopp</button><button class="btn" id="b-trace" disabled>Selbst abzeichnen</button></div>
+  <p class="mute" style="font-size:13px;margin:6px 0 0">„Selbst abzeichnen“ funktioniert ohne Claude-Konto und offline: Das Foto liegt halbdurchsichtig über dem Verteiler, du setzt die Geräte mit Schnellknöpfen.</p>
+  <div id="anaout"></div>
+</div></div>
+<style>
+.dm{position:fixed;z-index:11;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;width:240px;display:none}
+.dm.on{display:block}
+.dm h4{margin:2px 4px 8px;font:600 15px Inter,sans-serif}
+.dm button{display:block;width:100%;text-align:left;margin:4px 0}
+@media(max-width:600px){.dm{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}}
+.toast button{margin-left:12px;background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+</style>
+<div class="dm" id="dm" role="menu"><h4 id="dm-t"></h4><button class="btn pri" data-dm="edit">Ändern</button><button class="btn" data-dm="dup">Duplizieren</button><button class="btn warn" data-dm="del">Löschen</button><button class="btn" data-dm="x">Abbrechen</button></div>
+<div class="toast" id="toast"></div>
+<style>
+.vsel{padding:0 10px;appearance:auto}
+.top .vsel{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.vsel option{color:#0d1020;background:#fff}
+.mnav,.kb{display:none}
+.chh,.chr{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.chh{font-size:13px;color:var(--mute);margin-top:4px}
+.chl{display:grid;gap:12px;margin-top:4px}
+.chr{padding-bottom:12px;border-bottom:1px solid var(--line);align-items:end}
+.chr b{grid-row:span 4;align-self:start;padding-top:22px;text-align:center;font:600 17px "Space Grotesk",Inter,sans-serif}
+.cf{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.cf.w{grid-column:2/-1}
+.chr input{min-height:44px;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+
+.chr input.bad{border-color:var(--red);color:var(--red)}
+:root[data-view=pc] .chr input{min-height:36px;font-size:15px}
+.mnav button{min-height:52px;border:0;background:none;font:500 13px Inter,sans-serif;color:var(--mute);cursor:pointer;border-radius:8px}
+.mnav button:active,.mnav button:focus-visible{color:var(--cob);background:var(--pale)}
+/* Handy */
+:root[data-view=handy] .top{padding:10px 12px;gap:8px}
+:root[data-view=handy] .top h1{font-size:22px}
+:root[data-view=handy] .top .sub{font-size:13px}
+:root[data-view=handy] .hlogo{height:36px;max-width:120px;padding:3px 6px}
+:root[data-view=handy] .top .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+:root[data-view=handy] .top .acts>*{min-width:0;white-space:normal;line-height:1.15;padding:0 6px;font-size:14px;text-align:center}
+:root[data-view=handy] .top .vsel{grid-column:1/-1}
+:root[data-view=handy] .cats{flex-wrap:wrap;overflow:visible}
+:root[data-view=handy] .cats .chip{flex:1 1 auto}
+:root[data-view=handy] .tabs{flex-wrap:wrap;overflow:visible;gap:0 2px}
+:root[data-view=handy] .tab{flex:1 1 auto;padding:0 8px;font-size:15px}
+:root[data-view=handy] .rowbar .chip{flex:1 1 auto}
+:root[data-view=handy] .sld svg{width:100%;height:auto}
+:root[data-view=handy] .encbar select{flex:1 1 6em}
+:root[data-view=handy] .pform{grid-template-columns:minmax(0,1fr)}
+:root[data-view=handy] .work{grid-template-columns:minmax(0,1fr);padding:10px 10px 8px;gap:14px}
+:root[data-view=handy] .lower{padding:10px 10px 96px}
+:root[data-view=handy] .sheet{padding:6px}
+:root[data-view=handy] .sheet svg{max-height:none}
+:root[data-view=handy] .figs b{font-size:20px}
+:root[data-view=handy] .fields{grid-template-columns:minmax(0,1fr)}
+:root[data-view=handy] .tabs{position:sticky;top:0;background:var(--bg);z-index:3}
+:root[data-view=handy] .clist{max-height:50vh}
+:root[data-view=handy] .mnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+:root[data-view=handy] .toast{bottom:76px}
+:root[data-view=handy] .dm{left:8px!important;right:8px;top:auto!important;bottom:72px;width:auto}
+/* Tablet */
+:root[data-view=tablet] .work{grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);align-items:start;padding:14px 18px 8px}
+:root[data-view=tablet] .side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
+:root[data-view=tablet] .sheet svg{max-height:62vh}
+:root[data-view=tablet] .clist{max-height:38vh}
+:root[data-view=tablet] .cols2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+:root[data-view=tablet] .lower{padding:10px 18px 48px}
+:root[data-view=tablet] .chip{min-height:44px}
+/* Windows-PC */
+:root[data-view=pc] .work,:root[data-view=pc] .lower{max-width:1720px;margin-inline:auto}
+:root[data-view=pc] .work{grid-template-columns:minmax(0,1fr) minmax(320px,400px);align-items:start}
+:root[data-view=pc] .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+:root[data-view=pc] .sheet svg{max-height:76vh}
+:root[data-view=pc] .cols2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+:root[data-view=pc] .btn{min-height:38px;font-size:14px}
+:root[data-view=pc] .chip{min-height:34px}
+:root[data-view=pc] .f input,:root[data-view=pc] .f select,:root[data-view=pc] .cq,:root[data-view=pc] .encbar select,:root[data-view=pc] .encbar input{min-height:38px;font-size:15px}
+:root[data-view=pc] .encbar .sq{min-width:38px}
+:root[data-view=pc] .ci{padding:7px 12px}
+:root[data-view=pc] .clist{max-height:46vh}
+:root[data-view=pc] .kb{display:block}
+</style>
+<nav class="mnav" id="mnav" aria-label="Bereiche"><button data-go="front">Verteiler</button><button data-go="add">Geräte</button><button data-go="insp">Eigenschaften</button><button data-go="proj">Projektdaten</button></nav>
+
+<script>
+{
+const EMB=new URLSearchParams(location.search).has('embed')&&window.parent!==window;
+if(EMB)document.documentElement.classList.add('emb');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>String(Math.round((+v||0)*100)/100).replace('.',',');
+const eur=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const T={
+ HS:{de:'Hauptschalter',it:'Interruttore generale',k:'F',p:['2','4'],def:{p:'4',a:63}},
+ SPD:{de:'Überspannungsschutz Typ 2',it:'Scaricatore SPD tipo 2',k:'F',p:['1N','3N'],def:{p:'3N'}},
+ FI:{de:'FI-Schutzschalter',it:'Interruttore differenziale',k:'F',p:['2','4'],def:{p:'2',a:40,ma:30,rt:'A'}},
+ LS:{de:'Leitungsschutzschalter',it:'Magnetotermico',k:'F',p:['1N','2','3','3N'],def:{p:'1N',a:16,c:'B',cab:2.5,len:15,kw:2,ph:'L1'}},
+ FILS:{de:'FI/LS-Schalter',it:'Magnetotermico differenziale',k:'F',p:['1N','3N'],def:{p:'1N',a:16,c:'B',ma:30,rt:'A',cab:2.5,len:15,kw:2,ph:'L1'}},
+ SCH:{de:'Installationsschütz',it:'Contattore modulare',k:'K',p:['2','4'],def:{p:'2',a:25}},
+ SST:{de:'Stromstoßschalter',it:'Relè passo-passo',k:'K',def:{}},
+ REL:{de:'Schaltrelais',it:'Relè monostabile',k:'K',def:{}},
+ TLA:{de:'Treppenlichtautomat',it:'Relè luce scale',k:'K',def:{}},
+ ZAE:{de:'Energiezähler',it:'Contatore di energia',k:'P',p:['1N','3N'],def:{p:'1N'}},
+ KNXN:{de:'KNX-Spannungsversorgung',it:'Alimentatore KNX',k:'G',def:{w:4}},
+ KNXA:{de:'KNX-Aktor',it:'Attuatore KNX',k:'A',def:{w:4}},
+ TRF:{de:'Klingeltrafo',it:'Trasformatore campanello',k:'T',def:{}},
+ SD:{de:'Hutschienensteckdose',it:'Presa da guida DIN',k:'X',def:{}},
+ BL:{de:'Blindabdeckung',it:'Copriforo',k:'',def:{}},
+ SON:{de:'Sonstiges Gerät',it:'Altro dispositivo',k:'A',def:{w:2}},
+ MDT:{de:'MDT KNX-Gerät',it:'Dispositivo KNX MDT',k:'A',def:{m:'AKS-0416.03',g:'S'}},
+ LSK:{de:'Kompaktleistungsschalter',it:'Interruttore scatolato',k:'Q',p:['3','4'],def:{p:'3',a:160,icu:36,ser:'3VA1',cab:70,len:20,kw:0,ph:'3P'}},
+ NH:{de:'Sicherungslasttrennschalter',it:'Sezionatore portafusibili',k:'Q',p:['3'],def:{p:'3',a:125,sz:'00',cab:50,len:20,kw:0,ph:'3P'}},
+ MA:{de:'Motorabgang',it:'Partenza motore',k:'Q',p:['3'],def:{p:'3',kw:4,rg:'auto',dol:'1',icu:50,cab:2.5,len:20,ph:'3P'}}
+};
+const PL={'1':'1P','1N':'1P+N','2':'2P','3':'3P','3N':'3P+N','4':'4P'};
+const AS={HS:[25,32,40,63,80,100,125],FI:[16,25,40,63,80],LS:[6,10,13,16,20,25,32,40,50,63],FILS:[6,10,13,16,20,25,32,40],SCH:[20,25,40,63]};
+const CABS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+const ZCABS=[2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+/* Iz Kupfer, PVC, Verlegeart B2, 30 °C, ohne Häufung (Richtwerte): 2 bzw. 3 belastete Adern */
+const IZ1={1.5:16.5,2.5:23,4:30,6:38,10:52,16:69,25:90,35:111,50:133,70:168,95:201,120:232,150:258,185:294,240:344};
+const IZ3={1.5:15.5,2.5:21,4:28,6:36,10:50,16:66,25:84,35:104,50:125,70:160,95:194,120:225,150:260,185:297,240:350};
+AS.LSK=[16,20,25,32,40,50,63,80,100,125,160,200,250,320,400,500,630,800,1000,1250,1600];
+const ICU={'3VA1':[16,25,36,55,70],'3VA2':[55,85,110,150]};
+const NHS={'000':{max:100,dg:'2',w:3,h:142},'00':{max:160,dg:'3',w:6,h:202},'1':{max:250,dg:'4',w:10,h:260},'2':{max:400,dg:'5',w:12,h:290},'3':{max:630,dg:'6',w:14,h:300}};
+const GG=[16,20,25,32,35,40,50,63,80,100,125,160,200,224,250,315,355,400,425,500,630];
+/* Siemens 3RV2 Einstellbereiche (Kennbuchstaben) und passendes Schütz 3RT2, AC 230 V */
+const MRV=[['1AA',1.1,1.6],['1BA',1.4,2],['1CA',1.8,2.5],['1DA',2.2,3.2],['1EA',2.8,4],['1FA',3.5,5],['1GA',4.5,6.3],['1HA',5.5,8],['1JA',7,10],['1KA',9,12.5],['4AA',10,16],['4BA',14,20],['4CA',17,22],['4DA',20,25],['4NA',23,28],['4EA',27,32],['4PA',30,36]];
+const rvOf=i=>{const I=ib(i);if(i.rg&&i.rg!=='auto')return MRV.find(r=>r[0]===i.rg)||MRV[8];return MRV.find(r=>I>=r[1]&&I<=r[2])||MRV.find(r=>r[2]>=I)||MRV[MRV.length-1]};
+const rvArt=r=>((r[0][0]==='1'||r[0]==='4AA')?'3RV2011-':'3RV2021-')+r[0]+'10';
+const rtArt=r=>r[2]<=6.3?'3RT2015-1AP01':r[2]<=10?'3RT2016-1AP01':r[2]<=12.5?'3RT2017-1AP01':r[2]<=16?'3RT2018-1AP01':r[2]<=20?'3RT2025-1AP00':r[2]<=25?'3RT2026-1AP00':r[2]<=32?'3RT2027-1AP00':'3RT2028-1AP00';
+const frame=i=>{const a=+i.a;return a<=100?100:a<=160?160:a<=250?250:a<=400?400:a<=630?630:a<=1000?1000:1600};
+const LSKD={100:[76,130],160:[76,130],250:[105,177],400:[138,248],630:[190,248],1000:[210,270],1600:[210,270]};
+const protI=i=>i.t==='MA'?rvOf(i)[2]:+i.a||0;
+const isMCB=i=>i.t==='LS'||i.t==='FILS';
+const izOf=(i,c)=>(is3(i)?IZ3:IZ1)[c]||0;
+const SCHV={'5TT5810-0':{p:'2',a:25,w:1,de:'2 S, 25 A, 1 TE',it:'2 NA, 25 A, 1 mod.'},'5TT5830-0':{p:'4',a:25,w:2,de:'4 S, 25 A',it:'4 NA, 25 A'},'5TT5831-0':{p:'4',a:25,w:2,de:'3 S + 1 Ö, 25 A',it:'3 NA + 1 NC, 25 A'},'5TT5833-0':{p:'4',a:25,w:2,de:'4 Ö, 25 A',it:'4 NC, 25 A'}};
+const LSSER={'5SY6':'5SY6 · 6 kA','5SY4':'5SY4 · 10 kA','5SL6':'5SL6 · 6 kA Basis'};
+const LET={SCH:'K',SST:'SST',REL:'R',TLA:'t',TRF:'~',ZAE:'kWh',KNXN:'NT',KNXA:'KNX',SD:'SD',SON:'G',MDT:'KNX'};
+/* MDT KNX Reiheneinbaugeräte: Breite TE und Kanäle laut MDT-Datenblättern */
+const MDTM={
+ 'STV-0160.02':{g:'SV',w:2,n:0,de:'Busspannungsversorgung 160 mA'},'STV-0320.02':{g:'SV',w:2,n:0,de:'Busspannungsversorgung 320 mA'},'STV-0640.02':{g:'SV',w:4,n:0,de:'Busspannungsversorgung 640 mA'},'STC-0640.01':{g:'SV',w:4,n:0,de:'Busspannungsversorgung 640 mA mit Diagnose'},'STR-0640.01':{g:'SV',w:6,n:0,de:'Redundante Busspannungsversorgung 640 mA'},
+ 'SCN-IP000.03':{g:'SY',w:2,n:0,de:'IP-Interface mit IP Secure'},'SCN-IP100.03':{g:'SY',w:2,n:0,de:'IP-Router mit IP Secure'},
+ 'AKS-0216.03':{g:'S',w:2,n:2,de:'Schaltaktor 2-fach 16 A, C-Last'},'AKS-0416.03':{g:'S',w:4,n:4,de:'Schaltaktor 4-fach 16 A, C-Last'},'AKS-0816.03':{g:'S',w:6,n:8,de:'Schaltaktor 8-fach 16 A, C-Last'},'AKS-1216.03':{g:'S',w:8,n:12,de:'Schaltaktor 12-fach 16 A, C-Last'},'AKS-1616.03':{g:'S',w:8,n:16,de:'Schaltaktor 16-fach 16 A, C-Last'},'AKS-2016.03':{g:'S',w:12,n:20,de:'Schaltaktor 20-fach 16 A, C-Last'},'AKS-2416.03':{g:'S',w:12,n:24,de:'Schaltaktor 24-fach 16 A, C-Last'},
+ 'AKK-0216.03':{g:'S',w:2,n:2,de:'Schaltaktor kompakt 2-fach 16 A'},'AKK-0416.03':{g:'S',w:2,n:4,de:'Schaltaktor kompakt 4-fach 16 A'},'AKK-0816.03':{g:'S',w:4,n:8,de:'Schaltaktor kompakt 8-fach 16 A'},'AKK-1616.03':{g:'S',w:8,n:16,de:'Schaltaktor kompakt 16-fach 16 A'},'AKK-2416.03':{g:'S',w:12,n:24,de:'Schaltaktor kompakt 24-fach 16 A'},
+ 'AKU-0816.03':{g:'U',w:4,n:8,de:'Universalaktor 8-fach 16 A'},'AKU-1616.03':{g:'U',w:8,n:16,de:'Universalaktor 16-fach 16 A'},'AKU-2416.03':{g:'U',w:12,n:24,de:'Universalaktor 24-fach 16 A'},
+ 'JAL-0210.02':{g:'J',w:2,n:2,de:'Jalousieaktor 2-fach 230 V'},'JAL-0410.02':{g:'J',w:4,n:4,de:'Jalousieaktor 4-fach 230 V'},'JAL-0810.02':{g:'J',w:8,n:8,de:'Jalousieaktor 8-fach 230 V'},'JAL-0410M.02':{g:'J',w:4,n:4,de:'Jalousieaktor 4-fach mit Fahrzeitmessung'},'JAL-0810M.02':{g:'J',w:8,n:8,de:'Jalousieaktor 8-fach mit Fahrzeitmessung'},'JAL-0410D.02':{g:'J',w:4,n:4,de:'Jalousieaktor 4-fach 24 V DC'},'JAL-0810D.02':{g:'J',w:8,n:8,de:'Jalousieaktor 8-fach 24 V DC'},
+ 'AKD-0201.02':{g:'D',w:3,n:2,de:'Dimmaktor 2-fach 250 W'},'AKD-0401.02':{g:'D',w:6,n:4,de:'Dimmaktor 4-fach 250 W'},'AKD-0410V.02':{g:'D',w:4,n:4,de:'Dimmsteuergerät 4-fach 1-10 V'},'AKD-0424R.02':{g:'D',w:4,n:4,de:'LED-Controller 4-Kanal 4/8 A RGBW'},'AKD-0424R2.02':{g:'D',w:2,n:4,de:'LED-Controller 4-Kanal 2/4 A RGBW'},
+ 'AKH-0400.03':{g:'H',w:2,n:4,de:'Heizungsaktor 4-fach 24-230 V'},'AKH-0600.03':{g:'H',w:3,n:6,de:'Heizungsaktor 6-fach 24-230 V'},'AKH-0800.03':{g:'H',w:4,n:8,de:'Heizungsaktor 8-fach 24-230 V'},
+ 'BE-04000.02':{g:'B',w:2,n:4,de:'Binäreingang 4-fach potentialfrei'},'BE-08000.02':{g:'B',w:4,n:8,de:'Binäreingang 8-fach potentialfrei'},'BE-16000.02':{g:'B',w:8,n:16,de:'Binäreingang 16-fach potentialfrei'},'BE-32000.02':{g:'B',w:12,n:32,de:'Binäreingang 32-fach potentialfrei'},'BE-04024.02':{g:'B',w:2,n:4,de:'Binäreingang 4-fach 24 V'},'BE-08024.02':{g:'B',w:4,n:8,de:'Binäreingang 8-fach 24 V'},'BE-16024.02':{g:'B',w:8,n:16,de:'Binäreingang 16-fach 24 V'},'BE-04230.02':{g:'B',w:2,n:4,de:'Binäreingang 4-fach 230 V'},'BE-08230.02':{g:'B',w:4,n:8,de:'Binäreingang 8-fach 230 V'},'BE-16230.02':{g:'B',w:8,n:16,de:'Binäreingang 16-fach 230 V'}};
+const MGN={SV:'Spannungsversorgung',SY:'Systemgeräte',S:'Schaltaktoren',U:'Universalaktoren',J:'Jalousieaktoren',D:'Dimmaktoren',H:'Heizungsaktoren',B:'Binäreingänge'};
+const GL={S:['GA Schalten','GA Status'],U:['GA Schalten / Auf-Ab','GA Status / Stopp'],J:['GA Auf/Ab','GA Stopp/Lamelle'],D:['GA Schalten','GA Dimmwert'],H:['GA Stellgröße','GA Status'],B:['GA Eingang','GA 2. Objekt']};
+const DPT={S:['1.001','1.001'],U:['1.001','1.001'],J:['1.008','1.007'],D:['1.001','5.001'],H:['5.001','1.001'],B:['1.001','1.001']};
+const NOTE={S:'z. B. Schließer, Treppenlicht 3 min',U:'z. B. Schalten oder Jalousie, Fahrzeit',J:'z. B. Rollo, Fahrzeit 30 s',D:'z. B. LED, Grundhelligkeit 10 %',H:'z. B. stromlos zu, PWM 15 min',B:'z. B. Taster, Fensterkontakt'};
+const paBad=v=>!!v&&!/^(1[0-5]|[0-9])\.(1[0-5]|[0-9])\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$/.test(v);
+const hasPA=i=>i.t==='MDT'&&!/^STV-/.test(i.m||'');
+const dpst=d=>'DPST-'+d.split('.').map(Number).join('-');
+const ROOMS=['Wohnen','Essen','Küche','Bad','WC','Schlafen','Kinder 1','Kinder 2','Gang','Eingang','Abstellraum','Technik','Büro','Balkon','Terrasse','Garten','Garage','Keller','Außen'];
+const CHSUG=['Licht Wohnen','Licht Essen','Licht Küche','Licht Bad','Licht WC','Licht Schlafen','Licht Kinder','Licht Gang','Licht Eingang','Licht Abstellraum','Licht Außen','Licht Balkon','Steckdose geschaltet','Rollo Wohnen','Rollo Küche','Rollo Schlafen','Rollo Kinder','Rollo Bad','Jalousie','Markise','Heizung Wohnen','Heizung Küche','Heizung Bad','Heizung Schlafen','Heizung Kinder','Bodenheizung','Lüftung','Klima','Pumpe','Taster','Fensterkontakt','Bewegungsmelder','Reserve'];
+const chL=k=>k<26?String.fromCharCode(65+k):'A'+String.fromCharCode(39+k);
+const gaBad=v=>!!v&&!/^([0-9]|[12][0-9]|3[01])\/[0-7]\/([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])$/.test(v);
+function chFix(it){const n=(MDTM[it.m]||{}).n||0;it.ch=Array.isArray(it.ch)?it.ch:[];while(it.ch.length<n)it.ch.push({l:'',g1:'',g2:''})}
+function gaSeq(it){const n=(MDTM[it.m]||{}).n||0;chFix(it);['g1','g2'].forEach(f=>{const s=it.ch[0]&&it.ch[0][f];if(!s||gaBad(s))return;const p=s.split('/').map(Number);for(let k=1;k<n;k++){if(!it.ch[k][f]&&p[2]+k<=255)it.ch[k][f]=p[0]+'/'+p[1]+'/'+(p[2]+k)}})}
+function knxRows(){const rf=refs(),o=[];all().filter(i=>i.t==='MDT').forEach(i=>{const md=MDTM[i.m];if(!md||!md.n)return;chFix(i);const gl=GL[md.g]||['GA','GA 2'],dp=DPT[md.g]||['1.001','1.001'];i.ch.slice(0,md.n).forEach((c,k)=>o.push({i,rf:rf[i.id]||'',m:i.m,pa:i.pa||'',k:chL(k),l:c.l||'',r:c.r||'',g1:c.g1||'',g2:c.g2||'',z:c.z||'',n:c.n||'',f1:gl[0].replace('GA ',''),f2:gl[1].replace('GA ',''),d1:dp[0],d2:dp[1]}))});return o}
+function renderKNX(){const r=knxRows(),ga=(g,f)=>g?`<span class="${gaBad(g)?'red':''}">${esc(g)}</span> <span class="mute">${esc(f)}</span>`:'';
+ $('#knx').innerHTML=r.length?`<table class="stack"><thead><tr><th>BMK</th><th>Gerät</th><th>PA</th><th>Kanal</th><th>Raum</th><th>Bezeichnung</th><th>GA</th><th>2. GA</th><th>Zentral</th><th>Bemerkung</th></tr></thead><tbody>${r.map(x=>`<tr class="click${x.i.id===S.sel?' sel':''}" data-id="${x.i.id}"><td data-l="BMK"><b>${esc(x.rf)}</b></td><td data-l="Gerät">${esc(x.m)}</td><td data-l="PA"><span class="${paBad(x.pa)?'red':''}">${esc(x.pa)}</span></td><td data-l="Kanal">${x.k}</td><td data-l="Raum">${esc(x.r)}</td><td data-l="Bezeichnung">${x.l?esc(x.l):'<span class="mute">offen</span>'}</td><td data-l="GA">${ga(x.g1,x.f1+' · '+x.d1)}</td><td data-l="2. GA">${ga(x.g2,x.f2+' · '+x.d2)}</td><td data-l="Zentral">${ga(x.z,x.d1)}</td><td data-l="Bemerkung">${esc(x.n)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute">Noch keine MDT-Aktoren im Verteiler. Unter „Gerät einfügen“ die Kategorie „KNX MDT“ wählen.</p>'}
+const NUM=['a','ma','cab','len','kw','w','ka','icu'];
+const COS=0.9,M=18,DH=88,RP=150,PAD=34;
+
+const baseW=it=>{const p=it.p;switch(it.t){case'SCH':if(sie()&&SCHV[it.v||'5TT5830-0'])return SCHV[it.v||'5TT5830-0'].w;return p==='4'?4:2;case'HS':case'FI':return p==='4'?4:2;case'SPD':case'ZAE':case'FILS':return p==='3N'?4:2;case'LS':return({'1':1,'1N':2,'2':2,'3':3,'3N':4})[p]||2;case'SST':case'REL':case'TLA':case'BL':return 1;case'SD':return 3;
+ case'LSK':{const d=LSKD[frame(it)];return Math.ceil(d[0]*(it.p==='4'?4/3:1)/9)/2}
+ case'NH':return (NHS[it.sz]||NHS['00']).w;case'MA':return 2.5;case'MDT':return (MDTM[it.m]||{w:2}).w;default:return 2}};
+const Hh=it=>+it.h||(it.t==='LSK'?LSKD[frame(it)][1]:it.t==='NH'?(NHS[it.sz]||NHS['00']).h:it.t==='MA'?(it.dol==='1'?178:97):DH);
+const sie=()=>!S||S.proj.brand!=='neutral';
+const W=it=>+it.w||baseW(it);
+const is3=i=>['3','3N','4'].includes(i.p);
+const isCirc=i=>['LS','FILS','LSK','NH','MA'].includes(i.t);
+const mk=(t,o={})=>({id:uid(),t,...T[t].def,lbl:'',par:'auto',...o});
+const short=i=>{if(i.t==='MDT')return String(i.m||'').split('.')[0];if(i.t==='LSK')return i.a+'A '+i.icu+'kA';if(i.t==='NH')return 'NH'+i.sz+' '+i.a+'A';if(i.t==='MA'){const r=rvOf(i);return fmt(r[1])+'-'+fmt(r[2])+'A'}if(isMCB(i))return i.c+i.a+(i.t==='FILS'?' '+i.ma+'mA':'');if(i.t==='FI')return i.a+'A '+i.ma+'mA';if(i.t==='HS'||i.t==='SCH')return i.a+'A';if(i.t==='SPD')return 'T2';return LET[i.t]||''};
+/* Siemens-Bestellnummer nach Typschlüssel */
+function sieArt(i){
+ if(i.art)return i.art;
+ if(i.t==='MDT')return i.m||'';
+ if(!sie())return '';
+ const r2=n=>String(n).padStart(2,'0'),a=+i.a;
+ switch(i.t){
+  case'LS':{const ser=i.ser||'5SY6',pd={'1':'1','2':'2','3':'3','4':'4','1N':'5','3N':'6'}[i.p],ch={B:'6',C:'7',D:'8'}[i.c];
+   if(!pd||!ch)return '';if(i.c==='D'&&ser!=='5SY4')return '';if(ser==='5SL6'&&i.c==='B'&&a>40)return '';
+   return ser+pd+r2(a)+'-'+ch}
+  case'FI':{const m={10:'1',30:'3',300:'6'}[+i.ma],pd={'2':'1','4':'4'}[i.p],r={16:'1',25:'2',40:'4',63:'6',80:'7'}[a],ty={A:'6',F:'3',B:'4'}[i.rt];
+   if(!m||!pd||!r||!ty)return '';if(+i.ma===10&&!(i.p==='2'&&a===16))return '';if(i.p==='4'&&a===16)return '';if(i.rt==='B'&&i.p!=='4')return '';
+   return '5SV3'+m+pd+r+'-'+ty}
+  case'FILS':{if(i.p!=='1N')return '';const m={30:'3',300:'6'}[+i.ma];let s=null;
+   if(i.rt==='A')s={B:'6',C:'7'}[i.c];else if(i.rt==='F')s={B:'3',C:'4'}[i.c];if(!m||!s)return '';
+   const ka=i.rt==='F'||+i.ka===10?'4':'6';return '5SU1'+m+'5'+ka+'-'+s+'KK'+r2(a)}
+  case'SCH':return i.v||'5TT5830-0';
+  case'SST':return '5TT4101-0';
+  case'REL':return '5TT4201-0';
+  case'TLA':return '7LF6311';
+  case'NH':{const z=NHS[i.sz]||NHS['00'];return '3NP11'+z.dg+'3-1CA'+(i.sz==='000'?'2':'1')+'0'}
+  case'MA':{const r=rvOf(i);return rvArt(r)+(i.dol==='1'?' + '+rtArt(r):'')}
+ }
+ return '';
+}
+const desc=(i,L='de')=>{const it_=L==='it';
+ if(i.t==='MDT'){const md=MDTM[i.m];return 'MDT '+(md?md.de:'KNX-Gerät')}
+ if(i.t==='LSK')return `${T.LSK[L]} ${i.ser||'3VA1'} ${PL[i.p]} ${i.a} A, Icu ${i.icu} kA`;
+ if(i.t==='NH')return `${T.NH[L]} NH${i.sz} ${PL[i.p]}, ${it_?'fusibili':'Sicherungen'} gG ${i.a} A`;
+ if(i.t==='MA'){const r=rvOf(i);return `${T.MA[L]} ${fmt(i.kw)} kW: ${it_?'salvamotore':'Motorschutzschalter'} ${fmt(r[1])}-${fmt(r[2])} A${i.dol==='1'?(it_?' + contattore':' + Schütz'):''}`}if(i.t==='SCH'&&sie()&&SCHV[i.v||'5TT5830-0'])return T.SCH[L]+' '+SCHV[i.v||'5TT5830-0'][L];if((i.t==='LS')&&sie()&&sieArt(i)&&!i.art){const b=[PL[i.p],i.c+i.a,LSSER[i.ser||'5SY6'].split(' · ')[1]];return T.LS[L]+' '+b.join(' ')}const b=[];if(i.p&&T[i.t].p)b.push(PL[i.p]);if(i.c)b.push(i.c+i.a);else if(i.a)b.push(i.a+'A');if(i.ma)b.push(i.ma+'mA '+(L==='it'?'tipo ':'Typ ')+i.rt);return T[i.t][L]+(b.length?' '+b.join(' '):'')};
+const cores=i=>is3(i)?(i.p==='3'?'4G':'5G'):'3G';
+const ib=i=>{const P=(+i.kw||0)*1000;if(i.t==='MA')return P/(Math.sqrt(3)*400*0.85*0.9);return is3(i)?P/(Math.sqrt(3)*400*COS):P/(230*COS)};
+const du=i=>{const A=+i.cab||1.5,L=+i.len||0,I=ib(i);return is3(i)?Math.sqrt(3)*L*I*COS/(56*A)/400*100:2*L*I*COS/(56*A)/230*100};
+const zCores=()=>S.proj.netz==='1P'?'3G':'5G';
+const sugCab=i=>{const need=i.t==='NH'?protI(i)/0.9:protI(i);for(const c of CABS){if(izOf(i,c)<need)continue;if(isMCB(i)&&+i.a>=16&&c<2.5)continue;if(+i.len&&+i.kw&&du({...i,cab:c})>3)continue;return c}return CABS[CABS.length-1]};
+function zlInfo(){
+ const z=S.zl,th=S.proj.netz!=='1P',IZ=th?IZ3:IZ1,tot=all().filter(isCirc).reduce((s,i)=>s+(+i.kw||0),0),P=tot*(+z.gz||1),In=+z.fuse||0;
+ let Ib=th?P*1000/(Math.sqrt(3)*400*COS):P*1000/(230*COS);if(In)Ib=Math.min(Ib,In);
+ const np=+z.np||1;const dz=c=>{c=c*np;const L=+z.len||0;return th?Math.sqrt(3)*L*Ib*COS/(56*c)/400*100:2*L*Ib*COS/(56*c)/230*100};
+ const sug=ZCABS.find(c=>c>=6&&IZ[c]*np>=In&&dz(c)<=1)||ZCABS[ZCABS.length-1];
+ return{tot,P,Ib,In,sug,iz:z.cab?IZ[z.cab]*np:0,du:z.cab?dz(+z.cab):0,dzS:dz(sug),izS:IZ[sug]*np};
+}
+
+let S,hist=[],editing=false,DL=null;
+const KEY='verteilerstudio.v1';
+let store={},last=null;
+try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};last=localStorage.getItem(KEY+'.last')}catch(e){}
+
+const COMPDEF={name:'Elektro Pernthaler GmbH',adr:'Altmannstraße 17, Bozen',tel:'0471 982134'};
+const LOGODEF={u:'data:image/png;base64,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',ar:59/211};let LOGO=LOGODEF;try{const l=JSON.parse(localStorage.getItem('verteilerstudio.logo')||'null');if(l&&typeof l.u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(l.u))LOGO={u:l.u,ar:+l.ar||0.5}}catch(e){}
+function lastTech(){try{return localStorage.getItem('verteilerstudio.tech')||''}catch(e){return ''}}
+let COMP={...COMPDEF};try{COMP=Object.assign({},COMPDEF,JSON.parse(localStorage.getItem('verteilerstudio.firma')||'{}'))}catch(e){}
+function newProj(){return{v:1,id:uid(),proj:{kunde:'',ort:'',vert:'Neuer Verteiler',firma:COMP.name,tech:lastTech(),sh:'1',datum:today(),netz:'3P',rows:3,te:18,pitch:'18',tape:'12',lang:'de',vat:22,brand:'siemens',typ:'wohn',fl:0,liv:'1',ik:0,ina:0,ip:'IP40',form:'1'},zl:{fuse:40,len:20,gz:0.6,cab:0,conf:false,typ:''},rows:[[],[],[]],prices:{},enc:0,lab:{h:0,rate:0},sel:null,ar:0}}
+function migrate(p){if(!p.proj.tape){p.proj.tape='12';p.proj.pitch='18'}(p.rows||[]).flat().forEach(i=>{if(i&&i.p==='1'&&(i.t==='LS'||i.t==='FILS'))i.p='1N'});if(p.trace&&!okImg(p.trace.img))delete p.trace;p.proj.brand=p.proj.brand||'siemens';if(p.proj.res===undefined&&p.proj.typ===undefined){p.proj.fl=0;p.proj.liv='1'}if(!p.proj.typ)p.proj.typ=p.proj.res==='0'?'gew':'wohn';p.proj.ip=p.proj.ip||'IP40';p.proj.form=p.proj.form||'1';p.zl=Object.assign({fuse:40,len:20,gz:0.6,cab:0,conf:false,typ:''},p.zl||{});p.prices=p.prices||{};p.lab=p.lab||{h:0,rate:0};if(p.proj.sh!=='0'&&p.proj.sh!=='1')p.proj.sh='1';return p}
+function sample(){
+ const p=newProj();
+ Object.assign(p.proj,{fl:85,kunde:'Familie Rossi',ort:'Via Roma 12, Bozen',vert:'UV Wohnung OG',firma:COMP.name,sample:true});
+ p.rows=[
+  [mk('HS',{p:'4',a:40,lbl:'Haupt'}),mk('SPD',{p:'3N',lbl:'Überspannung'}),mk('FI',{p:'4',a:40,lbl:'FI Kraft'}),mk('LS',{p:'3',a:16,c:'B',lbl:'Kochfeld',cab:2.5,len:12,kw:7.2,ph:'3P'}),mk('LS',{p:'3',a:16,c:'C',lbl:'Wärmepumpe',cab:2.5,len:20,kw:4.5,ph:'3P'})],
+  [mk('FI',{lbl:'FI Wohnen'}),mk('LS',{lbl:'Steckd. Küche',len:14,kw:2,ph:'L1'}),mk('LS',{lbl:'Steckd. Wohnen',len:22,kw:1.5,ph:'L2'}),mk('LS',{lbl:'Steckd. Schlafen',len:25,kw:1,ph:'L3'}),mk('LS',{a:10,lbl:'Licht Wohnen',cab:1.5,len:18,kw:.3,ph:'L1'}),mk('LS',{a:10,lbl:'Licht Schlafen',cab:1.5,len:20,kw:.2,ph:'L2'}),mk('LS',{lbl:'Bad',len:10,kw:2,ph:'L3'}),mk('SST',{lbl:'Licht Gang'})],
+  [mk('FILS',{lbl:'Waschmaschine',len:12,kw:2.3,ph:'L1'}),mk('FILS',{lbl:'Geschirrspüler',len:10,kw:2.2,ph:'L2'}),mk('FILS',{c:'C',lbl:'Klima',len:15,kw:2.5,ph:'L3'}),mk('KNXN',{lbl:'KNX Linie 1'}),mk('SD',{lbl:'Service'})]
+ ];
+ p.zl={fuse:40,len:18,gz:0.6,cab:10,conf:true,typ:'FG16OR16'};
+ p.enc=85;p.lab={h:3,rate:48};p._sp=1;
+ return p;
+}
+function sampleInd(){
+ const p=newProj();Object.assign(p.proj,{vert:'Hauptverteiler Halle 1',kunde:'Metallbau Beispiel GmbH',ort:'Industriezone 4, Bozen',firma:COMP.name,typ:'ind',rows:3,te:36,ik:25,ina:400,ip:'IP55',form:'2b',sample:true});
+ p.rows=[
+  [mk('LSK',{p:'4',a:400,ser:'3VA2',icu:55,lbl:'Einspeisung',cab:0,len:0}),mk('SPD',{lbl:'Überspannung'}),mk('NH',{sz:'00',a:125,lbl:'Kompressor',cab:70,len:25,kw:45}),mk('NH',{sz:'1',a:160,lbl:'UV Werkstatt',cab:95,len:40,kw:70})],
+  [mk('LSK',{a:160,lbl:'Lüftung',cab:70,len:30,kw:55}),mk('MA',{kw:4,lbl:'Pumpe 1',len:25}),mk('MA',{kw:7.5,lbl:'Förderband',cab:2.5,len:30}),mk('MA',{kw:11,lbl:'Ventilator',cab:4,len:35}),mk('MA',{kw:15,lbl:'Hydraulik',cab:6,len:20})],
+  [mk('FI',{p:'4',lbl:'FI Steckdosen'}),mk('LS',{p:'3',a:16,c:'C',lbl:'CEE 16A Steckdosen',kw:5,ph:'3P',len:30}),mk('LS',{lbl:'Steckdosen Werkstatt',kw:2,len:25}),mk('LS',{a:10,lbl:'Licht Halle',cab:1.5,len:40,kw:1.2,ph:'L2'}),mk('LS',{a:10,c:'C',lbl:'Steuerung 230V',cab:1.5,len:10,kw:.5,ph:'L3'}),mk('ZAE',{p:'3N',lbl:'Zähler'})]];
+ p.zl={fuse:400,len:30,gz:0.7,cab:240,np:2,conf:true,typ:'FG16R16 2×(4×240)'};p.enc=1450;p.lab={h:16,rate:48};
+ return p}
+function save(){S.upd=Date.now();store[S.id]=S;persist();schedPush();if(EMB)embPush()}
+function fixRows(){const n=+S.proj.rows||1;while(S.rows.length<n)S.rows.push([]);if(S.rows.length>n){const ex=S.rows.splice(n).flat();S.rows[n-1].push(...ex)}if(S.ar>=n)S.ar=n-1}
+const all=()=>S.rows.flat();
+const find=id=>all().find(i=>i.id===id);
+const rowOf=it=>S.rows.findIndex(r=>r.includes(it));
+const commit=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+function ch(fn){commit();fn();save();render()}
+function undo(){if(!hist.length){toast('Nichts zum Rückgängigmachen');return}S=JSON.parse(hist.pop());save();fillProj();render()}
+let tt;function toast(m,undoBtn){const t=$('#toast');t.textContent=m;if(undoBtn){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{undo();t.classList.remove('on')};t.appendChild(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+
+function refs(){const c={},m={};all().forEach(i=>{const k=T[i.t].k;if(!k)return;c[k]=(c[k]||0)+1;m[i.id]='-'+k+c[k]});return m}
+function tree(){
+ const a=all(),f0=S.rows[0]&&S.rows[0][0],hs=a.find(i=>i.t==='HS')||(f0&&['LSK','NH'].includes(f0.t)?f0:undefined),par={};
+ S.rows.forEach(r=>{let fi=null;r.forEach(i=>{if(i.t==='BL')return;let p;
+  if(i===hs)p=null;else if(i.t==='FI'){p=hs?hs.id:null;fi=i.id}
+  else if(['SPD','ZAE','FILS','HS','LSK','NH','MA'].includes(i.t))p=hs?hs.id:null;
+  else p=fi||(hs?hs.id:null);
+  if(i.par!=='auto'&&i.par!==i.id&&a.some(x=>x.id===i.par))p=i.par;
+  par[i.id]=p})});
+ return{par,hs,a};
+}
+function upFI(i,par){let p=par[i.id],n=0;while(p&&n++<8){const x=find(p);if(x&&x.t==='FI')return x;p=par[p]}return null}
+function phases(){const p={L1:0,L2:0,L3:0};all().filter(isCirc).forEach(i=>{const k=+i.kw||0;if(is3(i)){p.L1+=k/3;p.L2+=k/3;p.L3+=k/3}else if(S.proj.netz==='1P')p.L1+=k;else p[p[i.ph]!==undefined?i.ph:'L1']+=k});return p}
+
+/* ---------- front view ---------- */
+function dev(it,x,y,L){
+ const w=W(it)*M,h=Hh(it),cx=x+w/2,my=y+h/2;
+ const body=it.t==='BL'?'#e2e5ea':it.t==='NH'?'#2b2e33':it.t==='LSK'?'#d9dce1':'#fbfbf8';
+ let s=`<rect x="${x+.6}" y="${y}" width="${w-1.2}" height="${h}" rx="2" fill="${body}" stroke="#98a0ac"/>`;
+ if(it.t==='BL')return s;
+ if(it.t==='LSK'){s+=`<rect x="${x+6}" y="${y+18}" width="${w-12}" height="${h-36}" rx="3" fill="#eceef1" stroke="#b5bbc4"/><rect x="${cx-7}" y="${my-22}" width="14" height="30" rx="2" fill="#22262d"/><rect x="${x+10}" y="${y+h-30}" width="${w-20}" height="10" rx="1" fill="#9ea6b1"/>`}
+ else if(it.t==='NH'){const n=3;for(let k=0;k<n;k++){const fx=x+6+k*(w-12)/n;s+=`<rect x="${fx+2}" y="${y+16}" width="${(w-12)/n-4}" height="${h-32}" rx="2" fill="#4a4f57"/><rect x="${fx+(w-12)/n/2-5}" y="${my-10}" width="10" height="20" rx="2" fill="#e8e8e8"/>`}}
+ else if(it.t==='MA'){const h1=97;s+=`<rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h1-6}" rx="2" fill="#eef0f2" stroke="#b5bbc4"/><circle cx="${cx}" cy="${y+h1/2+4}" r="11" fill="#22262d"/><rect x="${cx-2}" y="${y+h1/2-6}" width="4" height="12" fill="#f2b233"/>`;
+  if(it.dol==='1')s+=`<rect x="${x+3}" y="${y+h1+2}" width="${w-6}" height="${h-h1-5}" rx="2" fill="#e4e7eb" stroke="#b5bbc4"/><rect x="${x+9}" y="${y+h1+22}" width="${w-18}" height="16" rx="1" fill="#cfd4db"/>`}
+ else{
+ for(let k=1;k<W(it);k++)s+=`<line x1="${x+k*M}" y1="${y+20}" x2="${x+k*M}" y2="${y+h-14}" stroke="#dde0e6"/>`;
+ if(['HS','FI','LS','FILS'].includes(it.t)){
+  s+=`<rect x="${x+4}" y="${my-8}" width="${w-8}" height="20" rx="2" fill="#41464f"/><rect x="${x+5}" y="${my-13}" width="${w-10}" height="13" rx="2" fill="${it.t==='HS'?'#d8262c':'#22262d'}"/>`;
+  if(it.t==='FI'||it.t==='FILS')s+=`<rect x="${x+w-12}" y="${y+22}" width="8" height="8" rx="1.5" fill="#1d6fe0"/>`;
+ }else if(it.t==='SPD'){for(let k=0;k<W(it);k++)s+=`<rect x="${x+k*M+4}" y="${my-8}" width="${M-8}" height="16" rx="1" fill="#3fae64"/>`}
+ else if(it.t==='ZAE'){s+=`<rect x="${x+4}" y="${my-12}" width="${w-8}" height="20" rx="1" fill="#a9cdb5" stroke="#7d9b87"/><text x="${cx}" y="${my+2}" font-size="8" text-anchor="middle" fill="#24412e">0815,4</text>`}
+ else if(it.t==='KNXN'||it.t==='KNXA'||it.t==='MDT'){s+=`<rect x="${x+3}" y="${y+20}" width="${w-6}" height="7" fill="#2f8f4e"/>`;for(let k=0;k<Math.min(8,W(it)*2);k++)s+=`<circle cx="${x+7+k*8}" cy="${my+4}" r="2" fill="${k%3?'#c7ccd4':'#f2b233'}"/>`}
+ else if(it.t==='SD'){s+=`<circle cx="${cx}" cy="${my+2}" r="15" fill="#eceef2" stroke="#9aa1ad"/><circle cx="${cx-5}" cy="${my+2}" r="2" fill="#555"/><circle cx="${cx+5}" cy="${my+2}" r="2" fill="#555"/>`}
+ else if(it.t==='TRF'){s+=`<text x="${cx}" y="${my+8}" font-size="20" text-anchor="middle" fill="#555">~</text>`}
+ else{s+=`<rect x="${x+4}" y="${my-9}" width="${w-8}" height="14" rx="1" fill="#cfd4db"/><circle cx="${cx}" cy="${my+16}" r="3.5" fill="#22262d"/>`}
+ }
+ const sh=short(it),n=Math.max(2,Math.floor(w/5.4));
+ s+=`<text x="${cx}" y="${y+14}" font-size="8.5" font-weight="700" text-anchor="middle" fill="${it.t==='NH'?'#fff':'#1d2129'}">${esc(sh.length>n?sh.slice(0,n):sh)}</text>`;
+ return s;
+}
+const rowH=r=>Math.max(DH,...r.map(Hh));
+function fv(screen){
+ const te=+S.proj.te,used=S.rows.map(r=>r.reduce((a,i)=>a+W(i),0)),mx=Math.max(te,...used);
+ const ys=[];let acc=PAD;S.rows.forEach(r=>{ys.push(acc);acc+=rowH(r)+62});
+ const Wd=mx*M+PAD*2,H=acc+PAD-62+20,rf=refs();
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" width="${Wd}" height="${H}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="Frontansicht des Verteilers">`;
+ s+=`<rect x="1" y="1" width="${Wd-2}" height="${H-2}" rx="12" fill="#dde1e7" stroke="#aab1bc"/><rect x="9" y="9" width="${Wd-18}" height="${H-18}" rx="8" fill="#f3f4f6"/>`;
+ S.rows.forEach((r,ri)=>{
+  const y=ys[ri],rh=rowH(r),act=screen&&ri===S.ar;
+  if(screen)s+=`<rect data-row="${ri}" x="${PAD-22}" y="${y-8}" width="${mx*M+32}" height="${rh+36}" rx="6" fill="${act?'rgba(18,64,224,.08)':'transparent'}"/>`;
+  s+=`<text x="${PAD/2+2}" y="${y+20+rh/2+4}" font-size="11" text-anchor="middle" fill="${act?'#1240e0':'#6b7280'}" font-weight="700">${ri+1}</text>`;
+  s+=`<rect x="${PAD}" y="${y}" width="${te*M}" height="15" fill="#fff" stroke="${act?'#1240e0':'#c1c7d0'}"/>`;
+  s+=`<rect x="${PAD-3}" y="${y+18}" width="${te*M+6}" height="${rh+4}" rx="2" fill="#2a2e35"/><rect x="${PAD-3}" y="${y+18+rh/2-6}" width="${te*M+6}" height="16" fill="#8b929d"/>`;
+  let pos=0;
+  r.forEach(it=>{
+   const x=PAD+pos*M,w=W(it)*M,h=Hh(it),dy=y+20+(rh-h)/2,sel=screen&&it.id===S.sel;
+   s+=`<g data-id="${it.id}">`;
+   const lb=it.lbl||'',n=Math.max(2,Math.floor(w/3.9));
+   if(it.t!=='BL'){s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+15}" stroke="#c1c7d0"/><text x="${x+w/2}" y="${y+10.5}" font-size="6.8" text-anchor="middle" fill="#1d2129">${esc(lb.length>n?lb.slice(0,n-1)+'.':lb)}</text>`}
+   s+=dev(it,x,dy,null);
+   if(rf[it.id])s+=`<text x="${x+w/2}" y="${dy+h-5}" font-size="7.5" text-anchor="middle" fill="${it.t==='NH'?'#ddd':'#6b7280'}">${rf[it.id]}</text>`;
+   if(sel)s+=`<rect x="${x-1.5}" y="${y-2}" width="${w+3}" height="${rh+25}" rx="3" fill="none" stroke="#1240e0" stroke-width="3"/>`;
+   else if(screen&&it.unsure)s+=`<rect x="${x}" y="${y-1}" width="${w}" height="${rh+23}" rx="3" fill="none" stroke="#e07a00" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+   s+='</g>';pos+=W(it);
+  });
+  if(pos>te)s+=`<rect x="${PAD+te*M}" y="${y+16}" width="${(pos-te)*M}" height="${rh+8}" fill="rgba(232,37,26,.2)" stroke="#e8251a" stroke-dasharray="4 3"/>`;
+ });
+ const tr=S.trace;
+ if(screen&&tr&&tr.img&&tr.on!==false){const tw=Wd*(+tr.z||1),th=tw*(tr.ar||0.75);s+=`<image href="${tr.img}" x="${(+tr.x||0)}" y="${(+tr.y||0)}" width="${tw}" height="${th}" opacity="${+tr.op||0.5}" preserveAspectRatio="none" style="pointer-events:none"/>`}
+ return s+'</svg>';
+}
+
+/* ---------- single line diagram ---------- */
+function sld(col,L){
+ const {par,a}=tree(),rf=refs(),kids={};
+ a.filter(i=>i.t!=='BL').forEach(i=>{const p=par[i.id]??'ROOT';(kids[p]=kids[p]||[]).push(i)});
+ const rk=kids.ROOT||[];
+ if(!rk.length)return `<p class="mute">Noch keine Geräte im Verteiler.</p>`;
+ const CW=92,TOP=70,DY=130,sy=d=>TOP+(d-1)*DY;
+ const wid=(id,d)=>{const k=kids[id];if(!k||!k.length||d>6)return 1;return k.reduce((s,c)=>s+wid(c.id,d+1),0)};
+ const dep=(id,d)=>{const k=kids[id];if(!k||!k.length||d>6)return d;return Math.max(...k.map(c=>dep(c.id,d+1)))};
+ const maxD=dep('ROOT',0),yL=sy(maxD)+76,cols=wid('ROOT',0),Wd=Math.max(cols*CW+60,500),H=yL+196;
+ const ln=(x1,y1,x2,y2,w=1.4)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col.ink}" stroke-width="${w}"/>`;
+ const tx=(x,y,t,o)=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+ let s='';
+ const sym=(i,x,y)=>{let o='';
+  if(['HS','FI','LS','FILS','LSK','MA'].includes(i.t)){o+=ln(x,y,x,y+12)+ln(x,y+40,x,y+50)+ln(x,y+40,x-12,y+15,1.7);
+   if(i.t==='HS')o+=ln(x-5,y+12,x+5,y+12,1.7);
+   if(isCirc(i))o+=ln(x-3.5,y+8.5,x+3.5,y+15.5)+ln(x-3.5,y+15.5,x+3.5,y+8.5);
+   if(i.t==='MA'&&i.dol==='1')o+=`<rect x="${x-6}" y="${y+28}" width="12" height="8" fill="${col.bg}" stroke="${col.ink}"/>`;
+   if(i.t==='FI'||i.t==='FILS')o+=`<ellipse cx="${x}" cy="${y+45}" rx="9" ry="3.5" fill="none" stroke="${col.ink}" stroke-width="1.3"/>`;}
+  else if(i.t==='NH'){o+=ln(x,y,x,y+8)+`<rect x="${x-4}" y="${y+18}" width="8" height="16" fill="${col.bg}" stroke="${col.ink}" stroke-width="1.4"/>`+ln(x,y+14,x,y+38)+ln(x,y+40,x-12,y+12,1.7)+ln(x,y+40,x,y+50)}
+  else if(i.t==='SPD'){o+=ln(x,y,x,y+10)+`<rect x="${x-8}" y="${y+10}" width="16" height="26" fill="none" stroke="${col.ink}" stroke-width="1.4"/><path d="M${x-3} ${y+15} l6 7 h-6 l6 9" fill="none" stroke="${col.ink}"/>`+ln(x,y+36,x,y+50)}
+  else{o+=ln(x,y,x,y+12)+`<rect x="${x-14}" y="${y+12}" width="28" height="26" fill="${col.bg}" stroke="${col.ink}" stroke-width="1.4"/>`+tx(x,y+29,LET[i.t]||'',`font-size="10" text-anchor="middle" font-weight="700" fill="${col.ink}"`)+ln(x,y+38,x,y+50)}
+  const sh=['HS','FI','LS','FILS','SCH','LSK','NH','MA'].includes(i.t)?short(i):'';
+  o+=tx(x+15,y+18,rf[i.id]||'',`font-size="10.5" font-weight="700" fill="${col.acc}"`)+tx(x+15,y+31,sh,`font-size="10" fill="${col.ink}"`)+(i.p?tx(x+15,y+43,PL[i.p]+(i.rt?' '+i.rt:''),`font-size="9.5" fill="${col.mute}"`):'');
+  return o};
+ const node=(i,x0,d)=>{
+  const x=x0+wid(i.id,d)*CW/2,y=sy(d);s+=`<g data-id="${i.id}">`+sym(i,x,y)+'</g>';
+  const k=d<=6?(kids[i.id]||[]):[];
+  if(k.length){const by=y+80;let cx=x0;const cs=k.map(c=>{const cw=wid(c.id,d+1)*CW,c0=cx;cx+=cw;return[c,c0,c0+cw/2]});
+   s+=ln(x,y+50,x,by)+ln(cs[0][2],by,cs[cs.length-1][2],by,2.4);
+   cs.forEach(([c,c0,cc])=>{s+=ln(cc,by,cc,sy(d+1));node(c,c0,d+1)});}
+  else{s+=ln(x,y+50,x,yL)+`<circle cx="${x}" cy="${yL}" r="2.4" fill="${col.ink}"/>`+(i.t==='MA'?`<circle cx="${x}" cy="${yL-20}" r="11" fill="${col.bg}" stroke="${col.ink}" stroke-width="1.4"/><text x="${x}" y="${yL-17}" font-size="9" text-anchor="middle" font-weight="700" fill="${col.ink}">M3~</text>`:'');
+   const l1=(i.lbl||T[i.t][L]).slice(0,28),l2=isCirc(i)?`${cores(i)}${fmt(i.cab)} mm² · ${fmt(i.len||0)} m${+i.kw?' · '+fmt(i.kw)+' kW':''}`:'';
+   s+=`<text transform="translate(${x-14} ${yL+8}) rotate(90)" font-size="11" font-weight="700" fill="${col.ink}">${esc(l1)}</text>`;
+   if(l2)s+=`<text transform="translate(${x+4} ${yL+8}) rotate(90)" font-size="10" fill="${col.mute}">${esc(l2)}</text>`;}
+ };
+ let x0=30;const rc=rk.map(c=>{const cw=wid(c.id,1)*CW,a0=x0;x0+=cw;return[c,a0,a0+cw/2]});
+ const b1=rc[0][2],b2=rc[rc.length-1][2],mid=(b1+b2)/2;
+ const z=S.zl,zt=(L==='it'?'Linea ':'Zuleitung ')+(z.cab?`${+z.np>1?z.np+'×':''}${zCores()}${fmt(z.cab)} mm²`:'?')+(+z.len?` · ${fmt(z.len)} m`:'')+(+z.fuse?(L==='it'?' · prot. ':' · Vorsicherung ')+z.fuse+' A':'')+(z.typ?' · '+z.typ:'');
+ s+=tx(mid+8,14,(S.proj.netz==='1P'?'1/N/PE ~ 230 V 50 Hz':'3/N/PE ~ 400 V 50 Hz'),`font-size="11.5" font-weight="700" fill="${col.ink}"`)+tx(mid+8,28,zt,`font-size="10" fill="${col.mute}"`)+ln(mid,4,mid,44,1.8);
+ if(rc.length>1)s+=ln(b1,44,b2,44,2.8);
+ rc.forEach(([c,a0,cc])=>{s+=ln(cc,44,cc,sy(1));node(c,a0,1)});
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wd} ${H}" width="${Wd}" height="${H}" font-family="${col.font}">${col.bgRect?`<rect width="${Wd}" height="${H}" fill="${col.bg}"/>`:''}${s}</svg>`;
+}
+
+/* ---------- CEI 64-8 / CEI EN 61439 ---------- */
+const POLES={'1':1,'1N':2,'2':2,'3':3,'3N':4,'4':4};
+function pvOf(i,rdf){const a=+i.a||0,lf=+i.kw&&protI(i)?Math.min(1,ib(i)/protI(i)):rdf,f=lf*lf;
+ switch(i.t){case'LS':return (a<=16?2.2:a<=32?3.2:4.5)*(POLES[i.p]||1)*f;case'FILS':return 4*f;case'FI':return (i.p==='4'?5:3)*f;case'HS':return (i.p==='4'?4:2)*f;
+  case'LSK':return 0.15*a*f;case'NH':return 0.22*a*f;case'MA':return 7*f+2;case'SCH':return 3;case'KNXN':return 4;case'SPD':return 0.5;case'ZAE':return 1;default:return 0.5}}
+function cei(L){
+ const X=(de,it)=>L==='it'?it:de,R=[],{par,hs,a}=tree(),rf=refs(),P=S.proj,res=P.typ==='wohn',fl=+P.fl||0,liv=+P.liv||1,cr=a.filter(isCirc);
+ const add=(ok,n,t,ids)=>R.push({ok,n,t,id:ids&&ids[0]}),lst=v=>v.map(i=>rf[i.id]).join(', ');
+ add(hs?1:0,res?'CEI 64-8 / 37':'CEI 64-8 537',X('Hauptschalter (Interruttore generale) vorhanden','Interruttore generale presente')+(hs?'':X(': fehlt',': manca')));
+ const noFI=cr.filter(i=>i.t==='LS'&&!upFI(i,par)&&(res||SOCK.test(i.lbl||''))),hiFI=a.filter(i=>(i.t==='FI'||i.t==='FILS')&&+i.ma>30&&a.some(x=>isCirc(x)&&(x===i||upFI(x,par)===i)));
+ add(noFI.length||hiFI.length?0:1,'CEI 64-8 411.3.3',(res?X('Endstromkreise mit Differenzialschutz IΔn ≤ 30 mA','Circuiti terminali protetti da differenziale Idn ≤ 30 mA'):X('Steckdosenkreise bis 32 A mit Differenzialschutz IΔn ≤ 30 mA','Circuiti prese fino a 32 A protetti da differenziale Idn ≤ 30 mA'))+(noFI.length?X(': ohne FI ',': senza diff. ')+lst(noFI):'')+(hiFI.length?': IΔn > 30 mA '+lst(hiFI):''),noFI.concat(hiFI).map(i=>i.id));
+ const bad=cr.filter(i=>{const iz=izOf(i,i.cab);return iz&&protI(i)>(i.t==='NH'?iz*0.9:iz)});
+ add(bad.length?0:1,'CEI 64-8 433.2',X('Überlastschutz Ib ≤ In ≤ Iz, If ≤ 1,45 Iz','Protezione da sovraccarico Ib ≤ In ≤ Iz, If ≤ 1,45 Iz')+(bad.length?': '+lst(bad):''),bad.map(i=>i.id));
+ const zd=S.zl.cab?zlInfo().du:0,dv=cr.filter(i=>du(i)+zd>4);
+ add(dv.length?0:1,'CEI 64-8 525',X('Spannungsfall ≤ 4 % inkl. Zuleitung','Caduta di tensione ≤ 4 % compresa la linea')+(dv.length?': '+lst(dv):''),dv.map(i=>i.id));
+ const thin=cr.filter(i=>isMCB(i)&&+i.a>=16&&+i.cab<2.5);
+ add(thin.length?0:1,'CEI 64-8 / 37',X('Stromkreise 16 A (Steckdosen) mit mindestens 2,5 mm²','Circuiti 16 A (prese) con sezione minima 2,5 mm²')+(thin.length?': '+lst(thin):''),thin.map(i=>i.id));
+ if(res){
+  const rcd=a.filter(i=>i.t==='FI'||i.t==='FILS').length;
+  add(rcd>=2?1:0,'CEI 64-8 / 37',X(`Differenzialschutz auf mindestens 2 Schalter aufgeteilt (${rcd} vorhanden)`,`Protezione differenziale suddivisa su almeno 2 interruttori (${rcd} presenti)`));
+  const tab={1:[2,3,4,5],2:[3,4,5,6],3:[4,5,6,7]}[liv]||[2,3,4,5],need=!fl?0:fl<=50?tab[0]:fl<=75?tab[1]:fl<=125?tab[2]:tab[3],nc=cr.length;
+  if(fl)add(nc>=need?1:0,'CEI 64-8 / 37',X(`Livello ${liv}, ${fmt(fl)} m²: mindestens ${need} Stromkreise (${nc} vorhanden)`,`Livello ${liv}, ${fmt(fl)} m²: almeno ${need} circuiti (${nc} presenti)`));
+  else add(2,'CEI 64-8 / 37',X('Wohnfläche unter Projektdaten eintragen, um die Mindestzahl der Stromkreise zu prüfen','Superficie non indicata: numero minimo di circuiti non verificato'));
+  const used=a.reduce((s,i)=>s+(i.t==='BL'?0:W(i)),0),free=S.rows.length*+P.te-used,needR=Math.max(2,Math.ceil(used*.15));
+  add(free>=needR?1:0,'CEI 64-8 / 37',X(`Platzreserve 15 %, mindestens 2 TE: nötig ${needR} TE, frei ${Math.max(0,free)} TE`,`Spazio di riserva 15 %, minimo 2 moduli: necessari ${needR}, liberi ${Math.max(0,free)}`));
+  const mz=+S.zl.cab;add(!mz?2:mz>=6?1:0,'CEI 64-8 / 37',mz?X(`Zuleitung (Montante) mindestens 6 mm²: ${fmt(mz)} mm²`,`Montante almeno 6 mm²: ${fmt(mz)} mm²`):X('Zuleitung (Montante) mindestens 6 mm²: Querschnitt noch offen','Montante almeno 6 mm²: sezione non indicata'));
+  const wm=cr.filter(i=>/wasch|lavatr|klima|condiz|asciug|trockn/i.test(i.lbl||'')).filter(i=>{const f=i.t==='FILS'?i:upFI(i,par);return !f||f.rt==='AC'});
+  add(wm.length?0:1,'CEI 64-8 / 37',X('Waschmaschine, Trockner, Klima: FI mindestens Typ A','Lavatrice, asciugatrice, condizionatore: differenziale almeno tipo A')+(wm.length?': '+lst(wm):''),wm.map(i=>i.id));
+  const spd=a.some(i=>i.t==='SPD');
+  add(spd?1:liv===3?0:2,'CEI 64-8 534 / 37',spd?X('Überspannungsschutz (SPD) vorhanden','Scaricatore SPD presente'):liv===3?X('Livello 3: SPD im Wohnungsverteiler erforderlich (Risikobewertung CRL)','Livello 3: SPD nel quadro richiesto (valutazione CRL)'):X('SPD empfohlen (Livello 1 und 2), Risikobewertung nach CEI 64-8 Abschnitt 443','SPD raccomandato (livelli 1 e 2), valutazione del rischio CEI 64-8 sez. 443'));
+ }
+ const nest=a.filter(i=>i.t==='FI'&&upFI(i,par)&&+upFI(i,par).ma<=+i.ma);
+ if(nest.length)add(0,'CEI 64-8 536',X('Keine Selektivität: FI hinter gleich oder empfindlicherem FI bei ','Selettività non garantita: differenziale a valle di uno di pari o minore Idn: ')+lst(nest),nest.map(i=>i.id));
+ const ik=+P.ik||0,icuOf=i=>i.t==='LSK'?+i.icu:i.t==='NH'?100:i.t==='MA'?+i.icu||50:i.t==='FILS'?(i.rt==='F'||+i.ka===10?10:6):i.t==='LS'?(i.ser==='5SY4'?10:6):0;
+ const pdev=a.filter(i=>icuOf(i)>0);
+ if(!ik)add(2,'CEI 64-8 434.3',X('Kurzschlussstrom Ik am Verteiler unter Projektdaten eintragen, dann wird das Schaltvermögen geprüft','Indicare la corrente di cortocircuito Ik nel quadro per verificare il potere di interruzione'));
+ else{const low=pdev.filter(i=>icuOf(i)<ik),bu=low.filter(i=>{let p=par[i.id],n=0;while(p&&n++<8){const x=find(p);if(x&&icuOf(x)>=ik)return true;p=par[p]}return false}),hard=low.filter(i=>!bu.includes(i));
+  add(hard.length?0:1,'CEI 64-8 434.3',X(`Schaltvermögen Icu/Icn ≥ Ik ${fmt(ik)} kA`,`Potere di interruzione ≥ Ik ${fmt(ik)} kA`)+(hard.length?': '+lst(hard):''),hard.map(i=>i.id));
+  if(bu.length)add(2,'CEI 64-8 434.5.1',X('Back-up-Schutz nötig für ','Protezione di sostegno (back-up) necessaria per ')+lst(bu)+X(' (Kombination laut Siemens-Tabelle nachweisen)',' (verificare la combinazione con le tabelle Siemens)'),bu.map(i=>i.id))}
+ if(P.typ!=='wohn'){
+  const nm=P.typ==='ind'?'CEI EN 61439-2':'CEI EN 61439-3';
+  add(2,nm,P.typ==='ind'?X('Schaltgerätekombination (Quadro di potenza) nach CEI EN 61439-1 und -2','Quadro di potenza secondo CEI EN 61439-1 e -2'):X('Installationsverteiler für Laienbedienung (DBO) nach CEI EN 61439-1 und -3','Quadro di distribuzione per persone comuni (DBO) secondo CEI EN 61439-1 e -3'));
+  const {hs:inc}=tree(),root=a.filter(i=>par[i.id]===(inc?inc.id:null)&&i!==inc&&protI(i)>0&&i.t!=='SPD'),n=root.length,rdf=n<=1?1:n<=3?0.9:n<=5?0.8:n<=9?0.7:0.6,sum=root.reduce((s,i)=>s+protI(i),0),ina=+P.ina||(inc?+inc.a:0);
+  if(ina){add(sum*rdf<=ina?1:0,'CEI EN 61439-1 5.3',X(`Bemessungsstrom InA ${ina} A ≥ Summe Abgänge ${fmt(sum)} A × RDF ${fmt(rdf)} (${n} Hauptstromkreise, Tab. 101) = ${fmt(sum*rdf)} A`,`Corrente nominale InA ${ina} A ≥ somma partenze ${fmt(sum)} A × RDF ${fmt(rdf)} (${n} circuiti, tab. 101) = ${fmt(sum*rdf)} A`));
+   if(inc&&+P.ina)add(+inc.a>=+P.ina?1:0,'CEI EN 61439-1 5.3',X(`Einspeisung ${short(inc)} ≥ InA ${P.ina} A`,`Arrivo ${short(inc)} ≥ InA ${P.ina} A`))}
+  else add(2,'CEI EN 61439-1 5.3',X('Bemessungsstrom InA unter Projektdaten eintragen','Indicare la corrente nominale InA del quadro'));
+  const pv=a.reduce((s,i)=>s+pvOf(i,rdf),0),meth=ina<=630?X('Berechnung nach Abschnitt 10.10.4.2 (bis 630 A, ein Feld)','calcolo secondo 10.10.4.2 (fino a 630 A, singolo scomparto)'):ina<=1600?X('Berechnung nach IEC TR 60890 / CEI 17-43 (Abschnitt 10.10.4.3, bis 1600 A)','calcolo secondo IEC TR 60890 / CEI 17-43 (10.10.4.3, fino a 1600 A)'):X('Prüfung nach Abschnitt 10.10.2','prova secondo 10.10.2');
+  add(2,'CEI EN 61439-1 10.10',X(`Erwärmungsnachweis: Verlustleistung ca. ${fmt(Math.round(pv))} W (Schätzung bei RDF ${fmt(rdf)}), Nachweis per `,`Verifica sovratemperatura: potenza dissipata ca. ${fmt(Math.round(pv))} W (stima con RDF ${fmt(rdf)}), verifica tramite `)+meth);
+  add(2,'CEI EN 61439-1 10.11',X(`Kurzschlussfestigkeit des Verteilers (Icw/Ipk bzw. Icc) ≥ Ik${ik?' '+fmt(ik)+' kA':''} nachweisen, Sammelschienen und Einspeisung`,`Tenuta al cortocircuito del quadro (Icw/Ipk o Icc) ≥ Ik${ik?' '+fmt(ik)+' kA':''}, sbarre e arrivo`));
+  add(2,'CEI EN 61439-1 8.101 / 8.2',X(`Schutzart ${P.ip||'IP?'}, innere Unterteilung Form ${P.form||'1'} festlegen und dokumentieren`,`Grado di protezione ${P.ip||'IP?'}, forma di segregazione ${P.form||'1'}`));
+  add(2,'CEI EN 61439-1 6.1 / 11',X('Typenschild (Hersteller, Typ, Datum, Norm), Dokumentation und Stückprüfung (Abschnitt 11) erstellen','Targa (costruttore, tipo, data, norma), documentazione e verifiche individuali (cap. 11)'));
+ }else add(2,'CEI 23-51',X('Verteiler bis 125 A: Typenschild und Erwärmungsnachweis (Verlustleistung) dokumentieren','Quadro fino a 125 A: targa e verifica della sovratemperatura (potenza dissipata)'));
+ return R;
+}
+
+/* ---------- checks ---------- */
+const SOCK=/steck|prese?|presa|socket|schuko|cee/i;
+function checks(){
+ const out=[],{par,hs,a}=tree(),rf=refs(),te=+S.proj.te,zi=zlInfo(),zd=S.zl.cab?zi.du:0;let nc=0;
+ if(!S.zl.cab)out.push({w:0,z:1,t:`Zuleitung: Querschnitt fehlt. Vorschlag ${zCores()}${fmt(zi.sug)} mm².`});
+ else{if(zi.In&&zi.In>zi.iz)out.push({w:1,z:1,t:`Zuleitung ${fmt(S.zl.cab)} mm²: Vorsicherung ${zi.In} A größer als Iz ca. ${fmt(zi.iz)} A.`});
+  if(zi.du>1)out.push({w:0,z:1,t:`Zuleitung: Spannungsfall ${fmt(zi.du)} % bei ${fmt(zi.Ib)} A.`});
+  if(!S.zl.conf)out.push({w:0,z:1,t:'Zuleitung: Querschnitt noch nicht bestätigt.'})}
+ a.filter(i=>i.unsure).forEach(i=>out.push({w:0,id:i.id,t:`${rf[i.id]||''} ${T[i.t].de}: auf dem Foto unsicher erkannt, bitte prüfen.`}));
+ if(sie())a.filter(i=>['LS','FI','FILS'].includes(i.t)&&!sieArt(i)).forEach(i=>out.push({w:0,id:i.id,t:`${rf[i.id]}: Diese Kombination gibt es so nicht im Siemens-Programm, bitte anpassen oder Artikelnummer eintragen.`}));
+ S.rows.forEach((r,ri)=>{const u=r.reduce((s,i)=>s+W(i),0);if(u>te)out.push({w:1,t:`Reihe ${ri+1} ist mit ${u} TE überbelegt (Platz: ${te} TE).`})});
+ a.forEach(i=>{const r=rf[i.id]||'';
+  if(isCirc(i)){
+   const iz=izOf(i,i.cab),pi=protI(i),lim=i.t==='NH'?iz*0.9:iz;if(iz&&pi>lim)out.push({w:1,id:i.id,t:`${r} ${i.lbl||''}: ${short(i)} auf ${fmt(i.cab)} mm² zu groß (Iz ca. ${fmt(iz)} A${i.t==='NH'?', gG-Sicherung In ≤ 0,9 Iz':''}, Verlegeart B2, Verlegung prüfen).`});
+   if(i.t==='MA'){const rv=rvOf(i),I=ib(i);if(I<rv[1]||I>rv[2])out.push({w:1,id:i.id,t:`${r} ${i.lbl||''}: Motorstrom ca. ${fmt(I)} A liegt nicht im Einstellbereich ${fmt(rv[1])}-${fmt(rv[2])} A.`})}
+   else if(ib(i)>pi)out.push({w:1,id:i.id,t:`${r} ${i.lbl||''}: Betriebsstrom ${fmt(ib(i))} A größer als Nennstrom ${pi} A.`});
+   const d=du(i),dt=d+zd;if(dt>4)out.push({w:1,id:i.id,t:`${r} ${i.lbl||''}: Spannungsfall ${fmt(dt)} % inkl. Zuleitung über 4 %.`});else if(dt>3)out.push({w:0,id:i.id,t:`${r} ${i.lbl||''}: Spannungsfall ${fmt(dt)} % inkl. Zuleitung (über 3 %).`});
+   if(i.cabOk===false)nc++;
+   if(i.t==='LS'&&!upFI(i,par)&&(S.proj.typ==='wohn'||SOCK.test(i.lbl||'')))out.push({w:1,id:i.id,t:`${r} ${i.lbl||''}: kein FI vorgeschaltet (Zusatzschutz 30 mA für Endstromkreise).`});
+  }
+  if(is3(i)&&S.proj.netz==='1P'&&i.t!=='HS')out.push({w:1,id:i.id,t:`${r}: mehrpoliges Gerät an 1/N/PE-Netz.`});
+  if(i.rt==='AC')out.push({w:0,id:i.id,t:`${r}: FI Typ AC; für Geräte mit Elektronik Typ A oder F verwenden.`});
+  if(i.t==='FI'&&hs&&+i.a<+hs.a&&!a.some(x=>par[x.id]===i.id&&isCirc(x)))out.push({w:0,id:i.id,t:`${r}: keine Leitungsschutzschalter nachgeschaltet.`});
+ });
+ if(nc)out.push({w:0,t:`${nc} Querschnitt${nc>1?'e':''} noch nicht bestätigt (Vorschlag oder vom Foto).`});
+ const reach=new Set();const kids={};a.forEach(i=>{const p=par[i.id]??'ROOT';(kids[p]=kids[p]||[]).push(i.id)});
+ const walk=(id,d)=>{(kids[id]||[]).forEach(c=>{if(!reach.has(c)&&d<8){reach.add(c);walk(c,d+1)}})};walk('ROOT',0);
+ a.forEach(i=>{if(i.t!=='BL'&&!reach.has(i.id))out.push({w:1,id:i.id,t:`${rf[i.id]}: Zuordnung im Kreis (Vorgeschaltet prüfen).`})});
+ if(S.proj.netz==='3P'){const p=phases(),v=Object.values(p),mx=Math.max(...v),mn=Math.min(...v);if(mx>2&&mx-mn>mx*.3)out.push({w:0,t:`Phasen ungleich belastet (${fmt(mn)} bis ${fmt(mx)} kW). „Phasen automatisch verteilen“ nutzen.`})}
+ return out;
+}
+
+/* ---------- BOM ---------- */
+const bkey=i=>{const a=sieArt(i);return (a?a+' · ':'')+desc(i)};
+function samplePrices(){const SP={HS:38,SPD:135,FI:52,LS:9.5,FILS:58,SST:24,KNXN:175,SD:16};all().forEach(i=>{let v=SP[i.t]||0;if(i.t==='FI'&&i.p==='4')v=98;if(i.t==='LS'&&is3(i))v=32;S.prices[bkey(i)]=v})}
+function bomGroups(){const g={};all().forEach(i=>{const k=bkey(i);(g[k]=g[k]||{k,art:sieArt(i),n:0,i}).n++});return Object.values(g).sort((a,b)=>Object.keys(T).indexOf(a.i.t)-Object.keys(T).indexOf(b.i.t))}
+function totals(){const g=bomGroups();const dev=g.reduce((s,x)=>s+x.n*(+S.prices[x.k]||0),0);const net=dev+(+S.enc||0)+(+S.lab.h||0)*(+S.lab.rate||0);const vat=net*(+S.proj.vat||0)/100;return{g,net,vat,gross:net+vat}}
+
+/* ---------- render ---------- */
+function render(){fixRows();renderViews();insp();traceBar();encSync();if(S.proj.brand!==render.b){render.b=S.proj.brand;renderCat()}}
+function renderViews(){
+ const te=+S.proj.te,tot=S.rows.length*te,used=all().reduce((s,i)=>s+W(i),0),ck=checks(),nw=ck.filter(c=>c.w).length,ceA=cei('de').filter(c=>c.ok!==2),ceT=ceA.length,ceF=ceA.filter(c=>c.ok===0).length;
+ $('#h-title').textContent=S.proj.vert||'Verteiler';
+ $('#h-sub').textContent=[S.proj.kunde,S.proj.ort].filter(Boolean).join(' · ')||'Projektdaten unten eintragen';
+ $('#sample-note').textContent=(S.proj.sample?'Beispielprojekt mit Beispielpreisen. Unter „Projekte“ ein neues anlegen. ':'')+(sie()?'Siemens-Bestellnummern nach Typschlüssel erzeugt, vor Bestellung in der Siemens Industry Mall prüfen.':'');
+ const zi=zlInfo(),z=S.zl,opt=(arr,v,f)=>arr.map(x=>`<option value="${x}"${String(x)===String(v)?' selected':''}>${f(x)}</option>`).join('');
+ $('#zl').innerHTML=`<h3 style="font-size:20px;margin-bottom:10px">Zuleitung</h3><div class="fields"><label class="f"><span>Vorsicherung</span><select data-z="fuse">${opt([16,20,25,32,35,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600],z.fuse,x=>x+' A')}</select></label><label class="f"><span>Länge (m)</span><input type="number" min="0" step="any" data-z="len" value="${+z.len||''}"></label><label class="f"><span>Querschnitt</span><select data-z="cab"><option value="0">noch offen</option>${opt(ZCABS,z.cab,x=>zCores()+fmt(x)+' mm²')}</select></label><label class="f"><span>Leiter parallel</span><select data-z="np">${opt([1,2,3,4],z.np||1,x=>x+'×')}</select></label><label class="f"><span>Gleichzeitigkeit</span><select data-z="gz">${opt([0.4,0.5,0.6,0.7,0.8,1],z.gz,x=>fmt(x))}</select></label><label class="f wide"><span>Leitungstyp</span><input data-z="typ" value="${esc(z.typ)}" placeholder="z. B. FG16OR16 oder NYM-J"></label></div>
+  <p style="font-size:14px;margin:10px 0 6px">Vorschlag: <b>${(+z.np>1?z.np+'×':'')+zCores()}${fmt(zi.sug)} mm²</b> <span class="mute">(Iz ca. ${fmt(zi.izS)} A ≥ ${zi.In} A, ΔU ${fmt(zi.dzS)} % bei ${fmt(zi.Ib)} A; Last ${fmt(zi.tot)} kW × ${fmt(z.gz)})</span></p>
+  ${z.cab?`<p style="font-size:14px;margin:0 0 8px">Gewählt: <b>${zCores()}${fmt(z.cab)} mm²</b>, Iz ca. ${fmt(zi.iz)} A, ΔU ${fmt(zi.du)} % · ${z.conf?'<span style="color:var(--ok);font-weight:600">bestätigt</span>':'<span class="red">nicht bestätigt</span>'}</p>`:''}
+  <div class="iacts" style="margin-top:4px">${+z.cab!==zi.sug?'<button class="btn pri" data-zact="sug">Vorschlag übernehmen</button>':''}${z.cab&&!z.conf?'<button class="btn" data-zact="ok">Querschnitt bestätigen</button>':''}</div>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">Iz für Kupfer, PVC, Verlegeart B2, 30 °C, ohne Häufung. Andere Verlegung oder Häufung bitte selbst bewerten.</p>`;
+ $('#figs').innerHTML=`<div><b>${used}</b><span>von ${tot} TE belegt</span></div><div class="${tot-used<0?'bad':''}"><b>${tot-used}</b><span>TE frei</span></div><div><b>${all().filter(isCirc).length}</b><span>Stromkreise</span></div><div class="${ceF?'bad':''}"><b>${ceT-ceF}/${ceT}</b><span>CEI-Punkte erfüllt</span></div><div class="${nw?'bad':''}"><b>${nw}</b><span>Fehler · ${ck.length-nw} Hinweise</span></div>`;
+ $('#front').innerHTML=fv(true);
+ $('#rowbar').innerHTML='<span class="mute">Einfügen in Reihe</span>'+S.rows.map((r,i)=>`<button class="chip${i===S.ar?' on':''}" data-r="${i}">${i+1} · ${r.reduce((s,x)=>s+W(x),0)}/${te}</button>`).join('');
+ $('#sld').innerHTML=sld({ink:'currentColor',mute:'var(--mute)',acc:'var(--cob)',bg:'var(--bg)',font:'Inter,Arial,sans-serif'},'de');
+ const {par}=tree(),rf=refs();
+ const cr=all().filter(isCirc);
+ $('#circ').innerHTML=cr.length?`<table class="stack"><thead><tr><th>BMK</th><th>Stromkreis</th><th>Schutz</th><th>FI</th><th>Phase</th><th>Leitung</th><th class="n">Länge</th><th class="n">kW</th><th class="n">Ib</th><th class="n">ΔU</th></tr></thead><tbody>${cr.map(i=>{const f=i.t==='FILS'?'integriert':(upFI(i,par)?rf[upFI(i,par).id]:''),d=du(i);return`<tr class="click${i.id===S.sel?' sel':''}" data-id="${i.id}"><td data-l="BMK"><b>${rf[i.id]}</b></td><td data-l="Stromkreis">${esc(i.lbl||'ohne Namen')}</td><td data-l="Schutz">${esc(short(i))} ${PL[i.p]}</td><td data-l="FI">${f?esc(f):'<span class="red">fehlt</span>'}</td><td data-l="Phase">${is3(i)?'L1–L3':(S.proj.netz==='1P'?'L1':i.ph)}</td><td data-l="Leitung">${cores(i)}${fmt(i.cab)} mm²${i.cabOk===false?' <span class="red" title="noch nicht bestätigt">?</span>':''}</td><td class="n" data-l="Länge">${fmt(i.len||0)} m</td><td class="n" data-l="kW">${fmt(i.kw||0)}</td><td class="n" data-l="Ib">${fmt(ib(i))} A</td><td class="n${d>4?' red':''}" data-l="ΔU">${fmt(d)} %</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Noch keine Leitungsschutzschalter.</p>';
+ const p=phases(),mx=Math.max(.1,...Object.values(p));
+ $('#phases').innerHTML=(S.proj.netz==='1P'?['L1']:['L1','L2','L3']).map(k=>`<div class="ph"><b>${k}</b><span style="background:var(--pale);border-radius:3px"><i style="width:${p[k]/mx*100}%"></i></span><span style="text-align:right;white-space:nowrap">${fmt(p[k])} kW</span></div>`).join('');
+ $('#b-bal').style.display=S.proj.netz==='1P'?'none':'';
+ const t=totals();
+ $('#bom').innerHTML=`<table class="stack"><thead><tr><th class="n">Menge</th><th>Artikel-Nr.</th><th>Artikel</th><th class="n">Einzelpreis €</th><th class="n">Summe €</th></tr></thead><tbody>${t.g.map(x=>`<tr><td class="n" data-l="Menge">${x.n}</td><td data-l="Artikel-Nr."><b>${esc(x.art||'')}</b></td><td data-l="Artikel">${esc(desc(x.i))}</td><td class="n" data-l="Einzelpreis"><input type="number" step="0.01" min="0" data-price="${esc(x.k)}" value="${+S.prices[x.k]||''}" aria-label="Einzelpreis ${esc(x.k)}"></td><td class="n" data-l="Summe">${eur(x.n*(+S.prices[x.k]||0))}</td></tr>`).join('')}<tr><td class="n" data-l="Menge">1</td><td></td><td data-l="Artikel">Kleinverteiler ${S.rows.length} Reihen × ${te} TE</td><td class="n" data-l="Einzelpreis"><input type="number" step="0.01" min="0" id="i-enc" value="${+S.enc||''}" aria-label="Preis Gehäuse"></td><td class="n" data-l="Summe">${eur(+S.enc||0)}</td></tr><tr><td class="n" data-l="Stunden"><input type="number" step="0.5" min="0" id="i-h" value="${+S.lab.h||''}" aria-label="Stunden" style="width:5em"></td><td></td><td data-l="Artikel">Montage und Verdrahtung (Stunden)</td><td class="n" data-l="€/h"><input type="number" step="0.5" min="0" id="i-rate" value="${+S.lab.rate||''}" aria-label="Stundensatz"></td><td class="n" data-l="Summe">${eur((+S.lab.h||0)*(+S.lab.rate||0))}</td></tr></tbody></table><div class="tot"><span>Summe netto</span><span class="n">${eur(t.net)} €</span><span>MwSt. ${fmt(S.proj.vat)} %</span><span class="n">${eur(t.vat)} €</span><b>Gesamt</b><b class="n">${eur(t.gross)} €</b></div>`;
+ const ce=cei('de');$('#cei').innerHTML=ce.map(c=>`<li class="${c.ok===1?'o':c.ok===0?'w':''}" ${c.id?`data-id="${c.id}"`:''}><span>${esc(c.t)}<br><span class="mute" style="font-size:13px">${esc(c.n)} · ${c.ok===1?'erfüllt':c.ok===0?'nicht erfüllt':'Hinweis'}</span></span></li>`).join('');
+ $('#chk').innerHTML=ck.length?ck.map(c=>`<li class="${c.w?'w':''}" ${c.id?`data-id="${c.id}"`:''}><span>${esc(c.t)}</span></li>`).join(''):'<li class="o"><span>Keine Auffälligkeiten gefunden.</span></li>';
+ const cf=ce.filter(c=>c.ok===0).length;document.querySelector('[data-p="chk"]').textContent=`Prüfung${cf?' ('+cf+' CEI)':''}`;
+ renderKNX();
+}
+function fld(k,lab,type,val,wide){const it=find(S.sel);const v=val!==undefined?val:(it[k]??'');return`<label class="f${wide?' wide':''}"><span>${lab}</span><input id="i-${k}" data-k="${k}" type="${type}" ${type==='number'?'step="any" min="0"':''} value="${esc(v)}"></label>`}
+function sel(k,lab,opts){const it=find(S.sel);return`<label class="f"><span>${lab}</span><select id="i-${k}" data-k="${k}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(it[k])===String(v)?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`}
+function insp(){
+ const it=find(S.sel),box=$('#insp');
+ if(!it){S.sel=null;box.innerHTML=`<p class="mute" style="margin:0">Ein Gerät im Verteiler antippen, um es zu bearbeiten. Neue Geräte kommen in Reihe ${S.ar+1}.</p>`;return}
+ const ty=T[it.t],rf=refs();
+ let f=`<div class="ih"><strong>${esc(rf[it.id]||'')} ${esc(ty.de)}</strong><span class="mute">${W(it)} TE · Reihe ${rowOf(it)+1}</span></div><div class="fields">`;
+ if(it.t!=='BL')f+=fld('lbl','Bezeichnung','text',undefined,true);
+ if(it.t==='MDT')f+=sel('m','Gerät (MDT)',Object.keys(MDTM).map(k=>[k,k+' · '+MDTM[k].de]));
+ if(hasPA(it))f+=`<label class="f"><span>Physikalische Adresse</span><input id="i-pa" data-k="pa" value="${esc(it.pa||'')}" placeholder="z. B. 1.1.5" inputmode="decimal" style="${paBad(it.pa)?'border-color:var(--red);color:var(--red)':''}"></label>`+sel('prog','Programmiert',[['','noch nicht'],['pa','PA programmiert'],['ok','PA + Applikation']]);
+ const sv=sie()&&it.t==='SCH';
+ if(sv){if(!it.v)it.v='5TT5830-0';f+=sel('v','Ausführung (Siemens 5TT5)',Object.entries(SCHV).map(([k,x])=>[k,k+' · '+x.de]))}
+ else if(ty.p)f+=sel('p','Pole',ty.p.map(v=>[v,PL[v]]));
+ if(it.t==='LS'&&sie()){if(!it.ser)it.ser='5SY6';f+=sel('ser','Siemens-Reihe',Object.entries(LSSER))}
+ if(it.t==='LSK'){f+=sel('ser','Reihe',[['3VA1','3VA1 (thermomagnetisch)'],['3VA2','3VA2 (elektronisch)']]);f+=sel('icu','Icu bei 415 V',(ICU[it.ser]||ICU['3VA1']).map(v=>[v,v+' kA']))}
+ if(it.t==='NH'){f+=sel('sz','Baugröße',Object.entries(NHS).map(([k,z])=>[k,'NH'+k+' bis '+z.max+' A']));f+=sel('a','Sicherung gG',GG.filter(v=>v<=(NHS[it.sz]||NHS['00']).max).map(v=>[v,v+' A']))}
+ if(it.t==='MA'){const rv=rvOf(it);f+=sel('rg','Einstellbereich 3RV2',[['auto',`Automatisch (${fmt(rv[1])}-${fmt(rv[2])} A)`]].concat(MRV.map(r=>[r[0],fmt(r[1])+'-'+fmt(r[2])+' A'])));f+=sel('dol','Ausführung',[['1','Direktstarter mit Schütz 3RT2'],['0','nur Motorschutzschalter']]);f+=fld('icu','Icu (kA, lt. Datenblatt)','number')}
+ if(isMCB(it))f+=sel('c','Charakteristik',['B','C','D'].map(v=>[v,v]));
+ if(AS[it.t]&&!sv)f+=sel('a','Nennstrom',AS[it.t].map(v=>[v,v+' A']));
+ if(it.ma!==undefined){f+=sel('ma','Fehlerstrom IΔn',[10,30,100,300].map(v=>[v,v+' mA']));f+=sel('rt','FI-Typ',['AC','A','F','B'].map(v=>[v,'Typ '+v]))}
+ if(it.t==='FILS'&&sie()&&it.rt==='A'){if(!it.ka)it.ka=6;f+=sel('ka','Schaltvermögen',[[6,'6 kA'],[10,'10 kA']])}
+ if(isCirc(it)){f+=sel('cab','Querschnitt',CABS.map(v=>[v,fmt(v)+' mm²']));f+=fld('len','Länge (m)','number');f+=fld('kw',it.t==='MA'?'Motorleistung (kW)':'Leistung (kW)','number');if(S.proj.netz==='3P'&&!is3(it))f+=sel('ph','Phase',['L1','L2','L3'].map(v=>[v,v]))}
+ f+=fld('w','Breite (TE)','number',W(it));
+ if(it.t!=='BL'&&it.t!=='MDT')f+=fld('art',sie()?'Artikelnummer (leer = Siemens automatisch)':'Artikelnummer','text',it.art||'');
+ const cand=all().filter(x=>['HS','FI','LSK','NH'].includes(x.t)&&x.id!==it.id);
+ if(it.t!=='HS'&&it.t!=='BL')f+=sel('par','Vorgeschaltet',[['auto','Automatisch']].concat(cand.map(x=>[x.id,`${rf[x.id]} ${short(x)} ${x.lbl||''}`])));
+ f+='</div>';
+ if(it.t==='MDT'){const md=MDTM[it.m]||{},n=md.n||0;
+  if(n){chFix(it);const gl=GL[md.g]||['GA','GA 2'],dp=DPT[md.g]||['1.001','1.001'],sug=[...new Set(all().flatMap(x=>[x.lbl].concat((x.ch||[]).map(c=>c.l))).concat(CHSUG).filter(Boolean))].slice(0,250);
+   f+=`<h3 style="font-size:18px;margin:16px 0 4px">Ausgänge (${n})</h3><p class="mute" style="font-size:13px;margin:0 0 6px">Bezeichnung eintippen oder aus der Liste wählen. Gruppenadresse dreistufig, z. B. 1/0/1 (Punkt wird zu Schrägstrich).</p><datalist id="dl-ch">${sug.map(s=>`<option value="${esc(s)}"></option>`).join('')}</datalist><datalist id="dl-room">${[...new Set(all().flatMap(x=>(x.ch||[]).map(c=>c.r)).concat(ROOMS).filter(Boolean))].map(s=>`<option value="${esc(s)}"></option>`).join('')}</datalist><div class="chl">${it.ch.slice(0,n).map((c,k)=>{const I=(cf,lab,ph,ex)=>`<label class="cf${cf==='l'||cf==='n'?' w':''}"><span>${lab}</span><input data-ch="${k}" data-cf="${cf}" value="${esc(c[cf]||'')}" placeholder="${ph}" ${ex||''} class="${['g1','g2','z'].includes(cf)&&gaBad(c[cf])?'bad':''}"></label>`;return `<div class="chr"><b>${chL(k)}</b>${I('l','Bezeichnung','Kanal '+chL(k),'list="dl-ch"')}${I('g1',esc(gl[0])+' · DPT '+dp[0],'z. B. 1/0/'+(k+1),'inputmode="decimal"')}${I('g2',esc(gl[1])+' · DPT '+dp[1],'optional','inputmode="decimal"')}${I('r','Raum','Raum','list="dl-room"')}${I('z','Zentral-GA','optional','inputmode="decimal"')}${I('n','Bemerkung für ETS',esc(NOTE[md.g]||''))}</div>`}).join('')}</div><div class="iacts" style="margin-top:8px"><button class="btn" data-a="gaseq">GA ab Kanal A fortlaufend füllen</button></div>`}}
+ const an=sieArt(it);
+ if(sie()&&['LS','FI','FILS','SCH','SST','REL','TLA'].includes(it.t))f+=`<p style="margin:12px 0 0;font-size:15px">${an?`Bestellnummer: <b>${esc(an)}</b>${it.art?' <span class="mute">(eigene)</span>':' <span class="mute">Siemens</span>'}`:'<span class="red">Kein passendes Siemens-Gerät für diese Kombination</span>'}</p>`;
+ if(isCirc(it)){const sg=sugCab(it);f+=`<p style="margin:10px 0 0;font-size:14px">Querschnitt-Vorschlag: <b>${fmt(sg)} mm²</b> <span class="mute">(Iz ca. ${fmt(izOf(it,sg))} A, Verlegeart B2)</span></p>`;
+  if(it.cabOk===false||+it.cab!==sg)f+=`<div class="iacts" style="margin-top:6px">${+it.cab!==sg?'<button class="btn" data-a="cabsug">Vorschlag übernehmen</button>':''}${it.cabOk===false?`<button class="btn pri" data-a="cabok">${fmt(it.cab)} mm² bestätigen</button>`:''}</div>`;
+  if(it.cabOk===false)f+=`<p class="mute" style="font-size:13px;margin:6px 0 0">${it.cabSrc==='foto'?'Querschnitt vom Foto gelesen.':'Querschnitt automatisch vorgeschlagen.'} Bitte bestätigen oder ändern.</p>`}
+ if(it.unsure)f+=`<p style="margin:10px 0 0;font-size:14px;color:#c26a00">Auf dem Foto unsicher erkannt. Bitte Daten prüfen.</p><div class="iacts" style="margin-top:6px"><button class="btn" data-a="sure">Geprüft</button></div>`;
+ f+=`<div class="iacts"><button class="btn" data-a="l" aria-label="nach links">◀ Links</button><button class="btn" data-a="r" aria-label="nach rechts">Rechts ▶</button><button class="btn" data-a="u">Reihe ▲</button><button class="btn" data-a="d">Reihe ▼</button><button class="btn" data-a="dup">Duplizieren</button><button class="btn warn" data-a="del">Löschen</button></div>`;
+ box.innerHTML=f;
+}
+function encSync(){const te=+S.proj.te,sel=$('#enc-te'),has=[...sel.options].some(o=>o.value===String(te));$('#enc-r').textContent=S.rows.length;sel.value=has?String(te):'x';$('#enc-tex').hidden=has;$('#enc-tex').value=te;$('#enc-sum').textContent=`= ${S.rows.length*te} TE gesamt`;const pt=$('#p-te');if(pt&&![...pt.options].some(o=>o.value===String(te))){const o=document.createElement('option');o.textContent=te;pt.appendChild(o)}if(pt)pt.value=te;const pr=$('#p-rows');if(pr){if(![...pr.options].some(o=>o.value===String(S.rows.length))){const o=document.createElement('option');o.textContent=S.rows.length;pr.appendChild(o)}pr.value=S.rows.length}}
+function setEnc(rows,te){const moved=rows!==undefined&&rows<S.rows.length?S.rows.slice(rows).flat().length:0;ch(()=>{if(rows!==undefined)S.proj.rows=Math.max(1,Math.min(12,rows));if(te!==undefined)S.proj.te=Math.max(4,Math.min(96,Math.round(te)))});if(moved)toast(`${moved} Geräte in Reihe ${rows} verschoben`,true)}
+$('#encbar').addEventListener('click',e=>{const b=e.target.closest('[data-enc]');if(!b)return;const n=S.rows.length;if(b.dataset.enc==='r+'){if(n<12)setEnc(n+1)}else if(n>1)setEnc(n-1)});
+$('#enc-te').addEventListener('change',e=>{if(e.target.value==='x'){$('#enc-tex').hidden=false;$('#enc-tex').focus();return}setEnc(undefined,+e.target.value)});
+$('#enc-tex').addEventListener('change',e=>{const v=+e.target.value;if(v>=4)setEnc(undefined,v)});
+function fillProj(){const p=S.proj;['kunde','ort','vert','firma','tech','sh','datum','netz','rows','te','pitch','tape','lang','vat','brand','typ','fl','liv','ik','ina','ip','form'].forEach(k=>{const e=$('#p-'+k);if(e)e.value=p[k]??''})}
+
+/* ---------- palette ---------- */
+$('#pal').innerHTML=Object.keys(T).map(t=>{const it=mk(t),w=W(it)*M;return`<button class="pal" data-t="${t}" title="${esc(T[t].de)}"><svg viewBox="-1 -1 ${w+2} ${Hh(it)+2}" font-family="Arial,sans-serif" aria-hidden="true">${dev(it,0,0)}</svg>${esc(T[t].de)}<small>${W(it)} TE</small></button>`}).join('');
+
+/* ---------- actions ---------- */
+function add(t,o){ch(()=>{const it=mk(t,o||{});
+ if(S.proj.netz==='1P'&&T[t].p&&is3(it))it.p=T[t].p.find(v=>!['3','3N','4'].includes(v));
+ if(isCirc(it)&&S.proj.netz==='3P'&&!is3(it)){const p=phases();it.ph=Object.keys(p).sort((a,b)=>p[a]-p[b])[0]}
+ const cur=find(S.sel),r=S.rows[S.ar];let ix=r.length;if(cur&&rowOf(cur)===S.ar)ix=r.indexOf(cur)+1;
+ r.splice(ix,0,it);S.sel=it.id})}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)add(b.dataset.t)});
+/* ---------- product catalog ---------- */
+const CATS=[['LS','Leitungsschutzschalter'],['FI','FI-Schutzschalter (nur FI)'],['FILS','FI/LS-Schalter (FI-Automat)'],['HS','Hauptschalter'],['SCH','Schütze und Relais'],['KNX','KNX MDT'],['IND','Industrie'],['ZUB','Sonstiges'],['ALL','Alle Gerätetypen']];
+let CAT='LS',CF={};
+const FILT={LS:[['p','Pole',['1N','2','3','3N','4'],v=>PL[v]],['c','Charakteristik',['B','C','D'],v=>v],['ser','Reihe',['5SY6','5SY4','5SL6'],v=>LSSER[v]]],
+ FI:[['p','Pole',['2','4'],v=>PL[v]],['ma','IΔn',[10,30,100,300],v=>v+' mA'],['rt','Typ',['AC','A','F','B'],v=>'Typ '+v]],
+ FILS:[['p','Pole',['1N','3N'],v=>PL[v]],['c','Charakteristik',['B','C'],v=>v],['ma','IΔn',[30,300],v=>v+' mA'],['rt','Typ',['AC','A','F','B'],v=>'Typ '+v]],
+ HS:[['p','Pole',['2','4'],v=>PL[v]]],SCH:[['t','Art',['SCH','SST','REL','TLA'],v=>T[v].de]],IND:[['t','Art',['LSK','NH','MA'],v=>T[v].de],['p','Pole',['3','4'],v=>PL[v]]],ZUB:[],KNX:[['g','Art',['SV','SY','S','U','J','D','H','B'],v=>MGN[v]]]};
+function catItems(c){
+ const L=[],push=(t,o,name)=>{const it=mk(t,o);if(sie()&&['LS','FI','FILS'].includes(t)&&!sieArt(it))return;L.push({t,o,name:name||desc(it),art:sieArt(it),te:W(it),it})};
+ const ss=sie()?['5SY6','5SY4','5SL6']:[undefined];
+ if(c==='LS')ss.forEach(ser=>T.LS.p.forEach(p=>['B','C','D'].forEach(ch=>AS.LS.forEach(a=>push('LS',{p,c:ch,a,ser,ph:is3({p})?'3P':'L1'})))));
+ if(c==='FI')['2','4'].forEach(p=>[10,30,100,300].forEach(ma=>['AC','A','F','B'].forEach(rt=>AS.FI.forEach(a=>push('FI',{p,ma,rt,a})))));
+ if(c==='FILS')['1N','3N'].forEach(p=>['B','C'].forEach(ch=>[30,300].forEach(ma=>['AC','A','F','B'].forEach(rt=>AS.FILS.forEach(a=>{push('FILS',{p,c:ch,ma,rt,a,ph:p==='3N'?'3P':'L1'});if(sie()&&rt==='A'&&p==='1N')push('FILS',{p,c:ch,ma,rt,a,ka:10})})))));
+ if(c==='HS')['2','4'].forEach(p=>AS.HS.forEach(a=>push('HS',{p,a})));
+ if(c==='SCH'){if(sie())Object.keys(SCHV).forEach(v=>push('SCH',{v,p:SCHV[v].p,a:SCHV[v].a}));else['2','4'].forEach(p=>AS.SCH.forEach(a=>push('SCH',{p,a})));['SST','REL','TLA'].forEach(t=>push(t,{}))}
+ if(c==='IND'){['3VA1','3VA2'].forEach(ser=>['3','4'].forEach(p=>AS.LSK.filter(a=>ser==='3VA2'?a>=25:a<=1000).forEach(a=>ICU[ser].forEach(icu=>push('LSK',{ser,p,a,icu})))));
+  Object.keys(NHS).forEach(sz=>GG.filter(a=>a<=NHS[sz].max&&a>=(sz==='000'?16:sz==='00'?16:sz==='1'?80:sz==='2'?125:250)).forEach(a=>push('NH',{sz,a})));
+  MRV.forEach(r=>{const kw=Math.round(r[2]*Math.sqrt(3)*400*0.85*0.9/100)/10*0.9;const k=[0.37,0.55,0.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5].filter(x=>{const I=x*1000/(Math.sqrt(3)*400*0.85*0.9);return I>=r[1]&&I<=r[2]}).pop()||Math.round(kw*10)/10;['1','0'].forEach(dol=>push('MA',{rg:r[0],kw:k,dol},`${dol==='1'?'Direktstarter':'Motorschutzschalter'} ${fmt(r[1])}-${fmt(r[2])} A (Motor ca. ${fmt(k)} kW)`))})}
+ if(c==='KNX')Object.keys(MDTM).forEach(m=>push('MDT',{m,g:MDTM[m].g},'MDT '+MDTM[m].de));
+ if(c==='ZUB')['SPD','ZAE','KNXN','KNXA','TRF','SD','BL','SON'].forEach(t=>(T[t].p||[undefined]).forEach(p=>push(t,p?{p}:{})));
+ return L;
+}
+function renderCat(){
+ $('#cats').innerHTML=CATS.map(([k,l])=>`<button class="chip${k===CAT?' on':''}" data-cat="${k}">${esc(l)}</button>`).join('');
+ const all_=CAT==='ALL';$('#pal').hidden=!all_;$('#clist').hidden=all_;$('#cq').hidden=all_;
+ const F=FILT[CAT]||[];
+ $('#cfil').innerHTML=all_?'':F.filter(f=>!(f[0]==='ser'&&!sie())).map(([k,l,vals,lab])=>`<div class="fil"><span>${l}</span><button class="chip${CF[k]===undefined?' on':''}" data-f="${k}" data-v="">alle</button>${vals.map(v=>`<button class="chip${String(CF[k])===String(v)?' on':''}" data-f="${k}" data-v="${v}">${esc(lab(v))}</button>`).join('')}</div>`).join('');
+ if(all_)return;
+ const q=$('#cq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ let L=catItems(CAT).filter(x=>Object.entries(CF).every(([k,v])=>k==='t'?x.t===v:String(x.it[k])===String(v)));
+ if(q.length)L=L.filter(x=>{const h=(x.name+' '+x.art+' '+short(x.it)+' '+(x.it.p?PL[x.it.p]:'')+' '+(x.it.a||'')+'a').toLowerCase();return q.every(w=>h.includes(w))});
+ const max=120;
+ $('#clist').innerHTML=L.length?L.slice(0,max).map((x,k)=>`<button class="ci" data-ci="${k}"><b>${esc(['LS','FILS','FI','HS','LSK','NH'].includes(x.t)?short(x.it)+(x.it.p?' · '+PL[x.it.p]:'')+(x.it.rt?' · Typ '+x.it.rt:''):x.name.split(':')[0])}</b><em>+ ${fmt(x.te)} TE</em><small>${esc(x.name)}${x.art?' · '+esc(x.art):''}</small></button>`).join('')+(L.length>max?`<div class="cmore">${L.length-max} weitere, bitte Filter oder Suche verfeinern.</div>`:''):'<div class="cmore">Kein passendes Produkt. Filter zurücksetzen.</div>';
+ CL=L;
+}
+let CL=[];
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;CF={};renderCat()});
+$('#cfil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f,v=b.dataset.v;if(v==='')delete CF[k];else CF[k]=v;renderCat()});
+$('#cq').addEventListener('input',renderCat);
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;const x=CL[+b.dataset.ci];if(!x)return;add(x.t,JSON.parse(JSON.stringify(x.o)));toast(`${short(x.it)||T[x.t].de} in Reihe ${S.ar+1} eingefügt`)});
+function openDM(id,cx,cy){const it=find(id);if(!it)return;const m=$('#dm');$('#dm-t').textContent=((refs()[id]||'')+' '+(it.lbl||T[it.t].de)+' '+(['LS','FILS','FI','HS','SCH','LSK','NH','MA'].includes(it.t)?short(it):'')).trim();
+ m.classList.add('on');const w=240,h=m.offsetHeight||220;m.style.left=Math.max(8,Math.min(innerWidth-w-8,cx-w/2))+'px';m.style.top=Math.max(8,Math.min(innerHeight-h-8,cy+12))+'px';m.querySelector('[data-dm="edit"]').focus()}
+const closeDM=()=>$('#dm').classList.remove('on');
+$('#dm').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;const a=b.dataset.dm;closeDM();
+ if(a==='edit'){const box=$('#insp');box.closest('.box').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const f=box.querySelector('input,select');if(f)f.focus({preventScroll:true})},400)}
+ else if(a==='dup')act('dup');
+ else if(a==='del'){const it=find(S.sel),n=it?(refs()[it.id]||'')+' '+(it.lbl||T[it.t].de):'';act('del');toast(n.trim()+' gelöscht',true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDM()});
+document.addEventListener('click',e=>{if(!e.target.closest('#dm')&&!e.target.closest('#front [data-id]'))closeDM()},true);
+$('#front').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g){S.sel=g.dataset.id;S.ar=rowOf(find(S.sel));render();if(VIEW==='handy')openDM(S.sel,e.clientX,e.clientY);return}closeDM();const r=e.target.closest('[data-row]');if(r){S.ar=+r.dataset.row;S.sel=null;render()}});
+$('#rowbar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){S.ar=+b.dataset.r;const c=find(S.sel);if(c&&rowOf(c)!==S.ar)S.sel=null;render()}});
+const pick=e=>{const r=e.target.closest('[data-id]');if(r&&find(r.dataset.id)){S.sel=r.dataset.id;S.ar=rowOf(find(S.sel));render();window.scrollTo({top:0,behavior:'smooth'})}};
+$('#circ').addEventListener('click',pick);$('#chk').addEventListener('click',pick);$('#cei').addEventListener('click',pick);$('#sld').addEventListener('click',pick);$('#knx').addEventListener('click',pick);
+$('#insp').addEventListener('input',e=>{const cf=e.target.dataset.cf;if(cf){const it=find(S.sel),c=it&&it.ch&&it.ch[+e.target.dataset.ch];if(!c)return;if(!editing){commit();editing=true}let v=e.target.value;if(!['g1','g2','z'].includes(cf))v=v.slice(0,cf==='n'?80:40);else{v=v.replace(/[.,\-\s]/g,'/').replace(/[^0-9\/]/g,'').slice(0,9);if(v!==e.target.value)e.target.value=v;e.target.classList.toggle('bad',gaBad(v))}c[cf]=v;save();return}if(e.target.dataset.k!=='lbl')return;const it=find(S.sel);if(!editing){commit();editing=true}it.lbl=e.target.value;save();renderViews()});
+$('#insp').addEventListener('change',e=>{if(e.target.dataset.cf){editing=false;renderViews();return}const k=e.target.dataset.k;if(!k)return;if(k==='lbl'){editing=false;return}
+ const it=find(S.sel);let v=e.target.value;if(NUM.includes(k))v=v===''?0:+v;
+ ch(()=>{if(k==='w'){if(v&&Math.round(v)!==baseW(it))it.w=Math.max(1,Math.min(12,Math.round(v)));else delete it.w}
+  else if(k==='art'){v=String(v).trim().slice(0,40);if(v&&v!==sieArt({...it,art:''}))it.art=v;else delete it.art}
+  else if(k==='v'){it.v=v;const x=SCHV[v];if(x){it.p=x.p;it.a=x.a;delete it.w}}
+  else it[k]=v;
+  if(k==='cab')it.cabOk=true;
+  if(k==='m'){delete it.w;it.g=(MDTM[v]||{}).g;chFix(it)}
+  if(k==='pa')it.pa=String(v).trim().replace(/[\/,\s]/g,'.').slice(0,10);
+  if(k==='ser'&&it.t==='LSK'&&!ICU[v].includes(+it.icu))it.icu=ICU[v][0];
+  if(k==='sz'){const mx=(NHS[v]||NHS['00']).max;if(+it.a>mx)it.a=GG.filter(x=>x<=mx).pop()}
+  if(k==='p'){if(is3(it))it.ph='3P';else if(it.ph==='3P'){const p=phases();it.ph=Object.keys(p).sort((a,b)=>p[a]-p[b])[0]}}})});
+function act(a){const it=find(S.sel);if(!it)return;const ri=rowOf(it),r=S.rows[ri],i=r.indexOf(it);
+ ch(()=>{if(a==='l'&&i>0){r.splice(i,1);r.splice(i-1,0,it)}
+  else if(a==='r'&&i<r.length-1){r.splice(i,1);r.splice(i+1,0,it)}
+  else if((a==='u'&&ri>0)||(a==='d'&&ri<S.rows.length-1)){const n=ri+(a==='u'?-1:1);r.splice(i,1);S.rows[n].push(it);S.ar=n}
+  else if(a==='cabsug'){it.cab=sugCab(it);it.cabOk=true}
+  else if(a==='cabok'){it.cabOk=true}
+  else if(a==='sure'){delete it.unsure}
+  else if(a==='gaseq'){gaSeq(it)}
+  else if(a==='dup'){const c={...JSON.parse(JSON.stringify(it)),id:uid()};r.splice(i+1,0,c);S.sel=c.id}
+  else if(a==='del'){r.splice(i,1);all().forEach(x=>{if(x.par===it.id)x.par='auto'});S.sel=null}})}
+$('#insp').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='select'||tag==='textarea';
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo();return}
+ if(typing||!S.sel)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();act('del')}else if(e.key==='ArrowLeft'){e.preventDefault();act('l')}else if(e.key==='ArrowRight'){e.preventDefault();act('r')}});
+$('#b-undo').addEventListener('click',undo);
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p))});
+$('#b-bal').addEventListener('click',()=>ch(()=>{const p={L1:0,L2:0,L3:0};all().filter(i=>isCirc(i)&&is3(i)).forEach(i=>{const k=(+i.kw||0)/3;p.L1+=k;p.L2+=k;p.L3+=k});all().filter(i=>isCirc(i)&&!is3(i)).sort((a,b)=>(+b.kw||0)-(+a.kw||0)).forEach(i=>{const k=Object.keys(p).sort((a,b)=>p[a]-p[b])[0];i.ph=k;p[k]+=+i.kw||0});toast('Phasen neu verteilt')}));
+$('#zl').addEventListener('change',e=>{const k=e.target.dataset.z;if(!k)return;let v=e.target.value;if(k!=='typ')v=+v||0;else v=v.slice(0,40);ch(()=>{S.zl[k]=v;if(k==='cab')S.zl.conf=!!v})});
+$('#zl').addEventListener('click',e=>{const b=e.target.closest('[data-zact]');if(!b)return;ch(()=>{if(b.dataset.zact==='sug')S.zl.cab=zlInfo().sug;S.zl.conf=true})});
+$('#b-cabok').addEventListener('click',()=>{const n=all().filter(i=>i.cabOk===false);if(!n.length){toast('Alle Querschnitte sind bestätigt');return}ch(()=>n.forEach(i=>{i.cabOk=true}));toast(n.length+' Querschnitte bestätigt')});
+$('#bom').addEventListener('change',e=>{const t=e.target,v=+t.value||0;if(t.dataset.price!==undefined)ch(()=>{S.prices[t.dataset.price]=v});else if(t.id==='i-enc')ch(()=>{S.enc=v});else if(t.id==='i-h')ch(()=>{S.lab.h=v});else if(t.id==='i-rate')ch(()=>{S.lab.rate=v})});
+$('#pform').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value;if(['rows','te','vat','fl','ik','ina'].includes(k))v=+v||0;
+ if(k==='tech'){v=String(v).trim().slice(0,60);try{localStorage.setItem('verteilerstudio.tech',v)}catch(err){}}
+ ch(()=>{S.proj[k]=v;if(k==='rows')S.proj.rows=Math.max(1,Math.min(12,v));if(k==='te')S.proj.te=Math.max(4,v);
+  if(k==='netz'&&v==='1P')all().filter(isCirc).forEach(i=>{if(!is3(i))i.ph='L1'})})});
+
+/* ---------- Datenbank: gemeinsame Projekte ---------- */
+let DB=null,UID=null,USR=null,RM={},LJ={},pushT=null,GOT={s:false,p:false},MIG=false;
+const PRIV=()=>'data/users/'+UID+'/lists/projekte',colOf=w=>DB.collection(w==='s'?'projekte':PRIV());
+function syncNote(t){const e=$('#sync');if(e)e.textContent=t}
+function stTxt(){if(EMB)return 'Gespeichert im Elektroplan-Projekt (zusammen mit dem Plan).';if(!DB)return 'Speicherort: nur dieses Gerät.';if(S&&S.proj.sample)return 'Beispielprojekt: wird nicht in der Datenbank gespeichert.';return 'In der Datenbank gespeichert · '+(S&&S.proj.sh==='1'?'für alle Kollegen sichtbar':'privat, nur für dich')}
+function packP(p){const c=JSON.parse(JSON.stringify(p));delete c.trace;delete c._r;delete c.upd;delete c.sel;delete c.ar;return c}
+function persist(){if(EMB)return;try{localStorage.setItem(KEY,JSON.stringify(store));if(S)localStorage.setItem(KEY+'.last',S.id)}catch(e){}}
+function pushNow(p){if(!DB||!UID||!p||!p.proj||p.proj.sample)return;const w=p.proj.sh==='0'?'p':'s',j=JSON.stringify(packP(p));if(LJ[p.id]===j&&RM[p.id]&&RM[p.id].where===w)return;LJ[p.id]=j;
+ const prev=RM[p.id];if(S===p)syncNote('Speichert in der Datenbank …');
+ colOf(w).doc(p.id).set({j,vert:String(p.proj.vert||'').slice(0,80),kunde:String(p.proj.kunde||'').slice(0,80),upd:p.upd||Date.now(),by:UID,own:(prev&&prev.own)||UID})
+  .then(()=>{p._r=w;RM[p.id]=Object.assign({},prev,{where:w,by:UID,upd:p.upd});if(prev&&prev.where&&prev.where!==w)colOf(prev.where).doc(p.id).delete().catch(()=>{});persist();if(S===p)syncNote(stTxt())})
+  .catch(e=>{console.error(e);delete LJ[p.id];if(S===p)syncNote(j.length>900000?'Projekt zu groß für die Datenbank – nur auf diesem Gerät gespeichert':'Speichern in der Datenbank fehlgeschlagen – auf diesem Gerät gesichert')})}
+function schedPush(){if(!DB)return;const p=S;clearTimeout(pushT);pushT=setTimeout(()=>pushNow(p),1200)}
+function dbDel(id){if(!DB||!RM[id])return;colOf(RM[id].where).doc(id).delete().catch(e=>console.error(e));delete RM[id];delete LJ[id]}
+function onRemote(w,snap){if(snap.metadata&&snap.metadata.fromCache)return;GOT[w]=true;const seen=new Set();
+ snap.docs.forEach(d=>{const v=d.data()||{};seen.add(d.id);RM[d.id]={where:w,upd:+v.upd||0,by:v.by,own:v.own};
+  if(typeof v.j!=='string')return;const loc=store[d.id];
+  if(loc&&(loc.upd||0)>=(+v.upd||0)){loc._r=w;if(!LJ[d.id])LJ[d.id]=v.j;return}
+  let p;try{p=JSON.parse(v.j)}catch(e){return}if(!p||!Array.isArray(p.rows)||!p.proj)return;
+  p.rows=p.rows.map(r=>(Array.isArray(r)?r:[]).filter(i=>i&&T[i.t]));p=migrate(p);p.id=d.id;p.upd=+v.upd||0;p._r=w;p.ar=(loc&&loc.ar)||0;p.sel=null;if(loc&&loc.trace)p.trace=loc.trace;LJ[d.id]=v.j;store[d.id]=p;
+  if(S&&S.id===d.id){S=p;hist=[];fixRows();fillProj();render();toast('Projekt wurde auf einem anderen Gerät geändert und neu geladen')}});
+ Object.values(store).forEach(p=>{if(p._r===w&&!seen.has(p.id)&&!(RM[p.id]&&RM[p.id].where!==w)){if(S&&p.id===S.id)delete p._r;else delete store[p.id]}});
+ Object.keys(RM).forEach(id=>{if(RM[id].where===w&&!seen.has(id))delete RM[id]});
+ persist();if($('#ov').classList.contains('on'))plist();
+ if(GOT.s&&GOT.p&&!MIG){MIG=true;Object.values(store).forEach(p=>{if(!RM[p.id]&&!p.proj.sample){delete p._r;pushNow(p)}})}
+ syncNote(stTxt())}
+function fillNames(){if(!USR)return;const els=[...document.querySelectorAll('#plist [data-uid]')],ids=[...new Set(els.map(e=>e.dataset.uid))];if(!ids.length)return;
+ USR.profiles(ids).then(ps=>els.forEach(e=>{const p=ps&&ps[e.dataset.uid];e.textContent=e.dataset.uid===UID?'dir':((p&&p.name)||'Kollege')})).catch(()=>{})}
+function dbStart(){Promise.all([window.claude.use('db'),window.claude.use('user')]).then(async([d,u])=>{if(!d||!u){syncNote(stTxt());return}USR=u;try{UID=await u.id()}catch(e){}if(!UID){syncNote(stTxt());return}
+  DB=d;syncNote('Verbinde mit der Datenbank …');let ok=false;const to=setTimeout(()=>{if(!ok)syncNote('Datenbank antwortet nicht – Änderungen bleiben auf diesem Gerät')},10000);
+  const err=e=>{console.error(e);clearTimeout(to);syncNote('Datenbank nicht erreichbar – Änderungen bleiben auf diesem Gerät')};
+  DB.collection('projekte').onSnapshot(s=>{ok=true;clearTimeout(to);onRemote('s',s)},err);
+  DB.collection(PRIV()).onSnapshot(s=>{ok=true;clearTimeout(to);onRemote('p',s)},err)}).catch(()=>syncNote(stTxt()))}
+
+/* ---------- projects ---------- */
+function plist(){const l=Object.values(store).sort((a,b)=>(b.upd||0)-(a.upd||0));
+ $('#plist').innerHTML=l.map(p=>`<li><span><b>${esc(p.proj.vert||'Verteiler')}</b><br><span class="mute" style="font-size:14px">${esc(p.proj.kunde||'ohne Kunde')} · ${p.rows.flat().length} Geräte</span><br><span style="font-size:13px">${p._r==='s'?'Für alle':p._r==='p'?'Privat':'Nur dieses Gerät'}${p.upd?' · '+esc(new Date(p.upd).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):''}${RM[p.id]&&RM[p.id].by?' · von <span data-uid="'+esc(RM[p.id].by)+'">…</span>':''}</span></span><span style="display:flex;gap:6px">${p.id===S.id?'<span class="mute" style="align-self:center">geöffnet</span>':`<button class="btn" data-open="${p.id}">Öffnen</button>`}<button class="btn warn" data-del="${p.id}">Löschen</button></span></li>`).join('')||'<li class="mute">Keine Projekte gespeichert.</li>';fillNames()}
+function openP(p){S=migrate(p);hist=[];fixRows();if(S._sp){delete S._sp;samplePrices()}save();fillProj();render();$('#ov').classList.remove('on');syncNote(stTxt())}
+$('#b-proj').addEventListener('click',()=>{save();plist();$('#ov').classList.add('on')});
+$('#b-close').addEventListener('click',()=>$('#ov').classList.remove('on'));
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')});
+$('#plist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+ if(o)openP(store[o.dataset.open]);
+ if(d){if(d.dataset.sure){const id=d.dataset.del;dbDel(id);delete store[id];if(id===S.id){const rest=Object.values(store);S=rest[0]||newProj();fixRows();fillProj();render()}save();plist()}else{d.dataset.sure='1';d.textContent='Wirklich löschen?'}}});
+$('#b-new').addEventListener('click',()=>openP(newProj()));
+$('#b-sample').addEventListener('click',()=>openP(sample()));$('#b-sample2').addEventListener('click',()=>openP(sampleInd()));
+$('#b-dup').addEventListener('click',()=>{const c=JSON.parse(JSON.stringify(S));c.id=uid();c.proj.vert+=' (Kopie)';openP(c);toast('Kopie angelegt')});
+
+/* ---------- downloads, JSON, PDF ---------- */
+const safe=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,'_')||'Verteiler';
+async function offer(filename,data){
+ if(EMB){embFile(filename,data);return}
+ if(!DL&&!window.claude){try{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=filename;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Datei gespeichert')}catch(e){toast('Speichern nicht möglich')}return}
+ if(!DL){toast('Speichern ist in dieser Ansicht nicht möglich. Seite auf claude.ai im Browser öffnen.');return}
+ try{await DL.save({filename,data});toast('Datei gespeichert')}
+ catch(err){const c=err&&err.code;toast(c==='declined'?'Speichern abgebrochen':c==='host_unavailable'?'Diese App kann keine Dateien speichern. Im Browser öffnen.':'Speichern nicht möglich ('+(c||'Fehler')+')')}}
+$('#b-json').addEventListener('click',()=>offer(safe(S.proj.vert)+'.json',JSON.stringify(S,null,1)));
+$('#f-json').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const p=JSON.parse(t);if(!p||!Array.isArray(p.rows)||!p.proj)throw 0;p.id=uid();p.rows=p.rows.map(r=>(r||[]).filter(i=>i&&T[i.t]).map(i=>({...i,id:String(i.id||uid())})));p.prices=p.prices||{};p.lab=p.lab||{h:0,rate:0};openP(p);toast('Projekt geladen')}).catch(()=>toast('Datei ist kein Verteiler-Projekt'));e.target.value=''});
+
+const D={
+ de:{title:'Elektroverteiler',kunde:'Kunde',ort:'Anlage / Adresse',vert:'Verteiler',firma:'Erstellt von',tech:'Techniker',datum:'Datum',netz:'Netz',encl:'Gehäuse',rows:'Reihen',front:'Frontansicht',sld:'Einlinienschema',circ:'Stromkreisliste',bom:'Stückliste',strip:'Beschriftungsstreifen (Maßstab 1:1)',cut:'Entlang der Linien ausschneiden. Raster ',row:'Reihe',ccols:['BMK','Stromkreis','Schutz','FI','Phase','Leitung','Länge','kW','Ib','dU'],bcols:['Menge','Artikel-Nr.','Artikel','Einzelpreis','Summe'],zl:'Zuleitung',fuse:'Vorsicherung',cei:'Normprüfung CEI 64-8 / CEI 23-51 / CEI EN 61439',ok:'ERFÜLLT',nok:'OFFEN',info:'HINWEIS',ceinote:'Automatische Prüfung der planbaren Punkte. Ersetzt nicht die Prüfungen vor Ort (Isolationswiderstand, Schleifenimpedanz, Auslöseprüfung der FI-Schalter) und die Konformitätserklärung nach DM 37/08.',enc:'Kleinverteiler',lab:'Montage und Verdrahtung',h:'Std.',net:'Summe netto',vat:'MwSt.',tot:'Gesamt',page:'Seite',used:'TE belegt',free:'TE frei',ph:'Phasenbelastung',integ:'integriert',sum:'Stromkreise',knx:'KNX-Kanäle und Gruppenadressen',kcols:['Kanal','Raum','Bezeichnung','GA 1','GA 2','Zentral','Bemerkung'],pa:'Physikalische Adresse',prog:'Programmiert',pok:'PA + Applikation',ppa:'nur PA',pno:'nein',dptn:'DPT sind Standardwerte je Aktortyp; in der ETS nach der Parametrierung prüfen.'},
+ it:{title:'Quadro elettrico',kunde:'Cliente',ort:'Impianto / indirizzo',vert:'Quadro',firma:'Redatto da',tech:'Tecnico',datum:'Data',netz:'Rete',encl:'Involucro',rows:'file',front:'Vista frontale',sld:'Schema unifilare',circ:'Elenco circuiti',bom:'Distinta materiali',strip:'Etichette (scala 1:1)',cut:'Ritagliare lungo le linee. Passo ',row:'Fila',ccols:['Sigla','Circuito','Protezione','Diff.','Fase','Cavo','Lungh.','kW','Ib','dU'],bcols:['Q.tà','Codice','Articolo','Prezzo unit.','Totale'],zl:'Linea di alimentazione',fuse:'protezione a monte',cei:'Verifiche CEI 64-8 / CEI 23-51 / CEI EN 61439',ok:'CONFORME',nok:'DA RISOLVERE',info:'NOTA',ceinote:'Verifica automatica dei punti di progetto. Non sostituisce le verifiche strumentali in campo (isolamento, impedenza dell\'anello di guasto, prova dei differenziali) né la Dichiarazione di conformità ai sensi del DM 37/08.',enc:'Centralino',lab:'Montaggio e cablaggio',h:'ore',net:'Totale imponibile',vat:'IVA',tot:'Totale',page:'Pagina',used:'moduli occupati',free:'moduli liberi',ph:'Carico per fase',integ:'integrato',sum:'circuiti',knx:'Canali KNX e indirizzi di gruppo',kcols:['Canale','Locale','Descrizione','Ind. 1','Ind. 2','Centrale','Note'],pa:'Indirizzo fisico',prog:'Programmato',pok:'IF + applicazione',ppa:'solo IF',pno:'no',dptn:'I DPT sono valori standard per tipo di attuatore; verificare in ETS dopo la parametrizzazione.'}
+};
+function png(svg,sc){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);res({u:c.toDataURL('image/jpeg',0.9),w:img.width,h:img.height})};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+function loadPDF(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function makePDF(){
+ const b=$('#b-pdf');b.disabled=true;b.textContent='PDF wird erstellt …';
+ try{
+  await loadPDF();
+  const L=S.proj.lang==='it'?'it':'de',d=D[L],P=S.proj,{par}=tree(),rf=refs();
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  const fx=t=>String(t).replace(/²/g,'2').replace(/Δ/g,'D').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[–—]/g,'-'),_t=doc.text.bind(doc);doc.text=(t,...r)=>_t(Array.isArray(t)?t.map(fx):fx(t),...r);
+  const fit=(t,w)=>{t=String(t??'');if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'.')>w)t=t.slice(0,-1);return t+'.'};
+  const dt=(P.datum||'').split('-').reverse().join('.');
+  const head=t=>{const pw=doc.internal.pageSize.getWidth();doc.setFillColor(18,64,224);doc.rect(0,0,pw,16,'F');let tx=12;if(LOGO){const lh=10,lw=Math.min(42,lh/(LOGO.ar||0.5));doc.setFillColor(255,255,255);doc.roundedRect(10,2,lw+4,12,1.5,1.5,'F');try{doc.addImage(LOGO.u,'PNG',12,3,lw,lh);tx=lw+20}catch(e){}}doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(t,tx,10.5);doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.text(fit(COMP.name,95),pw-12,7.2,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text(fit([COMP.adr,COMP.tel?'Tel. '+COMP.tel:''].filter(Boolean).join('  ·  '),95),pw-12,12,{align:'right'});doc.setTextColor(20)};
+  const pg=()=>({pw:doc.internal.pageSize.getWidth(),ph:doc.internal.pageSize.getHeight()});
+  const img=async(svg,y)=>{const {pw,ph}=pg(),r=await png(svg,2),k=Math.min((pw-24)/r.w,(ph-y-14)/r.h);doc.addImage(r.u,'JPEG',(pw-r.w*k)/2,y,r.w*k,r.h*k);return y+r.h*k};
+  const table=(y,cols,ws,al,rows,title)=>{const x0=12,tw=ws.reduce((a,b)=>a+b,0);
+   const hd=()=>{doc.setFillColor(238,242,255);doc.rect(x0,y-4.4,tw,6.6,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);let x=x0;cols.forEach((c,i)=>{doc.text(fit(c,ws[i]-3),al[i]==='r'?x+ws[i]-1.5:x+1.5,y,{align:al[i]==='r'?'right':'left'});x+=ws[i]});doc.setFont('helvetica','normal');y+=6.6};
+   hd();rows.forEach(r=>{if(y>pg().ph-16){doc.addPage('a4',pg().pw>pg().ph?'landscape':'portrait');head(title);y=28;hd()}let x=x0;doc.setFontSize(8.5);r.forEach((c,i)=>{doc.text(fit(c,ws[i]-3),al[i]==='r'?x+ws[i]-1.5:x+1.5,y,{align:al[i]==='r'?'right':'left'});x+=ws[i]});doc.setDrawColor(215);doc.line(x0,y+2.2,x0+tw,y+2.2);y+=6.4});return y};
+  const supply=P.netz==='1P'?'1/N/PE ~ 230 V 50 Hz':'3/N/PE ~ 400 V 50 Hz';
+  const te=+P.te,used=all().reduce((s,i)=>s+W(i),0);
+  // page 1
+  head(d.title);let y=26;doc.setFontSize(10);
+  const kv=[[d.kunde,P.kunde],[d.ort,P.ort],[d.vert,P.vert],[d.netz,supply],[d.zl,(S.zl.cab?(+S.zl.np>1?S.zl.np+'×':'')+zCores()+fmt(S.zl.cab)+' mm²':'-')+(+S.zl.len?', '+fmt(S.zl.len)+' m':'')+(+S.zl.fuse?', '+d.fuse+' '+S.zl.fuse+' A':'')+(S.zl.typ?', '+S.zl.typ:'')],[d.encl,`${S.rows.length} ${d.rows} × ${te} TE (${used} ${d.used}, ${S.rows.length*te-used} ${d.free})`],[d.firma,P.firma],[d.tech,P.tech],[d.datum,dt]];
+  kv.forEach(([k,v],i)=>{const cx=i%2?108:12,cy=y+Math.floor(i/2)*11;doc.setTextColor(110);doc.setFontSize(8);doc.text(k,cx,cy);doc.setTextColor(20);doc.setFontSize(10.5);doc.text(fit(v||'',90),cx,cy+4.6)});
+  y+=Math.ceil(kv.length/2)*11+6;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(d.front,12,y);doc.setFont('helvetica','normal');
+  await img(fv(false),y+4);
+  // page 2
+  doc.addPage('a4','landscape');head(d.sld);
+  await img(sld({ink:'#14161c',mute:'#5d6474',acc:'#1240e0',bg:'#ffffff',font:'Arial,Helvetica,sans-serif',bgRect:1},L),24);
+  // page 3
+  doc.addPage('a4','portrait');head(d.circ);
+  const cr=all().filter(isCirc);
+  y=table(28,d.ccols,[14,42,24,14,14,22,15,13,14,14],['l','l','l','l','l','l','r','r','r','r'],cr.map(i=>{const f=i.t==='FILS'?d.integ:(upFI(i,par)?rf[upFI(i,par).id]:'-');return[rf[i.id],i.lbl||'',short(i)+' '+PL[i.p],f,is3(i)?'L1-L3':(P.netz==='1P'?'L1':i.ph),cores(i)+fmt(i.cab)+' mm²',fmt(i.len||0)+' m',fmt(i.kw||0),fmt(ib(i))+' A',fmt(du(i))+' %']}),d.circ);
+  const p=phases();doc.setFontSize(9.5);doc.text(`${d.ph}: `+(P.netz==='1P'?`L1 ${fmt(p.L1)} kW`:`L1 ${fmt(p.L1)} kW   L2 ${fmt(p.L2)} kW   L3 ${fmt(p.L3)} kW`)+`   |   ${cr.length} ${d.sum}`,12,y+6);
+  // CEI report
+  doc.addPage();head(d.cei);y=28;
+  cei(L).forEach(c=>{const lines=doc.splitTextToSize(c.t.replace(/Δ/g,'D').replace(/≤/g,'<=').replace(/≥/g,'>='),150);if(y+lines.length*4.6+6>285){doc.addPage();head(d.cei);y=28}
+   const col=c.ok===1?[19,122,62]:c.ok===0?[207,29,18]:[110,110,110];doc.setFillColor(...col);doc.circle(14.5,y-1.2,1.6,'F');
+   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...col);doc.text(c.ok===1?d.ok:c.ok===0?d.nok:d.info,19,y);
+   doc.setFont('helvetica','normal');doc.setTextColor(20);doc.setFontSize(9.5);doc.text(lines,44,y);doc.setFontSize(7.5);doc.setTextColor(110);doc.text(c.n,196,y,{align:'right'});doc.setTextColor(20);y+=lines.length*4.6+3.4});
+  doc.setFontSize(8.5);doc.setTextColor(90);doc.text(doc.splitTextToSize(d.ceinote,180),12,y+4);doc.setTextColor(20);
+  // KNX channels
+  const kr=knxRows();
+  if(kr.length){const KIT={'Schalten':'Commutazione','Status':'Stato','Auf/Ab':'Su/Giù','Stopp/Lamelle':'Stop/Lamelle','Dimmwert':'Valore dim.','Stellgröße':'Valore attuat.','Eingang':'Ingresso','2. Objekt':'2° oggetto','Schalten / Auf-Ab':'Comm./Su-Giù','Status / Stopp':'Stato/Stop'},tf=v=>L==='it'?(KIT[v]||v):v;
+   doc.addPage('a4','landscape');head(d.knx);let ky=26;const grp=[];kr.forEach(x=>{let g=grp.find(z=>z.i===x.i);if(!g){g={i:x.i,x,rows:[]};grp.push(g)}g.rows.push(x)});
+   grp.forEach(g=>{const x=g.x;if(ky>pg().ph-40){doc.addPage('a4','landscape');head(d.knx);ky=26}
+    doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(fit(`${x.rf}  ${x.m}  ${MDTM[x.m]?MDTM[x.m].de:''}${g.i.lbl?'  ·  '+g.i.lbl:''}`,175),12,ky);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(`${d.pa}: ${x.pa||'-'}    ${d.prog}: ${g.i.prog==='ok'?d.pok:g.i.prog==='pa'?d.ppa:d.pno}`,285,ky,{align:'right'});
+    doc.setFontSize(8.5);doc.setTextColor(90);doc.text(fit(`GA 1 = ${tf(x.f1)} (DPT ${x.d1})    ·    GA 2 = ${tf(x.f2)} (DPT ${x.d2})`,270),12,ky+5);doc.setTextColor(20);
+    ky=table(ky+12,d.kcols,[14,34,58,28,28,26,85],['l','l','l','l','l','l','l'],g.rows.map(r=>[r.k,r.r,r.l||'-',r.g1,r.g2,r.z,r.n]),d.knx)+6});
+   if(ky<pg().ph-14){doc.setFontSize(8);doc.setTextColor(90);doc.text(fit(d.dptn,270),12,ky);doc.setTextColor(20)}}
+  // page 4
+  doc.addPage('a4','portrait');head(d.bom);
+  const t=totals();
+  const br=t.g.map(x=>[String(x.n),x.art||'',desc(x.i,L),eur(+S.prices[x.k]||0)+' EUR',eur(x.n*(+S.prices[x.k]||0))+' EUR']);
+  br.push(['1','',`${d.enc} ${S.rows.length} ${d.rows} × ${te} TE`,eur(+S.enc||0)+' EUR',eur(+S.enc||0)+' EUR']);
+  if(+S.lab.h)br.push([fmt(S.lab.h)+' '+d.h,'',d.lab,eur(+S.lab.rate||0)+' EUR',eur(S.lab.h*S.lab.rate)+' EUR']);
+  y=table(28,d.bcols,[18,30,82,28,28],['r','l','l','r','r'],br,d.bom)+4;
+  doc.setFontSize(10);[[d.net,t.net],[`${d.vat} ${fmt(P.vat)} %`,t.vat],[d.tot,t.gross]].forEach(([k,v],i)=>{if(i===2){doc.setFont('helvetica','bold');doc.setFontSize(11.5)}doc.text(k,140,y);doc.text(eur(v)+' EUR',198,y,{align:'right'});y+=6.5});doc.setFont('helvetica','normal');
+  // page 5 strips
+  doc.addPage('a4','landscape');head(d.strip);
+  const pitch=+P.pitch||18,TH=+P.tape||12,maxTE=Math.floor((297-24)/pitch);y=26;
+  doc.setFontSize(8.5);doc.setTextColor(90);doc.text(d.cut+fmt(pitch)+' mm / TE',12,y);doc.setTextColor(20);y+=8;
+  S.rows.forEach((r,ri)=>{const segs=[[]];let cnt=0;r.forEach(it=>{const w=W(it);if(cnt+w>maxTE&&segs[segs.length-1].length){segs.push([]);cnt=0}segs[segs.length-1].push(it);cnt+=w});
+   segs.forEach((sg,si)=>{if(y+TH+10>196){doc.addPage('a4','landscape');head(d.strip);y=28}
+    doc.setFontSize(8);doc.setTextColor(90);doc.text(`${d.row} ${ri+1}${segs.length>1?` (${si+1}/${segs.length})`:''}`,12,y);doc.setTextColor(20);y+=2;
+    let x=12;doc.setDrawColor(40);doc.setLineWidth(.2);
+    sg.forEach(it=>{const w=W(it)*pitch,f1=Math.min(11,4+TH*0.35),f2=Math.min(8,3+TH*0.25);if(it.t==='BL'){doc.setFillColor(235);doc.rect(x,y,w,TH,'FD')}else{doc.rect(x,y,w,TH);doc.setFont('helvetica','bold');doc.setFontSize(f1);doc.text(fit(it.lbl||T[it.t][L],w-2),x+w/2,y+TH*0.45,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(f2);doc.text(fit([rf[it.id],short(it)].filter(Boolean).join(' '),w-2),x+w/2,y+TH*0.82,{align:'center'})}x+=w});
+    if(si===segs.length-1){const fr=Math.min(Math.max(0,te-r.reduce((a,i)=>a+W(i),0)),maxTE-sg.reduce((a,i)=>a+W(i),0));if(fr>0){doc.setLineDashPattern([1,1],0);doc.rect(x,y,fr*pitch,TH);doc.setLineDashPattern([],0)}}
+    y+=TH+8})});
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);const {pw,ph}=pg();doc.setFontSize(8);doc.setTextColor(120);doc.text(fit([P.vert,P.kunde,P.tech,dt].filter(Boolean).join('  |  '),pw-60),12,ph-7);doc.text(`${d.page} ${i}/${n}`,pw-12,ph-7,{align:'right'})}
+  await offer(`${safe(P.vert)}_${safe(P.kunde)}.pdf`,new Blob([doc.output('arraybuffer')]));
+ }catch(err){toast('PDF konnte nicht erstellt werden');console.error(err)}
+ b.disabled=false;b.textContent='PDF für Kunden';
+}
+$('#b-pdf').addEventListener('click',makePDF);
+/* Brother P-touch / Pro Label Tool: CSV-Datenbank, ein Datensatz je Gerät (= ein Block des Etiketts) */
+function brotherCSV(){
+ const rf=refs(),pitch=+S.proj.pitch||18,q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/[\r\n]+/g,' ')+'"';
+ const head=['Text','Zeile2','BMK','Reihe','Position','TE','Breite_mm','Band_mm','Verteiler'];
+ const lines=[head.map(q).join(',')];
+ S.rows.forEach((r,ri)=>{r.forEach((it,pi)=>{const blank=it.t==='BL';
+  lines.push([blank?'':(it.lbl||T[it.t].de),blank?'':[rf[it.id],['LS','FILS','FI','HS','SCH','LSK','NH','MA'].includes(it.t)?short(it):''].filter(Boolean).join(' '),blank?'':(rf[it.id]||''),ri+1,pi+1,fmt(W(it)),fmt(W(it)*pitch),S.proj.tape||'12',S.proj.vert||''].map(q).join(','))})});
+ return '\ufeff'+lines.join('\r\n')+'\r\n';
+}
+$('#b-lbl').addEventListener('click',()=>{if(!all().length){toast('Noch keine Geräte im Verteiler');return}offer(`Etiketten_${safe(S.proj.vert)}.csv`,brotherCSV())});
+$('#b-ets').addEventListener('click',()=>{const r=knxRows(),m=new Map();
+ r.forEach(x=>{const base=[x.r,x.l].filter(Boolean).join(' ')||(x.rf+' '+x.k);
+  [[x.g1,x.f1,x.d1],[x.g2,x.f2,x.d2]].forEach(([g,f,d])=>{if(g&&!gaBad(g)&&!m.has(g))m.set(g,[base+' '+f,g,d,x.m+' Kanal '+x.k+(x.n?' · '+x.n:'')])});
+  if(x.z&&!gaBad(x.z)&&!m.has(x.z))m.set(x.z,['Zentral '+x.f1,x.z,x.d1,'Zentralfunktion'])});
+ if(!m.size){toast('Noch keine gültigen Gruppenadressen');return}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',key=g=>g.split('/').map(n=>n.padStart(3,'0')).join('/');
+ const rows=[...m.values()].sort((a,b)=>key(a[1])<key(b[1])?-1:1);
+ const L=[['Group name','Address','Central','Unfiltered','Description','DatapointType','Security'].map(q).join(';')].concat(rows.map(z=>[z[0].slice(0,80),z[1],'','',z[3],dpst(z[2]),'Auto'].map(q).join(';')));
+ offer(`ETS_Gruppenadressen_${safe(S.proj.vert)}.csv`,L.join('\r\n')+'\r\n')});
+$('#b-pa').addEventListener('click',()=>{const d=all().filter(hasPA);if(!d.length){toast('Keine MDT-Geräte mit Busankoppler');return}
+ const ok=d.map(i=>i.pa).filter(p=>p&&!paBad(p)),ln=ok.length?ok[0].split('.').slice(0,2).join('.'):'1.1',used=new Set(ok);let n=1,c=0;
+ ch(()=>d.forEach(i=>{if(i.pa&&!paBad(i.pa))return;while(used.has(ln+'.'+n))n++;i.pa=ln+'.'+n;used.add(i.pa);c++}));toast(c?c+' Adressen in Linie '+ln+' vergeben':'Alle Geräte haben schon eine Adresse')});
+$('#b-gacsv').addEventListener('click',()=>{const r=knxRows();if(!r.length){toast('Keine MDT-Kanäle im Verteiler');return}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',key=g=>gaBad(g)?'zzz':g.split('/').map(n=>n.padStart(3,'0')).join('/'),rows=[];
+ r.forEach(x=>{if(x.g1)rows.push([x.g1,x.f1,x.d1,x.r,x.l,x.m,x.pa,x.k,x.rf,x.n]);if(x.g2)rows.push([x.g2,x.f2,x.d2,x.r,x.l,x.m,x.pa,x.k,x.rf,x.n]);if(x.z)rows.push([x.z,'Zentral '+x.f1,x.d1,x.r,x.l,x.m,x.pa,x.k,x.rf,x.n])});
+ rows.sort((a,b)=>key(a[0])<key(b[0])?-1:key(a[0])>key(b[0])?1:0);
+ const L=[['Gruppenadresse','Funktion','DPT','Raum','Bezeichnung','Gerät','PA','Kanal','BMK','Bemerkung','Verteiler'].map(q).join(';')].concat(rows.map(z=>z.concat(S.proj.vert||'').map(q).join(';')));
+ offer(`Gruppenadressen_${safe(S.proj.vert)}.csv`,'﻿'+L.join('\r\n')+'\r\n')});
+
+/* ---------- DXF export (AutoCAD, R12 ASCII, 1 Einheit = 1 mm) ---------- */
+const dxS=s=>String(s??'').replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'));
+const dxN=v=>(Math.round((+v||0)*1000)/1000).toString();
+function svgToDxf(svg,ox,oy,lay,tlay,E){
+ const doc=new DOMParser().parseFromString(svg,'image/svg+xml'),X=x=>ox+x,Y=y=>oy-y;
+ const line=(x1,y1,x2,y2)=>E.push('0','LINE','8',lay,'10',dxN(X(x1)),'20',dxN(Y(y1)),'30','0','11',dxN(X(x2)),'21',dxN(Y(y2)),'31','0');
+ doc.querySelectorAll('line,rect,circle,ellipse,text,path').forEach(el=>{const a=n=>+el.getAttribute(n)||0,tag=el.tagName.toLowerCase();
+  if(tag==='line')line(a('x1'),a('y1'),a('x2'),a('y2'));
+  else if(tag==='rect'){const x=a('x'),y=a('y'),w=a('width'),h=a('height');if(w<=0||h<=0||el.getAttribute('fill')==='transparent')return;line(x,y,x+w,y);line(x+w,y,x+w,y+h);line(x+w,y+h,x,y+h);line(x,y+h,x,y)}
+  else if(tag==='circle')E.push('0','CIRCLE','8',lay,'10',dxN(X(a('cx'))),'20',dxN(Y(a('cy'))),'30','0','40',dxN(a('r')));
+  else if(tag==='ellipse'){const cx=a('cx'),cy=a('cy'),rx=a('rx'),ry=a('ry');for(let k=0;k<24;k++){const t1=k/24*2*Math.PI,t2=(k+1)/24*2*Math.PI;line(cx+rx*Math.cos(t1),cy+ry*Math.sin(t1),cx+rx*Math.cos(t2),cy+ry*Math.sin(t2))}}
+  else if(tag==='path'){const tk=(el.getAttribute('d')||'').match(/[MmLlHhVvZz]|-?[\d.]+/g)||[];let i=0,c='M',x=0,y=0,sx=0,sy=0;const n=()=>+tk[i++];
+   while(i<tk.length){if(/[A-Za-z]/.test(tk[i]))c=tk[i++];let nx=x,ny=y;
+    if(c==='Z'||c==='z'){line(x,y,sx,sy);x=sx;y=sy;continue}
+    if(c==='M'||c==='m'){nx=n();ny=n();if(c==='m'){nx+=x;ny+=y}x=sx=nx;y=sy=ny;c=c==='M'?'L':'l';continue}
+    if(c==='L'){nx=n();ny=n()}else if(c==='l'){nx=x+n();ny=y+n()}else if(c==='H')nx=n();else if(c==='h')nx=x+n();else if(c==='V')ny=n();else if(c==='v')ny=y+n();else{i++;continue}
+    line(x,y,nx,ny);x=nx;y=ny}}
+  else if(tag==='text'){const s=el.textContent.trim();if(!s)return;let x=a('x'),y=a('y'),rot=0;const tr=el.getAttribute('transform')||'',m=tr.match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/),r=tr.match(/rotate\(\s*([-\d.]+)/);
+   if(m){x+=+m[1];y+=+m[2]}if(r)rot=(360-(+r[1]))%360;const an=el.getAttribute('text-anchor'),hj=an==='middle'?1:an==='end'?2:0,h=Math.max(1,(+el.getAttribute('font-size')||10)*0.72);
+   E.push('0','TEXT','8',tlay,'10',dxN(X(x)),'20',dxN(Y(y)),'30','0','40',dxN(h),'1',dxS(s),'50',dxN(rot),'72',String(hj),'11',dxN(X(x)),'21',dxN(Y(y)),'31','0')}
+ });
+ const sv=doc.querySelector('svg');return{w:+sv.getAttribute('width')||0,h:+sv.getAttribute('height')||0};
+}
+function makeDXF(){
+ const E=[],P=S.proj,L=P.lang==='it'?'it':'de',d=D[L],txt=(x,y,h,s,lay)=>E.push('0','TEXT','8',lay||'BESCHRIFTUNG','10',dxN(x),'20',dxN(y),'30','0','40',dxN(h),'1',dxS(s),'50','0');
+ const dt=(P.datum||'').split('-').reverse().join('.');
+ txt(0,40,9,`${d.title}: ${P.vert||''}`);txt(0,26,5,[[d.kunde,P.kunde],[d.ort,P.ort],[d.firma,P.firma],[d.tech,P.tech],[d.datum,dt]].filter(z=>z[1]).map(z=>z[0]+': '+z[1]).join('   |   '));
+ txt(0,10,6,d.front+' (1 TE = 18 mm, '+(L==='it'?'misure in mm':'Maße in mm')+')');
+ const f=svgToDxf(fv(false),0,0,'VERTEILER','VERTEILER_TEXT',E);
+ const oy=-(f.h+80);txt(0,oy+12,6,d.sld);
+ svgToDxf(sld({ink:'#000',mute:'#555',acc:'#000',bg:'#fff',font:'Arial'},L),0,oy,'SCHEMA','SCHEMA_TEXT',E);
+ const lays=[['BESCHRIFTUNG',7],['VERTEILER',8],['VERTEILER_TEXT',7],['SCHEMA',7],['SCHEMA_TEXT',5]];
+ const H=['0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$DWGCODEPAGE','3','ANSI_1252','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(lays.length)];
+ lays.forEach(([n,c])=>H.push('0','LAYER','2',n,'70','0','62',String(c),'6','CONTINUOUS'));
+ H.push('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
+ return H.concat(E,['0','ENDSEC','0','EOF']).join('\r\n')+'\r\n';
+}
+$('#b-dxf').addEventListener('click',()=>{if(!all().length){toast('Noch keine Geräte im Verteiler');return}try{offer(`${safe(S.proj.vert)}_${safe(S.proj.kunde)}.dxf`,makeDXF())}catch(e){console.error(e);toast('DXF konnte nicht erstellt werden')}});
+
+/* ---------- photo to plan ---------- */
+let SMP=null,IMGMAX=0,PH=[],PRES=null,pctl=null;
+function photoState(){$('#ph-lim').textContent=!SMP?'Automatische Auswertung hier nicht verfügbar (braucht ein Claude-Konto). Selbst abzeichnen geht immer.':!IMGMAX?'Bilder können in dieser Ansicht nicht an Claude gesendet werden. Selbst abzeichnen geht immer.':`Bis zu ${IMGMAX} Fotos. Die Auswertung läuft über dein Claude-Konto und dauert etwa eine Minute.`;$('#b-ana').disabled=!(SMP&&IMGMAX&&PH.length);$('#b-trace').disabled=!PH.length}
+$('#b-photo').addEventListener('click',()=>{photoState();$('#ov2').classList.add('on')});
+$('#b-close2').addEventListener('click',()=>$('#ov2').classList.remove('on'));
+$('#f-img').addEventListener('change',e=>{PH=[...e.target.files].filter(f=>/^image\//.test(f.type)).slice(0,IMGMAX||4);$('#thumbs').innerHTML='';PH.forEach(f=>{const im=document.createElement('img');im.alt='Foto';im.src=URL.createObjectURL(f);$('#thumbs').appendChild(im)});PRES=null;$('#anaout').innerHTML='';photoState();e.target.value=''});
+const PROMPT=`Du bist Elektromeister und dokumentierst einen fertig verdrahteten Elektroverteiler (Reiheneinbaugeräte auf Hutschienen, Europa). Auf den Fotos ist dieser Verteiler zu sehen.
+Erfasse JEDES Gerät, Reihe für Reihe von oben nach unten und in jeder Reihe von links nach rechts. Lies Aufdrucke auf den Geräten (z. B. "C16", "B10", "IΔn 0,03A", "40A", "Typ A", Bestellnummern wie 5SY6116-7, 5SV3312-6, 5SU1356-6KK16, 5TT5830-0) und Texte auf Beschriftungsstreifen. Schätze den Querschnitt der abgehenden Leiter an den Klemmen, wenn er erkennbar ist (1,5 / 2,5 / 4 / 6 / 10 / 16 mm²), sonst null. Erkenne, wenn möglich, den Querschnitt der Zuleitung zum Hauptschalter.
+Antworte NUR mit einem JSON-Objekt in genau dieser Form:
+{"rows":[[{"t":"LS","p":"1N","a":16,"c":"B","ma":null,"rt":null,"lbl":"Küche","art":"5SY6516-6","w":2,"cab":2.5,"unsure":false}]],"supply":{"cab":10},"notes":"kurze Bemerkungen auf Deutsch"}
+Feldregeln:
+t: HS (Hauptschalter/Lasttrennschalter), SPD (Überspannungsschutz), FI (Fehlerstromschutzschalter), LS (Leitungsschutzschalter), FILS (FI/LS-Kombination), SCH (Schütz), SST (Stromstoßschalter/Fernschalter), REL (Schaltrelais), TLA (Treppenlicht), ZAE (Energiezähler), KNXN (KNX-Netzteil), KNXA (KNX-Aktor oder anderes KNX-Gerät), TRF (Klingeltrafo), SD (Steckdose), BL (Blindabdeckung), LSK (Kompaktleistungsschalter, z. B. Siemens 3VA), NH (NH-Sicherungslasttrennschalter, z. B. 3NP1; a = Sicherungsnennstrom, sz = Baugröße "000","00","1","2","3"), MA (Motorschutzschalter 3RV, ggf. mit Schütz; kw = Motorleistung falls lesbar), SON (Sonstiges).
+p: "1N","2","3","3N" oder "4" (Polzahl; einpolige Geräte als "1N" angeben). a: Nennstrom in A. c: Charakteristik "B","C" oder "D" (nur LS/FILS). ma: Bemessungsfehlerstrom in mA (nur FI/FILS). icu: Schaltvermögen in kA, falls aufgedruckt. rt: FI-Typ "AC","A","F" oder "B". lbl: Text vom Beschriftungsstreifen, sonst "". art: gelesene Bestellnummer, sonst "". w: Breite in Teilungseinheiten (1 TE = 18 mm). cab: Querschnitt in mm² oder null. unsure: true, wenn Werte geschätzt oder schlecht lesbar sind.
+Aufdrucke und Beschriftungen können deutsch oder italienisch sein (z. B. "magnetotermico", "Idn 0,03 A"). Freie Plätze nicht aufführen. Nichts erfinden: Unbekanntes als null bzw. "" und unsure true.`;
+$('#b-ana').addEventListener('click',async()=>{
+ if(!SMP||!PH.length)return;pctl=new AbortController();
+ $('#b-ana').disabled=true;$('#b-stop').hidden=false;$('#anaout').innerHTML='<div class="prog"><i></i><span>Claude wertet die Fotos aus …</span></div>';
+ const hint=$('#i-hint').value.trim();
+ try{
+  const r=await SMP.json(PROMPT+(hint?`\nHinweis des Elektrikers: ${hint}`:'')+`\nEs sind ${PH.length} Foto(s).`,{images:PH,signal:pctl.signal,modelTier:'complex',cache:false});
+  PRES=buildPhoto(r);showPhoto();
+ }catch(e){const c=e&&e.code;$('#anaout').innerHTML='';if(c!=='cancelled')$('#anaout').innerHTML=`<p class="red">${esc(c==='not_granted'?'Zugriff auf Claude wurde nicht erlaubt.':c==='rate_limited'?'Gerade zu viele Anfragen. Bitte später erneut versuchen.':c==='image_rejected'?'Ein Foto wurde nicht angenommen. Bitte ein anderes JPEG oder PNG wählen.':c==='invalid_json'||c==='bad'?'Die Antwort ließ sich nicht lesen. Bitte erneut auswerten.':'Auswertung fehlgeschlagen. Bitte erneut versuchen.')}</p>`}
+ $('#b-stop').hidden=true;photoState();
+});
+$('#b-stop').addEventListener('click',()=>pctl&&pctl.abort());
+function norm(o){
+ if(!o||typeof o!=='object')return null;let t=String(o.t||'').toUpperCase();if(!T[t])t='SON';const it=mk(t);
+ const P=T[t].p;let op=String(o.p);if(op==='1'&&P&&P.includes('1N'))op='1N';if(P&&P.includes(op))it.p=op;
+ if(AS[t]&&+o.a>0){const a=+o.a;it.a=AS[t].reduce((b,x)=>Math.abs(x-a)<Math.abs(b-a)?x:b,AS[t][0])}
+ if(it.c!==undefined&&['B','C','D'].includes(String(o.c).toUpperCase()))it.c=String(o.c).toUpperCase();
+ if(it.ma!==undefined&&[10,30,100,300].includes(+o.ma))it.ma=+o.ma;
+ if(it.rt!==undefined&&['AC','A','F','B'].includes(String(o.rt).toUpperCase()))it.rt=String(o.rt).toUpperCase();
+ if(t==='NH'&&NHS[String(o.sz)])it.sz=String(o.sz);
+ if(t==='NH'&&+o.a>0)it.a=GG.reduce((b,x)=>Math.abs(x-o.a)<Math.abs(b-o.a)?x:b,GG[0]);
+ if(t==='LSK'&&+o.icu>0)it.icu=[16,25,36,55,70,85,110,150].reduce((b,x)=>Math.abs(x-o.icu)<Math.abs(b-o.icu)?x:b,36);
+ if(t==='MA'&&+o.kw>0)it.kw=Math.min(18.5,+o.kw);
+ it.lbl=typeof o.lbl==='string'?o.lbl.slice(0,40):'';
+ const art=typeof o.art==='string'?o.art.replace(/[^A-Za-z0-9.\- ]/g,'').trim().slice(0,30):'';
+ if(t==='SCH'&&SCHV[art]){it.v=art;it.p=SCHV[art].p;it.a=SCHV[art].a}
+ const w=Math.round(+o.w);if(w>=1&&w<=12&&w!==baseW(it))it.w=w;
+ if(isCirc(it)){if(it.t!=='MA')it.kw=0;it.len=0;const c=+o.cab;if(CABS.includes(c)){it.cab=c;it.cabSrc='foto'}else{it.cab=sugCab(it);it.cabSrc='vorschlag'}it.cabOk=false;if(is3(it))it.ph='3P'}
+ if(art&&art!==sieArt({...it,art:''}))it.art=art;
+ if(o.unsure===true)it.unsure=true;
+ return it;
+}
+function buildPhoto(r){
+ if(!r||!Array.isArray(r.rows))throw{code:'bad'};
+ const rows=r.rows.slice(0,6).map(x=>(Array.isArray(x)?x:[]).slice(0,40).map(norm).filter(Boolean)).filter(x=>x.length);
+ if(!rows.length)throw{code:'bad'};
+ const sc=r.supply&&+r.supply.cab;
+ return{rows,cab:ZCABS.includes(sc)?sc:0,notes:typeof r.notes==='string'?r.notes.slice(0,600):''};
+}
+function showPhoto(){
+ const n=PRES.rows.flat().length,u=PRES.rows.flat().filter(i=>i.unsure).length;
+ $('#anaout').innerHTML=`<div class="res"><h3 style="font-size:20px">${n} Geräte in ${PRES.rows.length} Reihe${PRES.rows.length>1?'n':''} erkannt</h3>${u?`<p class="unsure" style="margin:6px 0">${u} davon unsicher, sie werden im Plan orange markiert.</p>`:''}<ol>${PRES.rows.map(r=>`<li>${r.map(i=>`<span class="${i.unsure?'unsure':''}">${esc((['LS','FILS','FI','HS','SCH'].includes(i.t)?short(i):T[i.t].de)+(i.lbl?' '+i.lbl:''))}</span>`).join(' · ')}</li>`).join('')}</ol>${PRES.cab?`<p style="margin:6px 0">Zuleitung vom Foto: ${fmt(PRES.cab)} mm² (bitte bestätigen)</p>`:''}${PRES.notes?`<p class="mute" style="font-size:14px">${esc(PRES.notes)}</p>`:''}<p class="mute" style="font-size:13px">Querschnitte werden als Vorschlag übernommen und müssen bestätigt werden. Längen und Leistungen danach unter Stromkreise ergänzen.</p><div class="iacts"><button class="btn pri" id="b-take">Als neues Projekt übernehmen</button></div></div>`;
+ $('#b-take').addEventListener('click',()=>{
+  const p=newProj();p.proj.vert='Verteiler vom Foto';p.proj.brand=S.proj.brand||'siemens';p.proj.firma=S.proj.firma||'';
+  p.rows=PRES.rows;p.proj.rows=PRES.rows.length;
+  const prev=S;S=p;const mx=Math.max(...p.rows.map(r=>r.reduce((a,i)=>a+W(i),0)));p.proj.te=[12,13,18,24].find(x=>x>=mx)||24;
+  const hs=all().find(i=>i.t==='HS');if(hs)p.zl.fuse=Math.min(...[16,20,25,32,35,40,50,63,80,100,125].filter(x=>x>=+hs.a).concat([125]));
+  if(PRES.cab){p.zl.cab=PRES.cab;p.zl.conf=false}
+  const ph={L1:0,L2:0,L3:0};all().filter(i=>isCirc(i)&&!is3(i)).forEach((i,k)=>{i.ph=['L1','L2','L3'][k%3]});
+  S=prev;openP(p);$('#ov2').classList.remove('on');toast('Plan aus Foto erstellt. Bitte Querschnitte bestätigen.');
+ });
+}
+
+/* ---------- company data ---------- */
+['name','adr','tel'].forEach(k=>{$('#c-'+k).value=COMP[k]||''});
+function showLogo(){const h=$('#h-logo'),p=$('#c-logo-prev');if(LOGO){h.src=LOGO.u;p.src=LOGO.u}h.hidden=!LOGO;p.hidden=!LOGO;$('#b-logo-del').hidden=!LOGO||LOGO===LOGODEF}
+$('#f-logo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const k=Math.min(1,600/(im.width||600),300/(im.height||300)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.width||600)*k));c.height=Math.max(1,Math.round((im.height||300)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  LOGO={u:c.toDataURL('image/png'),ar:c.height/c.width};try{localStorage.setItem('verteilerstudio.logo',JSON.stringify(LOGO))}catch(err){toast('Logo zu groß zum Speichern');return}showLogo();toast('Logo gespeichert')};
+ im.onerror=()=>{URL.revokeObjectURL(u);toast('Bild konnte nicht geladen werden')};im.src=u});
+$('#b-logo-del').addEventListener('click',()=>{LOGO=LOGODEF;try{localStorage.removeItem('verteilerstudio.logo')}catch(e){}showLogo();toast('Standard-Logo Pernthaler wiederhergestellt')});
+showLogo();
+$('#cform').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;COMP[k]=e.target.value.trim().slice(0,80);try{localStorage.setItem('verteilerstudio.firma',JSON.stringify(COMP))}catch(err){}toast('Firmendaten gespeichert')});
+
+/* ---------- trace photo (no Claude needed) ---------- */
+const QUICK=[['LS','B10',{a:10}],['LS','B16',{a:16}],['LS','C16',{a:16,c:'C'}],['LS','C20',{a:20,c:'C'}],['LS','B16 3P',{p:'3',a:16,ph:'3P'}],['LS','C32 3P',{p:'3',a:32,c:'C',ph:'3P'}],['FI','FI 2P 40A',{}],['FI','FI 4P 40A',{p:'4'}],['FILS','FI/LS B16',{}],['HS','HS 4P 63A',{}],['SPD','SPD',{}],['MA','Motor 4 kW',{}],['BL','frei 1 TE',{}]];
+const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u);
+function loadTrace(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res({img:c.toDataURL('image/jpeg',0.72),ar:c.height/c.width})};im.onerror=rej;im.src=u})}
+$('#b-trace').addEventListener('click',async()=>{if(!PH.length)return;try{const t=await loadTrace(PH[0]);
+ const p=S.rows.flat().length?newProj():S;if(p!==S){p.proj.vert='Verteiler abgezeichnet';p.proj.brand=S.proj.brand;p.proj.typ=S.proj.typ;p.proj.firma=S.proj.firma;p.rows=p.rows.map(()=>[])}
+ p.trace={img:t.img,ar:t.ar,z:1,x:0,y:0,op:0.5,on:true};if(p!==S)openP(p);else{save();render()}
+ $('#ov2').classList.remove('on');toast('Foto liegt über dem Verteiler. Größe und Lage anpassen, dann Geräte setzen.')}catch(e){toast('Foto konnte nicht geladen werden')}});
+function traceBar(){const tb=$('#tracebar'),tr=S.trace;if(!tr||!okImg(tr.img)){tb.hidden=true;return}tb.hidden=false;
+ const sl=(k,l,mn,mx,st,v)=>`<label class="f"><span>${l}</span><input type="range" data-tr="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" style="min-height:44px;padding:0;border:0"></label>`;
+ tb.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="font-size:20px">Foto abzeichnen</h3><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-tra="tog">${tr.on===false?'Foto zeigen':'Foto ausblenden'}</button><button class="btn warn" data-tra="del">Foto entfernen</button></span></div>
+ <p class="mute" style="font-size:13px;margin:6px 0 10px">Reihen und TE pro Reihe unter Projektdaten wie im Original einstellen. Dann das Foto mit Größe und Lage so schieben, dass die Hutschienen übereinander liegen. Geräte von links nach rechts mit den Knöpfen setzen, die markierte Reihe wird gefüllt.</p>
+ <div class="fields">${sl('z','Größe',0.2,3,0.01,+tr.z||1)}${sl('op','Deckkraft',0.1,0.9,0.05,+tr.op||0.5)}${sl('x','Links / rechts',-800,800,2,+tr.x||0)}${sl('y','Oben / unten',-800,800,2,+tr.y||0)}</div>
+ <div class="iacts">${QUICK.map((q,k)=>`<button class="btn" data-q="${k}">${esc(q[1])}</button>`).join('')}</div>`}
+$('#tracebar').addEventListener('input',e=>{const k=e.target.dataset.tr;if(!k||!S.trace)return;S.trace[k]=+e.target.value;$('#front').innerHTML=fv(true)});
+$('#tracebar').addEventListener('change',e=>{if(e.target.dataset.tr)save()});
+$('#tracebar').addEventListener('click',e=>{const q=e.target.closest('[data-q]'),a=e.target.closest('[data-tra]');
+ if(q){const d=QUICK[+q.dataset.q];add(d[0],d[2])}
+ if(a){if(a.dataset.tra==='tog'){S.trace.on=S.trace.on===false;save();render()}else if(a.dataset.sure){ch(()=>{delete S.trace})}else{a.dataset.sure='1';a.textContent='Wirklich entfernen?'}}});
+
+/* ---------- views: Handy / Tablet / PC ---------- */
+let VM='auto',VIEW='pc';try{VM=localStorage.getItem('verteilerstudio.view')||'auto'}catch(e){}
+const VN={handy:'Handy',tablet:'Tablet',pc:'Windows-PC'};
+function applyView(){const w=window.innerWidth,coarse=matchMedia('(pointer:coarse)').matches;VIEW=VM!=='auto'?VM:(w<700?'handy':(coarse||w<1000)?'tablet':'pc');document.documentElement.dataset.view=VIEW;const s=$('#v-mode');s.value=VM;s.options[0].textContent='Ansicht: automatisch ('+VN[VIEW]+')';if(VIEW!=='handy')closeDM()}
+$('#v-mode').addEventListener('change',e=>{VM=e.target.value;try{localStorage.setItem('verteilerstudio.view',VM)}catch(err){}applyView();toast('Ansicht: '+(VM==='auto'?'automatisch ('+VN[VIEW]+')':VN[VM]))});
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(VM==='auto')applyView()},150)});
+$('#mnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;let el;
+ if(g==='front')el=$('.work');else if(g==='add')el=$('#cats').closest('.box');else if(g==='insp')el=$('#insp').closest('.box');else{document.querySelector('[data-p="proj"]').click();el=$('#tabs')}
+ el.scrollIntoView({behavior:'smooth',block:'start'})});
+applyView();
+
+
+/* ---------- Einbettung in den Elektroplan Editor ---------- */
+let embT=null,embReady=false;
+function embInfo(){try{const g=bomGroups(),te=+S.proj.te,used=all().reduce((a,i)=>a+W(i),0);
+ return{name:S.proj.vert||'Verteiler',rows:S.rows.length,te,used,n:all().length,circ:all().filter(isCirc).length,
+  bom:g.map(x=>({n:x.n,art:x.art||'',name:desc(x.i),t:x.i.t,price:+S.prices[x.k]||0})),enc:+S.enc||0,
+  fv:fv(false),sld:sld({ink:'#14161c',mute:'#5d6474',acc:'#1240e0',bg:'#ffffff',font:'Arial,Helvetica,sans-serif',bgRect:1},'de')}}catch(e){console.error(e);return null}}
+function embSend(){clearTimeout(embT);embT=null;if(!embReady||!S)return;const p=JSON.parse(JSON.stringify(S));delete p._r;delete p.sel;window.parent.postMessage({type:'vs-save',proj:p,info:embInfo()},location.origin==='null'?'*':location.origin)}
+function embPush(){if(!embReady)return;clearTimeout(embT);embT=setTimeout(embSend,500)}
+function embFile(name,data){const b=data instanceof Blob?data:new Blob([data]);window.parent.postMessage({type:'vs-file',name,blob:b},location.origin==='null'?'*':location.origin);toast('An den Elektroplan übergeben: '+name)}
+const KW=l=>/koch|herd|indu/i.test(l)?5.5:/backofen|ofen/i.test(l)?3:/^gs$|geschirr|spül/i.test(l)?2.2:/trockn/i.test(l)?2.5:/kühl|gefrier/i.test(l)?0.3:/reserve/i.test(l)?0:/wallbox|ladest/i.test(l)?7.4:/wasch/i.test(l)?2.3:/klima/i.test(l)?2.5:/küche/i.test(l)?3:/steckd/i.test(l)?2:/licht/i.test(l)?0.4:/roll/i.test(l)?0.5:/lüft|vmc/i.test(l)?0.1:/schwach|sprech/i.test(l)?0.2:/bad/i.test(l)?2:0;
+function fromQe(Q,m){const p=newProj();Object.assign(p.proj,{kunde:m.kunde||'',ort:m.ort||'',vert:Q.name||'Verteiler',netz:'1P',typ:'wohn',liv:String(Q.L||1),fl:Math.round(m.area||0),te:18,lang:'de'});
+ const D=Q.devs||[],grp=[],one=[];const cur=[];
+ const ls=d=>mk(d.kind==='rcbo'?'FILS':'LS',{p:'1N',a:+d.In||16,c:d.ch==='B'?'B':'C',cab:+d.cs||2.5,len:15,kw:KW(d.label||''),ph:'L1',lbl:d.label||''});
+ const main=D.find(d=>d.kind==='main');if(main)cur.push(mk('HS',{p:'2',a:+main.In||40,lbl:main.label||'Hauptschalter'}));
+ D.filter(d=>d.kind==='spd').forEach(d=>cur.push(mk('SPD',{p:'1N',lbl:d.label||'Überspannungsschutz'})));
+ if(cur.length)grp.push(cur);
+ D.filter(d=>d.kind==='rcd').forEach(f=>{const fi=mk('FI',{p:'2',a:+f.In||40,ma:+f.IdN||30,rt:f.typ||'A',lbl:f.label||'FI'});const g=[fi];D.filter(d=>(d.kind==='mcb'||d.kind==='rcbo')&&d.grp===f.id).forEach(d=>{const x=ls(d);if(x.t==='LS')x.par=fi.id;g.push(x)});grp.push(g)});
+ D.filter(d=>(d.kind==='mcb'||d.kind==='rcbo')&&!D.some(r=>r.kind==='rcd'&&r.id===d.grp)).forEach(d=>one.push(ls(d)));if(one.length)grp.push(one);
+ const cap=Math.floor(18*0.75),rows=[];let r=[],u=0;
+ grp.forEach(g=>{const w=g.reduce((a,i)=>a+(+i.w||baseW(i)),0);if(r.length&&u+w>cap){rows.push(r);r=[];u=0}g.forEach(i=>{const iw=+i.w||baseW(i);if(r.length&&u+iw>18){rows.push(r);r=[];u=0}r.push(i);u+=iw})});
+ if(r.length)rows.push(r);p.rows=rows.length?rows:[[]];p.proj.rows=p.rows.length;return p}
+if(EMB){
+ window.addEventListener('message',e=>{if(e.source!==window.parent)return;const d=e.data||{};
+  if(d.type==='vs-load'){let p=d.proj;if(p&&Array.isArray(p.rows)&&p.proj){p.rows=p.rows.map(r=>(r||[]).filter(i=>i&&T[i.t]))}else p=fromQe(d.qe||{devs:[]},d.meta||{});
+   p.id=p.id||uid();store={};store[p.id]=p;embReady=false;openP(p);embReady=true;embSend();syncNote(stTxt())}
+  if(d.type==='vs-flush')embSend()});
+ const bb=$('#b-back');bb.hidden=false;bb.addEventListener('click',()=>{embSend();window.parent.postMessage({type:'vs-close'},location.origin==='null'?'*':location.origin)});
+}
+/* ---------- boot ---------- */
+if(EMB){S=newProj();fixRows();fillProj();render();window.parent.postMessage({type:'vs-ready'},location.origin==='null'?'*':location.origin)}
+else openP((last&&store[last])||Object.values(store)[0]||sample());
+if(window.claude&&window.claude.use&&!EMB){
+ window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{});
+ dbStart();
+ window.claude.use('sample').then(async s=>{SMP=s;if(s){const l=await s.limits().catch(()=>null);IMGMAX=l&&l.images?l.images.maxCount:0}photoState()}).catch(()=>photoState());
+}else photoState();
+}
+</script>
+</body>
+</html>

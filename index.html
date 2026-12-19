@@ -237,6 +237,13 @@ dialog{max-height:92dvh}.db{max-height:calc(92dvh - 72px)}
   <button id="qeNew">Neu …</button><button id="qePdf">PDF</button><button id="qeDxf">DXF</button></div>
  <div id="qvBody"><div id="qeSvg"></div><div id="qeTab"></div></div>
 </div>
+<style>
+#vsv{position:fixed;inset:0;z-index:31;background:#fff;display:none}
+#vsv.open{display:block}
+#vsv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#vsWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;font-size:17px;color:#333;background:#fff}
+</style>
+<div id="vsv" aria-label="Verteiler Studio"><div id="vsWait"><span>Verteiler Studio wird geladen …</span><button id="vsWaitX">Zurück zum Plan</button></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
@@ -931,7 +938,7 @@ async function exportPDF(){
   for(const [t,v] of Object.entries(c)){pdfSym(doc,v.t,19,yy-1,0.3,0);doc.setTextColor(0);doc.text(v.name,27,yy);doc.text(String(v.items),110,yy);doc.text(String(v.n),140,yy);yy+=7.5}
   let ny=30;doc.setFont('helvetica','bold');doc.text('Notizen',200,ny);ny+=6;doc.setFont('helvetica','normal');
   noted.forEach((it,i)=>{const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}${it.h?' (h '+it.h+' mm)':''}: ${it.note}`,200);if(ny+ln.length*4>285){doc.addPage('a3','landscape');ny=20}doc.text(ln,200,ny);ny+=ln.length*4+1.5})}
- if(P.qe?.devs?.length){QE=P.qe;await qePDF(doc)}
+ if(P.vs)await vsPDFPage(doc);else if(P.qe?.devs?.length){QE=P.qe;await qePDF(doc)}
  if(NB.pid!==P.id)await nbLoad();
  if(NB.pages.some(p=>p.s.length)){if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);pdfNotes(doc,false)}
  await save(fname('pdf'),doc.output('blob'));
@@ -1345,14 +1352,67 @@ function qeSVG(Q,selId){
 function qeTotals(Q){const m=Q.devs.reduce((a,d)=>a+qeMods(d),0);const need=Math.ceil(Math.max(m*1.3,m+2));const box=[12,18,24,36,48,54,72].find(x=>x>=need)||need;return {m,need,box}}
 let QE=null,qeSel=null;
 function qeStart(){
- if(!P)return;const has=P.qe&&P.qe.devs?.length;
- openDlg('Verteilerplan',`<p class="hint">Übersichtsschaltplan des Elektroverteilers mit Siemens-Leitungsschutzschaltern (5SL6) und FI-Schutzschaltern (5SV3).</p>
- ${has?`<div class="pl"><div><b>Bestehenden Verteilerplan öffnen</b><small>${P.qe.devs.length} Geräte · ${P.qe.mode==='auto'?'aus Vorschlag':'selbst gezeichnet'}</small></div><span class="pb"><button class="pri" id="q0">Öffnen</button></span></div>`:''}
- <div class="pl"><div><b>Vorschlag erstellen lassen</b><small>Stromkreise aus den Symbolen im Plan, aufgeteilt auf 2 FI nach Tag/Nacht${P.rooms?.length?'':' (ohne Räume: einfache Aufteilung)'}. ${has?'Ersetzt den bestehenden Plan.':''}</small></div><span class="pb"><button id="q1">Vorschlag</button></span></div>
- <div class="pl"><div><b>Selbst zeichnen</b><small>Leerer Verteiler mit Hauptschalter, Siemens-Geräte selbst einsetzen. ${has?'Ersetzt den bestehenden Plan.':''}</small></div><span class="pb"><button id="q2">Leer starten</button></span></div>`);
- if($('q0'))$('q0').onclick=()=>{dlg.close();qeOpen(P.qe)};
- const go=f=>()=>{const run=()=>{dlg.close();P.qe=f();changed();qeOpen(P.qe)};if(has)confirmDlg('Verteilerplan ersetzen','Der bestehende Verteilerplan wird ersetzt. Fortfahren?','Ersetzen',run);else run()};
+ if(!P)return;const hasV=!!(P.vs&&Array.isArray(P.vs.rows)),hasQ=!hasV&&!!P.qe?.devs?.length,sm=P.vsSum||{};
+ openDlg('Verteilerplan',`<p class="hint">Der Verteiler wird im Verteiler Studio geplant: Frontansicht, Einlinienschema, Stromkreisliste, Prüfung CEI 64-8, Siemens-Stückliste mit Preisen, PDF, DXF und Brother-Etiketten. Er wird mit diesem Projekt gespeichert${typeof OD!=='undefined'&&OD.on&&!P.local?' (OneDrive)':''}.</p>
+ ${hasV?`<div class="pl"><div><b>Verteiler öffnen</b><small>${esc(sm.name||P.vs.proj?.vert||'Verteiler')} · ${sm.n??P.vs.rows.flat().length} Geräte${sm.circ!=null?' · '+sm.circ+' Stromkreise':''}</small></div><span class="pb"><button class="pri" id="q0">Öffnen</button></span></div>`:''}
+ <div class="pl"><div><b>Vorschlag vom Programm</b><small>Stromkreise aus den Symbolen im Plan, 2 FI über Kreuz nach Tag/Nacht${P.rooms?.length?'':' (ohne Räume: einfache Aufteilung)'}, Siemens LS und FI. Danach frei änderbar.${hasV?' Ersetzt den bestehenden Verteiler.':''}</small></div><span class="pb"><button id="q1"${hasV?'':' class="pri"'}>Vorschlag</button></span></div>
+ <div class="pl"><div><b>Selbst zeichnen</b><small>Leerer Verteiler mit Hauptschalter, Geräte selbst einsetzen.${hasV?' Ersetzt den bestehenden Verteiler.':''}</small></div><span class="pb"><button id="q2">Leer starten</button></span></div>
+ ${hasQ?`<div class="pl"><div><b>Bisherigen Verteilerplan übernehmen</b><small>${P.qe.devs.length} Geräte aus der älteren Verteiler-Funktion</small></div><span class="pb"><button class="pri" id="q3">Übernehmen</button></span></div>`:''}`);
+ if($('q0'))$('q0').onclick=()=>{dlg.close();vsOpen({proj:P.vs})};
+ if($('q3'))$('q3').onclick=()=>{dlg.close();vsOpen({qe:P.qe})};
+ const go=f=>()=>{const run=()=>{dlg.close();vsOpen({qe:f()})};if(hasV)confirmDlg('Verteiler ersetzen','Der bestehende Verteiler wird ersetzt. Fortfahren?','Ersetzen',run);else run()};
  $('q1').onclick=go(qePropose);$('q2').onclick=go(qeEmpty);
+}
+/* ---- Verteiler Studio (eingebettet, verteiler.html) ---- */
+const VSF={el:null,ready:null,ok:null,wait:null,pid:null,key:null,fresh:false};
+const vsKey=p=>JSON.stringify([p.rows,p.proj,p.prices,p.enc,p.lab,p.zl,p.trace?1:0]);
+function vsMeta(){return {kunde:P.kunde||'',ort:P.adresse||'',area:P.std?.area||(P.rooms||[]).reduce((a,r)=>a+mm2(r),0)}}
+function vsFrame(){
+ if(VSF.el)return VSF.ready;
+ const f=document.createElement('iframe');f.title='Verteiler Studio';VSF.el=f;
+ VSF.ready=new Promise((ok,no)=>{VSF.ok=ok;setTimeout(()=>no(new Error('Verteiler Studio lädt nicht')),25000)});
+ VSF.ready.catch(()=>{VSF.el?.remove();VSF.el=null});
+ f.src='verteiler.html?embed=1';$('vsv').appendChild(f);return VSF.ready;
+}
+async function vsLoad(m){
+ await vsFrame();VSF.pid=P.id;VSF.fresh=!m.proj;VSF.key=m.proj?null:'';
+ return new Promise((ok,no)=>{const t=setTimeout(()=>{VSF.wait=null;no(new Error('Verteiler Studio antwortet nicht'))},20000);VSF.wait=i=>{clearTimeout(t);ok(i)};
+  VSF.el.contentWindow.postMessage({type:'vs-load',proj:m.proj?JSON.parse(JSON.stringify(m.proj)):null,qe:m.qe||null,meta:vsMeta()},location.origin==='null'?'*':location.origin)});
+}
+async function vsOpen(m){
+ $('vsv').classList.add('open');$('vsWait').style.display='flex';
+ try{await vsLoad(m);$('vsWait').style.display='none'}catch(e){$('vsv').classList.remove('open');toast('Fehler: '+(e?.message||e),6000)}
+}
+async function vsCall(){if(!P?.vs)return null;try{return await vsLoad({proj:P.vs})}catch(e){toast('Verteiler: '+(e?.message||e),5000);return null}}
+window.addEventListener('message',e=>{
+ if(!VSF.el||e.source!==VSF.el.contentWindow)return;const d=e.data||{};
+ if(d.type==='vs-ready')VSF.ok?.();
+ else if(d.type==='vs-save'){
+  if(P&&VSF.pid===P.id&&d.proj){const k=vsKey(d.proj);
+   if(VSF.key===null){VSF.key=k}
+   else if(k!==VSF.key){VSF.key=k;P.vs=d.proj;const i=d.info||{};P.vsSum={name:i.name,n:i.n,circ:i.circ,te:i.te,rows:i.rows};changed()}}
+  if(VSF.wait){const w=VSF.wait;VSF.wait=null;w(d.info)}}
+ else if(d.type==='vs-file'&&d.blob)save(d.name,d.blob).catch(err=>toast('Fehler: '+(err?.message||err)));
+ else if(d.type==='vs-close'){$('vsv').classList.remove('open');flush()}
+});
+$('vsWaitX').onclick=()=>$('vsv').classList.remove('open');
+function svgImg(svg,sc=2){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok({u:c.toDataURL('image/jpeg',0.92),w:im.width,h:im.height})};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function vsPDFPage(doc){
+ const i=await vsCall();if(!i)return;doc.addPage('a3','landscape');doc.setTextColor(17,17,17);
+ doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Verteilerplan ${i.name||''} – ${P.name||''}`,10,14);
+ const put=async(svg,x,y,mw,mh)=>{try{const r=await svgImg(svg);const k=Math.min(mw/r.w,mh/r.h);doc.addImage(r.u,'JPEG',x,y,r.w*k,r.h*k);return r.h*k}catch(e){return 0}};
+ doc.setFontSize(10);doc.text('Frontansicht',10,22);const h1=await put(i.fv,10,25,195,120);
+ doc.text('Einlinienschema',212,22);await put(i.sld,212,25,198,222);
+ let y=Math.max(25+h1+10,90);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Stückliste Verteiler',10,y);y+=5;doc.setFontSize(8);
+ doc.text('Anz.',10,y);doc.text('Artikel-Nr.',22,y);doc.text('Gerät',60,y);y+=4;doc.setFont('helvetica','normal');
+ const fx=t=>String(t).replace(/²/g,'2').replace(/[–—]/g,'-');
+ for(const b of i.bom||[]){if(y>285)break;doc.text(String(b.n),10,y);doc.text(fx(b.art||'–'),22,y);doc.text(fx(doc.splitTextToSize(b.name,140)[0]),60,y);y+=3.8}
+ if(y<=285){doc.text(`${i.used} von ${i.te*i.rows} TE belegt (${i.rows} Reihen à ${i.te} TE). Details, CEI-Prüfung und Stromkreisliste im PDF des Verteiler Studios.`,10,y+3)}
+ const RX=312;doc.setLineWidth(0.4);doc.rect(RX-2,250,104,40);doc.line(RX-2,268,RX+102,268);doc.line(RX-2,280,RX+102,280);
+ try{const li=await loadImg(logoSrc());const lc=document.createElement('canvas');lc.width=li.naturalWidth;lc.height=li.naturalHeight;lc.getContext('2d').drawImage(li,0,0);const mw=36,mh=14,kk=Math.min(mw/lc.width,mh/lc.height);doc.addImage(lc.toDataURL('image/png'),'PNG',RX+100-lc.width*kk,252+(mh-lc.height*kk)/2,lc.width*kk,lc.height*kk)}catch(e){}
+ doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(P.firma??'Elektro Pernthaler GmbH',RX,256);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text(P.firma2??'Altmann. Str. 17 – Bozen – Tel. 0471 982134',RX,261);
+ doc.text(new Date().toLocaleDateString('de-DE'),RX,264.5);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(fx('VERTEILERPLAN '+(i.name||'')).slice(0,40),RX,274);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(`${P.name||''}${P.kunde?' – '+P.kunde:''}`,RX,285.5);
 }
 function qeOpen(Q){QE=Q;qeSel=null;$('qv').classList.add('open');qeDraw()}
 function qeSave(){P.qe=QE;changed()}
@@ -1439,13 +1499,15 @@ async function exportXLSX(){
  const groups=new Map();
  for(const it of P.items){if(it.t==='tx')continue;const r=roomOf(it);const rn=r?(r.name||RTN[r.type].split(' (')[0]):'Allgemein';
   if(!groups.has(rn))groups.set(rn,new Map());const g=groups.get(rn);const k=posName(it)+'|'+(it.h||'');const e=g.get(k)||{name:posName(it),h:it.h||'',n:0};e.n+=(it.t==='pt'||it.t==='sd')?1:1;g.set(k,e)}
- if(P.qe?.devs?.length){const g=new Map();for(const d of P.qe.devs){const nm=`Siemens ${d.art||''} – ${QK[d.kind]}${d.kind==='spd'?'':d.kind==='rcd'?` ${d.In} A ${d.IdN} mA Typ ${d.typ}`:` ${d.kind==='main'?'2P':'1P+N'} ${d.ch}${d.In}`}`;const e=g.get(nm)||{name:nm,h:'',n:0};e.n++;g.set(nm,e)}
+ const vi=P.vs?await vsCall():null;
+ if(vi){const g=new Map();for(const b of vi.bom||[]){const nm=b.art?`Siemens ${b.art} – ${b.name}`:b.name;const e=g.get(nm)||{name:nm,h:'',n:0,p:b.price||0};e.n+=b.n;g.set(nm,e)}if(vi.enc)g.set('enc',{name:'Verteilergehäuse',h:'',n:1,p:vi.enc});groups.set('Verteiler '+(vi.name||''),g)}
+ else if(P.qe?.devs?.length){const g=new Map();for(const d of P.qe.devs){const nm=`Siemens ${d.art||''} – ${QK[d.kind]}${d.kind==='spd'?'':d.kind==='rcd'?` ${d.In} A ${d.IdN} mA Typ ${d.typ}`:` ${d.kind==='main'?'2P':'1P+N'} ${d.ch}${d.In}`}`;const e=g.get(nm)||{name:nm,h:'',n:0};e.n++;g.set(nm,e)}
   const T=qeTotals(P.qe);g.set('box',{name:`Verteilergehäuse ${T.box} TE`,h:'',n:1});groups.set('Verteiler '+(P.qe.name||''),g)}
  let row=7,pos=1;const subRows=[];
  for(const [rn,g] of groups){
   const t=ws.getRow(row);t.getCell(2).value=rn;t.font={bold:true};t.getCell(1).fill=t.getCell(2).fill=t.getCell(3).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6F6EF'}};row++;
   const first=row;
-  for(const e of [...g.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'))){const r=ws.getRow(row);r.values=[pos++,rn,e.name,e.h||null,e.n,null,{formula:`IF(F${row}="","",E${row}*F${row})`}];r.getCell(6).numFmt=EUR;r.getCell(7).numFmt=EUR;r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF8DC'}};row++}
+  for(const e of [...g.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'))){const r=ws.getRow(row);r.values=[pos++,rn,e.name,e.h||null,e.n,e.p||null,{formula:`IF(F${row}="","",E${row}*F${row})`}];r.getCell(6).numFmt=EUR;r.getCell(7).numFmt=EUR;r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF8DC'}};row++}
   const s=ws.getRow(row);s.getCell(3).value=`Summe ${rn}`;s.getCell(3).font={italic:true};s.getCell(7).value={formula:`SUM(G${first}:G${row-1})`};s.getCell(7).numFmt=EUR;s.getCell(7).font={bold:true};subRows.push(row);row+=2;
  }
  const tot=ws.getRow(row);tot.getCell(3).value='Gesamt netto';tot.getCell(3).font={bold:true};tot.getCell(7).value={formula:subRows.map(r=>'G'+r).join('+')||'0'};tot.getCell(7).numFmt=EUR;tot.getCell(7).font={bold:true};
