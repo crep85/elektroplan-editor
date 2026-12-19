@@ -46,7 +46,7 @@ header{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:max(6
 header button{flex:none;display:flex;align-items:center;gap:7px;background:transparent;border-color:rgba(255,255,255,.4);color:#fff;padding:0 12px}
 header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 header .tt{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:0 6px;overflow:hidden}
-@media (max-width:1240px){header button:not(#bExp):not(#bProj) span{display:none}header button{padding:0 11px}}
+@media (max-width:1500px){header button:not(#bExp):not(#bProj) span{display:none}header button{padding:0 11px}}
 @media (max-width:860px){header button span{display:none}header{gap:4px}header button{padding:0 10px}}
 header button.on,header button.warn{background:#fff;color:#007a4e;border-color:#fff;font-weight:600}
 header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -71,6 +71,8 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
   <button id="bFit" title="Ganzer Plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ganzer Plan</span></button>
   <button id="bList" class="sec" title="Stückliste und Notizen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Liste</span></button>
   <button id="bNote" class="sec" title="Notizblatt A4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Notizblatt</span></button>
+  <button id="bRoom" class="sec" title="Räume und Standard-Installation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Räume</span></button>
+  <button id="bQe" class="sec" title="Verteilerplan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8v4m4-4v4m4-4v4M7 16h10"/></svg><span>Verteiler</span></button>
   <button id="bSet" class="sec" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Einstellungen</span></button>
   <button id="bMore" title="Weitere Funktionen" aria-label="Weitere Funktionen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
   <button id="bExp" class="warn" title="Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span>Export</span></button>
@@ -213,6 +215,28 @@ dialog{max-height:92dvh}.db{max-height:calc(92dvh - 72px)}
  </div>
  <div id="nbScroll"><canvas id="nbCv"></canvas></div>
 </div>
+<style>
+#qv{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column}
+#qv.open{display:flex}
+#qvBar{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:var(--em);color:#fff;flex:none;flex-wrap:wrap}
+#qvBar button{flex:none;background:transparent;color:#fff;border-color:rgba(255,255,255,.4);padding:0 12px}
+#qvBar input{width:auto;flex:1 1 140px;min-height:40px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);font-weight:700}
+#qvBody{flex:1;overflow:auto;padding:10px 12px calc(20px + env(safe-area-inset-bottom))}
+#qeSvg{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:12px}
+#qeSvg svg{display:block;max-width:none;height:auto}
+.qt input,.qt select{min-height:38px;padding:4px 6px;font-size:15px}
+.qt select{padding-right:26px;width:auto}
+.qt tr.sel td{background:light-dark(#e6f6ef,#0d2c20)}
+.qf{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.qf span{font-size:13px;color:var(--mut)}
+.qb{display:flex;gap:4px}.qb button{width:40px;padding:0;min-height:38px}
+@media (max-width:760px){.qt thead{display:none}.qt tr{display:grid;grid-template-columns:1fr;padding:8px 0;border-bottom:1px solid var(--line)}.qt td{border:0;padding:3px 0}}
+</style>
+<div id="qv" aria-label="Verteilerplan">
+ <div id="qvBar"><button id="qeClose" aria-label="Zurück zum Plan">✕<span class="lt2"> Zurück</span></button><input id="qeName" aria-label="Name des Verteilers" placeholder="Name, z. B. QE Wohnung">
+  <button data-qa="rcd">+ FI</button><button data-qa="mcb">+ LS</button><button data-qa="rcbo">+ FI/LS</button><button data-qa="spd">+ Überspannung</button><button data-qa="main">+ Hauptschalter</button>
+  <button id="qeNew">Neu …</button><button id="qePdf">PDF</button><button id="qeDxf">DXF</button></div>
+ <div id="qvBody"><div id="qeSvg"></div><div id="qeTab"></div></div>
+</div>
 <div id="toast" role="status"></div>
 <input type="file" id="fJson" accept=".json,application/json" hidden>
 
@@ -234,6 +258,7 @@ const SYM={
  bm:{n:'Bewegungsmelder',p:[['a',0,0,6,0,180],['l',-6,0,6,0],['t',0,2.6,3.6,'BM']]},
  li:{n:'Leuchte Decke',p:[['c',0,0,6],['l',-4.24,-4.24,4.24,4.24],['l',-4.24,4.24,4.24,-4.24]]},
  wl:{n:'Wandleuchte',p:[['c',0,0,6],['l',-4.24,-4.24,4.24,4.24],['l',-4.24,4.24,4.24,-4.24],['l',0,-6,0,-11],['l',-3,-11,3,-11]],w:1},
+ le:{n:'Notleuchte',p:[['r',-7,-4.5,7,4.5],['l',-7,-4.5,7,4.5],['l',-7,4.5,7,-4.5]],c:'#0a8a3e'},
  rm:{n:'Rauchmelder',p:[['c',0,0,6],['t',0,0,4.6,'RM']]},
  th:{n:'Thermostat',p:[['r',-5.5,-5.5,5.5,5.5],['t',0,0,4.6,'TH']]},
  tv:{n:'TV/SAT',p:[['c',0,0,6],['t',0,0,4.6,'TV']]},
@@ -252,7 +277,7 @@ const SYM={
 const GROUPS=[
  ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['ga'],['ev']]],
  ['Schalter',[['sw'],['swS'],['swW'],['swK'],['swT'],['ro'],['knx'],['bm']]],
- ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['rm']]],
+ ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['le',{lab:'SE'},'Notleuchte'],['rm']]],
  ['Haustechnik',[['th'],['tv'],['td'],['ap'],['vs'],['kl'],['mo'],['vmc'],['ac']]],
  ['Verteilung',[['pt',{},'Abzweigdose'],['qe'],['tr'],['tx']]]
 ];
@@ -484,7 +509,7 @@ function itemSVG(it,opt={}){
 function render(){
  if(!P)return;
  const ov=$('ov');
- let h=P.items.map(it=>itemSVG(it)).join('');
+ let h=roomsSVG()+P.items.map(it=>itemSVG(it)).join('');
  if(pts.length){
   const sw=2.5/view.z;
   h+=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${6/view.z}" fill="#ff8a00"/>`).join('');
@@ -529,6 +554,7 @@ function setMode(m,t){
  if(m==='place'){$('bTxt').textContent=`Tippe in den Plan: „${t.label}“ setzen`;b.style.display='flex'}
  else if(m==='measure'){$('bTxt').textContent='Messen: zwei Punkte antippen';b.style.display='flex'}
  else if(m==='cal'){$('bTxt').textContent='Maßstab: Anfang und Ende einer bekannten Strecke antippen';b.style.display='flex'}
+ else if(m==='room'){$('bTxt').textContent='Raum aufziehen: an der Ecke mit der Tür beginnen';b.style.display='flex'}
  else b.style.display='none';
  $('bMeas').classList.toggle('on',m==='measure');
  markPal();
@@ -584,6 +610,7 @@ stage.addEventListener('pointerdown',e=>{
   P.items.push(it);sel=it.id;render();panel();changed();
   drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:true,snapped:true};return;
  }
+ if(mode==='room'&&canEdit){roomDrag={sx:w.x,sy:w.y,ex:w.x,ey:w.y};render();return}
  if((mode==='measure'||mode==='cal')&&canEdit){
   if(pts.length>=2)pts=[];pts.push(w);render();
   if(mode==='cal'&&pts.length===2)calDialog();
@@ -599,6 +626,7 @@ stage.addEventListener('pointermove',e=>{
   const r=stage.getBoundingClientRect();const z=Math.max(0.05,Math.min(20,pinch.v.z*d/pinch.d));
   const wx=(pinch.mx-r.left-pinch.v.x)/pinch.v.z,wy=(pinch.my-r.top-pinch.v.y)/pinch.v.z;
   view={z,x:mx-r.left-wx*z,y:my-r.top-wy*z};fitted=false;applyView();return}
+ if(roomDrag){const w=toWorld(e.clientX,e.clientY);roomDrag.ex=w.x;roomDrag.ey=w.y;render();return}
  if(drag){const w=toWorld(e.clientX,e.clientY);const it=item(drag.id);if(!it)return;
   const dx=w.x-drag.sx,dy=w.y-drag.sy;
   if(!drag.moved&&Math.hypot(dx,dy)*view.z<4)return;
@@ -609,6 +637,7 @@ stage.addEventListener('pointermove',e=>{
 function up(e){
  if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(pinch){if(ptrs.size<2){pinch=null;render()}return}
+ if(roomDrag){const r=roomDrag;roomDrag=null;render();if(Math.abs(r.ex-r.sx)*view.z>25&&Math.abs(r.ey-r.sy)*view.z>25)roomTypeDlg(r);return}
  if(drag){if(drag.moved)changed();drag=null}
  if(pan){if(!pan.moved&&mode==='select'&&sel){sel=null;panel();render()}pan=null}
 }
@@ -705,6 +734,7 @@ const LIB={
  pdf:'vendor/pdf.min.js',
  pdfw:'vendor/pdf.worker.min.js',
  jspdf:'vendor/jspdf.umd.min.js',
+ xlsx:'vendor/exceljs.min.js',
  zip:'vendor/jszip.min.js'
 };
 
@@ -817,13 +847,14 @@ $('bPen').onclick=()=>{penOnly=!penOnly;$('bPen').classList.toggle('on',penOnly)
 /* ================= Export ================= */
 $('bExp').onclick=()=>{if(!P)return;
  openDlg('Export',`${OD.on&&!P.local?'<p class="hint">Jede Datei wird heruntergeladen und zusätzlich im Projektordner unter „Exporte“ in OneDrive abgelegt.</p>':''}
- <div class="pl"><div><b>PDF (A3)</b><small>Plan mit Symbolen, Legende, Schriftfeld, Stückliste, Notizen und Notizblatt (A4)</small></div><span class="pb"><button class="pri" id="eP">PDF</button></span></div>
+ <div class="pl"><div><b>PDF (A3)</b><small>Plan mit Symbolen, Legende, Schriftfeld, Stückliste, Notizen, Verteilerplan und Notizblatt (A4)</small></div><span class="pb"><button class="pri" id="eP">PDF</button></span></div>
  <div class="pl"><div><b>AutoCAD (DXF)</b><small>ZIP mit DXF (Blöcke je Symbol, Layer, Maße in mm), Planbild PNG und Einfüge-Anleitung</small></div><span class="pb"><button class="pri" id="eD">DXF</button></span></div>
+ <div class="pl"><div><b>Angebot (Excel)</b><small>Mengen je Raum und Position, Spalten für Einzelpreis und Gesamt mit Formeln, Verteiler-Stückliste</small></div><span class="pb"><button class="pri" id="eX">Excel</button></span></div>
  <div class="pl"><div><b>Bild (PNG)</b><small>Plan mit Symbolen als Bild, z. B. für WhatsApp</small></div><span class="pb"><button id="eI">PNG</button></span></div>
  <div class="pl"><div><b>Projekt-Datei (JSON)</b><small>Sicherung, auf anderem Gerät importierbar</small></div><span class="pb"><button id="eJ">JSON</button></span></div>
  <div id="eM"></div>`);
  const run=(f)=>async()=>{const m=$('eM');m.innerHTML='<p class="hint">Wird erstellt …</p>';try{await f();m.innerHTML=''}catch(e){m.innerHTML=`<div class="msg">${e?.code==='declined'?'Speichern abgebrochen.':'Fehler: '+esc(e?.message||e?.code||e)}</div>`}};
- $('eP').onclick=run(exportPDF);$('eD').onclick=run(exportDXF);$('eI').onclick=run(exportPNG);$('eJ').onclick=run(exportJSON);
+ $('eX').onclick=run(exportXLSX);$('eP').onclick=run(exportPDF);$('eD').onclick=run(exportDXF);$('eI').onclick=run(exportPNG);$('eJ').onclick=run(exportJSON);
 };
 const fname=ext=>(P.name||'Elektroplan').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().replace(/\s+/g,' ')+'.'+ext;
 async function save(filename,data){
@@ -900,13 +931,14 @@ async function exportPDF(){
   for(const [t,v] of Object.entries(c)){pdfSym(doc,v.t,19,yy-1,0.3,0);doc.setTextColor(0);doc.text(v.name,27,yy);doc.text(String(v.items),110,yy);doc.text(String(v.n),140,yy);yy+=7.5}
   let ny=30;doc.setFont('helvetica','bold');doc.text('Notizen',200,ny);ny+=6;doc.setFont('helvetica','normal');
   noted.forEach((it,i)=>{const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}${it.h?' (h '+it.h+' mm)':''}: ${it.note}`,200);if(ny+ln.length*4>285){doc.addPage('a3','landscape');ny=20}doc.text(ln,200,ny);ny+=ln.length*4+1.5})}
+ if(P.qe?.devs?.length){QE=P.qe;await qePDF(doc)}
  if(NB.pid!==P.id)await nbLoad();
  if(NB.pages.some(p=>p.s.length)){if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);pdfNotes(doc,false)}
  await save(fname('pdf'),doc.output('blob'));
 }
 
 /* --- DXF R12 für AutoCAD --- */
-const LAY={sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
+const LAY={sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',le:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
 const LCOL={'E-STECKDOSE':1,'E-SCHALTER':1,'E-LICHT':30,'E-HAUSTECHNIK':5,'E-VERTEILUNG':6,'E-TEXT':7,'E-HOEHE':8,'E-NOTIZ':40,'E-RAHMEN':9};
 const dxs=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>'\\U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
 function dxf(){
@@ -1071,11 +1103,375 @@ function pdfNotes(doc,first){
 }
 $('nbPdf').onclick=async()=>{try{await loadScript(LIB.jspdf);if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});pdfNotes(doc,true);await save((P.name||'Projekt')+' Notizen.pdf',doc.output('blob'))}catch(e){toast(e?.code==='declined'?'Abgebrochen':'Fehler: '+(e?.message||e?.code||e))}};
 
+/* ================= Räume ================= */
+const RT=[
+ ['wohnen','Wohnzimmer (Soggiorno)','tag'],['schlafen','Schlafzimmer (Camera)','nacht'],['zimmer','Zimmer / Büro','nacht'],
+ ['kueche','Küche (Cucina)','tag'],['kochnische','Kochnische (Angolo cottura)','tag'],['bad','Bad / Dusche (Bagno)','nacht'],
+ ['wc','WC separat','nacht'],['flur','Flur (Corridoio)','tag'],['eingang','Eingang (Ingresso)','tag'],['abstell','Abstellraum (Ripostiglio)','tag'],
+ ['wasch','Waschraum (Lavanderia)','tag'],['balkon','Balkon / Terrasse','aussen'],['keller','Keller / Dachboden','aussen'],['garage','Garage / Box','aussen'],['garten','Garten','aussen']
+];
+const RTN=Object.fromEntries(RT.map(r=>[r[0],r[1]]));const RTZ=Object.fromEntries(RT.map(r=>[r[0],r[2]]));
+let roomDrag=null;
+const mm2=r=>P.bg.mmpx?r.w*r.h*P.bg.mmpx*P.bg.mmpx/1e6:0;
+const fmt=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function roomsSVG(){
+ if(!P.rooms?.length&&!roomDrag)return '';
+ const fs=(P.sym||30)*0.42,sw=1.5/view.z;let h='';
+ if(P.showRooms!==false||mode==='room')for(const r of P.rooms||[]){
+  h+=`<g class="room"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="rgba(0,168,107,.07)" stroke="#00a86b" stroke-width="${sw*1.4}" stroke-dasharray="${8/view.z} ${5/view.z}"/>`;
+  h+=`<text x="${r.x+r.w/2}" y="${r.y+r.h/2}" font-size="${fs*1.15}" text-anchor="middle" fill="#007a4e" font-weight="700" font-family="Arial,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${fs*0.25}">${esc(r.name||RTN[r.type]?.split(' (')[0]||'')}${P.bg.mmpx?' · '+fmt(mm2(r))+' m²':''}</text>`;
+  const c=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]][r.door||0];
+  h+=`<circle cx="${c[0]}" cy="${c[1]}" r="${5/view.z}" fill="#00a86b"/></g>`;
+ }
+ if(roomDrag){const x=Math.min(roomDrag.sx,roomDrag.ex),y=Math.min(roomDrag.sy,roomDrag.ey),w=Math.abs(roomDrag.ex-roomDrag.sx),hh=Math.abs(roomDrag.ey-roomDrag.sy);
+  h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="rgba(0,168,107,.15)" stroke="#00a86b" stroke-width="${sw*2}"/>`;
+  if(P.bg.mmpx)h+=`<text x="${x+w/2}" y="${y+hh/2}" font-size="${16/view.z}" text-anchor="middle" fill="#111" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="${4/view.z}">${fmt(w*P.bg.mmpx/1000,2)} × ${fmt(hh*P.bg.mmpx/1000,2)} m</text>`}
+ return h;
+}
+function roomTypeDlg(d,edit){
+ const r=edit||{id:uid(),x:Math.min(d.sx,d.ex),y:Math.min(d.sy,d.ey),w:Math.abs(d.ex-d.sx),h:Math.abs(d.ey-d.sy),type:'wohnen',name:''};
+ if(!edit){const L=d.ex>=d.sx,T=d.ey>=d.sy;r.door=T?(L?0:1):(L?3:2)}
+ openDlg(edit?'Raum bearbeiten':'Neuer Raum',`<p class="hint">${P.bg.mmpx?`${fmt(r.w*P.bg.mmpx/1000,2)} × ${fmt(r.h*P.bg.mmpx/1000,2)} m = <b>${fmt(mm2(r))} m²</b>`:'Ohne Maßstab keine Fläche: bitte Maßstab kalibrieren.'}</p>
+ <label for="rT">Raumart</label><select id="rT">${RT.map(t=>`<option value="${t[0]}"${t[0]===r.type?' selected':''}>${esc(t[1])}</option>`).join('')}</select>
+ <label for="rN">Name (optional)</label><input id="rN" value="${esc(r.name||'')}" placeholder="z. B. Kind 1">
+ <label>Ecke mit der Tür (dort kommt der Schalter hin)</label><div class="seg">${['oben links','oben rechts','unten rechts','unten links'].map((t,i)=>`<button data-dc="${i}" class="${(r.door||0)===i?'on':''}">${t}</button>`).join('')}</div>
+ <div class="row" style="margin-top:14px">${edit?'<button id="rDel" class="warn">Raum löschen</button>':''}<button id="rOk" class="pri">${edit?'Übernehmen':'Raum anlegen'}</button></div>`);
+ $('dB').querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{r.door=+b.dataset.dc;$('dB').querySelectorAll('[data-dc]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('rOk').onclick=()=>{r.type=$('rT').value;r.name=$('rN').value.trim();P.rooms=P.rooms||[];if(!edit)P.rooms.push(r);dlg.close();render();changed()};
+ if($('rDel'))$('rDel').onclick=()=>{P.rooms=P.rooms.filter(x=>x!==r);dlg.close();render();changed();roomsDlg()};
+}
+function roomsDlg(){
+ if(!P)return;const R=P.rooms||[];
+ const tot=R.reduce((a,r)=>a+mm2(r),0);
+ openDlg('Räume & Standard-Installation',`${P.bg.mmpx?'':'<div class="msg">Zuerst den Maßstab kalibrieren (Einstellungen), sonst können keine Flächen berechnet werden.</div>'}
+ <p class="hint">Räume als Rechteck aufziehen, an der Ecke mit der Tür beginnen. Danach setzt die Standard-Installation die Mindestausstattung nach CEI 64-8 Kap. 37 als normale, verschiebbare Symbole.</p>
+ <div class="row"><button class="pri" id="rAdd">+ Raum aufziehen</button><button id="rStd"${R.length?'':' disabled'}>Standard-Installation …</button></div>
+ <label class="chk"><input type="checkbox" id="rShow" ${P.showRooms!==false?'checked':''}> Räume im Plan anzeigen</label>
+ ${R.length?`<table class="lt"><thead><tr><th>Raum</th><th>Fläche</th><th></th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${esc(r.name||RTN[r.type])}${r.name?`<br><small class="hint">${esc(RTN[r.type])}</small>`:''}</td><td>${P.bg.mmpx?fmt(mm2(r))+' m²':'–'}</td><td><button data-re="${i}">Bearbeiten</button></td></tr>`).join('')}</tbody></table><p class="hint">Wohnfläche gesamt (Summe der Räume): <b>${fmt(tot)} m²</b></p>`:'<p class="hint">Noch keine Räume festgelegt.</p>'}`);
+ $('rAdd').onclick=()=>{dlg.close();setMode('room')};
+ $('rStd').onclick=stdDlg;
+ $('rShow').onchange=e=>{P.showRooms=e.target.checked;render();changed()};
+ $('dB').querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>roomTypeDlg(null,R[+b.dataset.re]));
+}
+
+/* ================= Standard-Installation CEI 64-8 Kap. 37 ================= */
+// Quelle: CEI 64-8 Kap. 37, Tabelle A (Zusammenfassung). Werte: [Steckdosen, Licht, TV] je Livello 1|2|3
+const STD_ROOM=[[8,[[4,1,1],[5,2,1],[5,2,1]]],[12,[[4,1,1],[5,2,1],[5,2,1]]],[20,[[5,1,1],[7,2,1],[8,3,1]]],[1e9,[[6,2,1],[8,3,1],[10,4,1]]]];
+function stdNeed(r,L){
+ const A=mm2(r),i=L-1,len=Math.max(r.w,r.h)*(P.bg.mmpx||0)/1000;let s=0,l=1,tv=0,ap=0,note='';
+ switch(r.type){
+  case 'wohnen':case 'zimmer':case 'schlafen':{const row=STD_ROOM.find(x=>A<=x[0]);[s,l,tv]=row[1][i];if(A<=8){s=Math.max(2,s-1);note='≤ 8 m²: Annahme'}if(r.type==='schlafen')s=Math.max(2,s-1);break}
+  case 'kueche':s=[5,6,7][i];ap=[2,2,3][i];l=[1,2,2][i];tv=1;break;
+  case 'kochnische':s=[2,2,3][i];ap=[1,1,2][i];l=1;break;
+  case 'wasch':s=[3,4,4][i];l=1;break;
+  case 'bad':s=2;l=2;break;
+  case 'wc':s=1;l=1;break;
+  case 'flur':s=len>5?2:1;l=len>5?2:1;break;
+  case 'eingang':s=1;l=1;break;
+  case 'abstell':s=0;l=1;break;
+  case 'balkon':case 'garten':s=A>=10?1:0;l=1;break;
+  case 'keller':case 'garage':s=1;l=1;break;
+ }
+ return {s,l,tv,ap,note,A};
+}
+const STD_DATA=A=>A<=50?1:A<=100?2:3;
+const STD_DATA3=A=>A<=50?1:A<=100?2:4;
+const STD_CIRC=(A,L)=>{const t=[[50,[2,3,3]],[75,[3,3,4]],[125,[4,5,5]],[1e9,[5,6,7]]];return t.find(x=>A<=x[0])[1][L-1]};
+const STD_EMERG=(A,L)=>L===1?(A<=100?1:2):(A<=100?2:3);
+function stdDlg(){
+ const R=P.rooms||[];if(!R.length){toast('Zuerst Räume festlegen');return}
+ if(!P.bg.mmpx){toast('Zuerst Maßstab kalibrieren');return}
+ const st=lsGet('stdOpt')||{L:1,hs:300,hw:1100,hap:1100,app:true,clear:false};
+ const draw=()=>{const tot=R.reduce((a,r)=>a+mm2(r),0);
+  $('sT').innerHTML=`<table class="lt"><thead><tr><th>Raum</th><th>m²</th><th>Steckd.</th><th>davon AP</th><th>Licht</th><th>TV</th></tr></thead><tbody>${R.map(r=>{const n=stdNeed(r,st.L);return `<tr><td>${esc(r.name||RTN[r.type].split(' (')[0])}${n.note?` <small class="hint">(${n.note})</small>`:''}</td><td>${fmt(n.A)}</td><td>${n.s}</td><td>${n.ap||''}</td><td>${n.l}</td><td>${n.tv||''}</td></tr>`}).join('')}</tbody></table>
+  <p class="hint">Wohnung ${fmt(tot)} m² · Daten/Telefon: ${(st.L===3?STD_DATA3:STD_DATA)(tot)} · Notleuchten (steckbar): ${STD_EMERG(tot,st.L)} · Sprechanlage${st.L>1?' mit Video':''} im Eingang · mind. ${STD_CIRC(tot,st.L)} Stromkreise${st.L===3?' · Überspannungsschutz Pflicht':''}${st.L>1?` · ${st.L===2?2:4} Zusatzfunktionen (Domotik) nicht automatisch gesetzt`:''}</p>`};
+ openDlg('Standard-Installation (CEI 64-8 Kap. 37)',`<label>Ausstattungsniveau</label><div class="seg">${[1,2,3].map(l=>`<button data-lv="${l}" class="${st.L===l?'on':''}">Livello ${l}</button>`).join('')}</div>
+ <div id="sT"></div>
+ <div class="grid2"><div><label for="sHs">Höhe Steckdosen (mm)</label><input id="sHs" type="number" value="${st.hs}"></div><div><label for="sHw">Höhe Schalter (mm)</label><input id="sHw" type="number" value="${st.hw}"></div></div>
+ <div class="grid2"><div><label for="sHa">Höhe Arbeitsplatte (mm)</label><input id="sHa" type="number" value="${st.hap}"></div><div></div></div>
+ <label class="chk"><input type="checkbox" id="sApp" ${st.app?'checked':''}> Küchengeräte als eigene Anschlüsse (Kochfeld, Backofen, Geschirrspüler) und Waschmaschine</label>
+ <label class="chk"><input type="checkbox" id="sClr" ${st.clear?'checked':''}> Vorhandene Symbole in diesen Räumen vorher entfernen</label>
+ <p class="hint">Grundlage: CEI 64-8 Kap. 37, Tabelle A (Mindestwerte). Annahmen: Räume ≤ 8 m² wie 8–12 m² minus eine Steckdose; Schlafzimmer eine Steckdose weniger; neben jedem TV-Anschluss eine 3-fach-Steckdose (im Wohnzimmer 6-fach); Schalter an der Tür-Ecke. Die Positionen sind ein Vorschlag und müssen vor Ort angepasst werden. Normtext und Schutzbereiche im Bad (CEI 64-8/7-701) gehen vor.</p>
+ <div class="row"><button class="pri" id="sGo">Einsetzen</button></div>`);
+ draw();
+ $('dB').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.L=+b.dataset.lv;$('dB').querySelectorAll('[data-lv]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ $('sGo').onclick=()=>{st.hs=+$('sHs').value||300;st.hw=+$('sHw').value||1100;st.hap=+$('sHa').value||1100;st.app=$('sApp').checked;st.clear=$('sClr').checked;lsSet('stdOpt',st);
+  const n=stdApply(st);dlg.close();P.showRooms=true;render();changed();toast(`${n} Symbole eingesetzt (Livello ${st.L}). Rückgängig mit ↶`,5000)};
+}
+function inRoom(it,r){return it.x>=r.x&&it.x<=r.x+r.w&&it.y>=r.y&&it.y<=r.y+r.h}
+function roomOf(it){return (P.rooms||[]).find(r=>inRoom(it,r))}
+function stdApply(st){
+ snap();const R=P.rooms,mm=P.bg.mmpx,px=m=>m*1000/mm,L=st.L;
+ if(st.clear)P.items=P.items.filter(it=>!R.some(r=>inRoom(it,r)));
+ const add=(t,x,y,r,o={})=>{P.items.push({id:uid(),t,x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:r||0,n:o.n||1,lab:o.lab||'',h:o.h??null,note:o.note||''});cnt++};
+ let cnt=0;const tot=R.reduce((a,r)=>a+mm2(r),0);
+ const d=Math.max(px(0.12),(P.sym||30)*0.55);
+ // Umfang ab Tür-Ecke im Uhrzeigersinn
+ const walk=r=>{const C=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];const k=r.door||0;const segs=[];
+  for(let i=0;i<4;i++){const a=C[(k+i)%4],b=C[(k+i+1)%4];segs.push({a,b,len:Math.hypot(b[0]-a[0],b[1]-a[1]),side:(k+i)%4})}
+  const Lt=segs.reduce((s,g)=>s+g.len,0);
+  return {Lt,at(t){let u=((t%Lt)+Lt)%Lt;for(const g of segs){if(u<=g.len){const f=u/g.len,x=g.a[0]+(g.b[0]-g.a[0])*f,y=g.a[1]+(g.b[1]-g.a[1])*f;
+   // side 0 oben, 1 rechts, 2 unten, 3 links -> nach innen versetzen, Drehung: Wand unten = 0
+   const o=[[0,d,180],[-d,0,270],[0,-d,0],[d,0,90]][g.side];return {x:x+o[0],y:y+o[1],r:o[2],side:g.side}}u-=g.len}return null}}};
+ const emerg=STD_EMERG(tot,L);let emLeft=emerg;
+ let dataLeft=(L===3?STD_DATA3:STD_DATA)(tot);
+ const order=[...R].sort((a,b)=>({wohnen:0,eingang:1,flur:2,zimmer:3,schlafen:4})[a.type]??9-({wohnen:0,eingang:1,flur:2,zimmer:3,schlafen:4})[b.type]??9);
+ for(const r of order){
+  const n=stdNeed(r,L),W=walk(r),door=px(0.35);
+  // Schalter an der Tür
+  const sp=W.at(door);
+  if(r.type==='flur'&&n.l>1){add('swW',sp.x,sp.y,sp.r,{h:st.hw});const e=W.at(W.Lt/2-door);add('swW',e.x,e.y,e.r,{h:st.hw})}
+  else add(n.l>1&&r.type!=='bad'?'swS':'sw',sp.x,sp.y,sp.r,{h:st.hw});
+  // Leuchten auf der Mittellinie
+  const horiz=r.w>=r.h;const nl=r.type==='bad'?1:n.l;
+  for(let i=0;i<nl;i++){const f=(i+0.5)/nl;add('li',horiz?r.x+r.w*f:r.x+r.w/2,horiz?r.y+r.h/2:r.y+r.h*f,0,{lab:''})}
+  if(r.type==='bad'){const m=W.at(W.Lt*0.62);add('wl',m.x,m.y,m.r,{lab:'Spiegel',h:2000})}
+  if(['balkon','garten'].includes(r.type)){/* Außenleuchte statt Deckenleuchte */const last=P.items[P.items.length-1];last.t='wl';last.lab='ext';const m=W.at(W.Lt*0.3);last.x=m.x;last.y=m.y;last.r=m.r;last.h=2000}
+  // Steckdosen
+  let s=n.s;const pts=[];
+  if(n.tv){const tp=W.at(door+(W.Lt-door)*0.5);add('tv',tp.x,tp.y,tp.r,{h:st.hs});const off=(P.sym||30)*1.1;const sp2=W.at(door+(W.Lt-door)*0.5+off);add('sd',sp2.x,sp2.y,sp2.r,{n:r.type==='wohnen'?6:3,h:st.hs,lab:'TV'});s--;
+   if(dataLeft>0&&['wohnen','zimmer','schlafen'].includes(r.type)){const dp=W.at(door+(W.Lt-door)*0.5-off);add('td',dp.x,dp.y,dp.r,{h:st.hs});dataLeft--}}
+  let ap=Math.min(n.ap,s);
+  if(ap){// Arbeitsplatte: auf der längsten Wand gegenüber der Tür
+   for(let i=0;i<ap;i++){const q=W.at(door+(W.Lt-door)*(0.2+0.6*(i+0.5)/ap)*0.5+(W.Lt-door)*0.25);add('sd',q.x,q.y,q.r,{h:st.hap,lab:'AP',n:2})}s-=ap}
+  if(r.type==='bad'){const q=W.at(W.Lt*0.62+(P.sym||30)*1.2);add('sd',q.x,q.y,q.r,{h:1100});s--;if(st.app){const w=W.at(W.Lt*0.85);add('sd',w.x,w.y,w.r,{h:st.hs,lab:'WM'});s--}}
+  for(let i=0;i<s;i++){const q=W.at(door+px(0.4)+(W.Lt-door-px(0.8))*(i+0.5)/s);pts.push(q)}
+  for(const q of pts)add('sd',q.x,q.y,q.r,{h:['balkon','garten','garage','keller'].includes(r.type)?st.hs:st.hs,lab:['balkon','garten'].includes(r.type)?'IP44':''});
+  // Küchengeräte
+  if(st.app&&r.type==='kueche'){[['Kochfeld',0.55],['Backofen',0.62],['GS',0.69]].forEach(([lab,f])=>{const q=W.at(door+(W.Lt-door)*f);add('ga',q.x,q.y,q.r,{lab,h:lab==='Kochfeld'?600:300})})}
+  // Eingang: Sprechanlage, Verteiler
+  if(r.type==='eingang'){const q=W.at(door+px(0.9));add('vs',q.x,q.y,q.r,{h:1500,lab:L>1?'Video':''});
+   if(!P.items.some(i=>i.t==='qe')){const v=W.at(door+px(1.6));add('qe',v.x,v.y,v.r,{h:1500,lab:'QE'})}}
+  if(emLeft>0&&['eingang','flur','wohnen'].includes(r.type)){const q=W.at(door+px(0.7));add('le',q.x,q.y,q.r,{h:st.hs,lab:'SE'});emLeft--}
+ }
+ while(dataLeft>0){const r=R.find(x=>['zimmer','schlafen','wohnen'].includes(x.type));if(!r)break;const q=walk(r).at(walk(r).Lt*0.75);add('td',q.x,q.y,q.r,{h:st.hs});dataLeft--}
+ P.std={L,date:Date.now(),area:tot};
+ return cnt;
+}
+
+/* ================= Verteilerplan (Siemens) ================= */
+const MCB_I=[6,10,13,16,20,25,32,40];
+const artMCB=(In,ch,p)=>`5SL6${p==='2P'?'2':'5'}${String(In).padStart(2,'0')}-${ch==='B'?'6':'7'}`;
+const artRCD=(In,IdN,typ)=>IdN===30&&typ==='A'?`5SV331${({25:2,40:4,63:6})[In]||4}-6`:'';
+const QK={main:'Hauptschalter',rcd:'FI-Schutzschalter',mcb:'LS-Schalter',rcbo:'FI/LS-Schalter',spd:'Überspannungsschutz'};
+function qeDev(kind,o={}){
+ const d={id:uid(),kind,label:'',poles:'1P+N',ch:'C',In:16,IdN:30,typ:'A',cs:2.5,grp:null,art:'',note:'',...o};
+ if(!o.art)d.art=qeArt(d);return d;
+}
+function qeArt(d){
+ if(d.kind==='mcb')return artMCB(d.In,d.ch,'1P+N');
+ if(d.kind==='main')return artMCB(d.In,d.ch,'2P');
+ if(d.kind==='rcd')return artRCD(d.In,d.IdN,d.typ)||'5SV3…';
+ if(d.kind==='rcbo')return '5SV1…';
+ if(d.kind==='spd')return '5SD7…';
+ return '';
+}
+const qeMods=d=>({main:2,rcd:2,mcb:2,rcbo:2,spd:2})[d.kind]||2;
+function qePropose(){
+ const L=P.std?.L||1;const rooms=P.rooms||[];const zones=rooms.length?['tag','nacht']:['alle'];
+ const zoneOf=it=>{const r=roomOf(it);if(!r)return rooms.length?'tag':'alle';const z=RTZ[r.type];return z==='aussen'?'tag':z};
+ const has=(f)=>P.items.some(f);
+ const C=[];const add=(label,In,cs,o={})=>C.push(qeDev('mcb',{label,In,cs,...o}));
+ for(const z of zones){const zn=z==='alle'?'':z==='tag'?' Tag':' Nacht';
+  if(has(i=>['li','wl','le','sw','swS','swW','swK'].includes(i.t)&&zoneOf(i)===z))add('Licht'+zn,10,1.5,{zone:z});
+  if(has(i=>i.t==='sd'&&!['AP','WM'].includes(i.lab)&&!inType(i,['kueche','kochnische','bad'])&&zoneOf(i)===z))add('Steckdosen'+zn,16,2.5,{zone:z});
+ }
+ if(has(i=>i.t==='sd'&&(i.lab==='AP'||inType(i,['kueche','kochnische']))))add('Steckdosen Küche',16,2.5,{zone:'tag'});
+ if(has(i=>i.t==='sd'&&inType(i,['bad'])&&i.lab!=='WM'))add('Steckdosen Bad',16,2.5,{zone:'nacht'});
+ for(const it of P.items.filter(i=>i.t==='ga')){const k=/koch|herd|indu/i.test(it.lab);add(it.lab||'Geräteanschluss',k?25:16,k?4:2.5,{zone:'tag'})}
+ if(has(i=>i.t==='sd'&&i.lab==='WM'))add('Waschmaschine',16,2.5,{zone:'nacht'});
+ if(has(i=>i.t==='ac'))add('Klima',16,2.5,{zone:'tag'});
+ if(has(i=>i.t==='vmc'))add('Lüftung VMC',10,1.5,{zone:'tag'});
+ if(has(i=>i.t==='mo'||i.t==='ro'))add('Rollläden',10,1.5,{zone:'nacht'});
+ if(has(i=>['vs','kl','td','ap','tv','knx','th','bm','rm','tr'].includes(i.t)))add('Schwachstrom / Sprechanlage',10,1.5,{zone:'tag'});
+ const A=P.std?.area||rooms.reduce((a,r)=>a+mm2(r),0);
+ const minC=A?STD_CIRC(A,L):2;let k=1;while(C.length<minC)add('Reserve '+(k++),16,2.5,{zone:'tag'});
+ // zwei FI-Gruppen über Kreuz (Tag-Licht mit Nacht-Steckdosen usw.)
+ const f1=qeDev('rcd',{label:'FI 1',In:40}),f2=qeDev('rcd',{label:'FI 2',In:40});
+ const swap=c=>/^Licht/.test(c.label)?(c.zone==='nacht'?f2:f1):(c.zone==='nacht'?f1:f2);
+ let alt=0;for(const c of C){c.grp=(c.zone&&c.zone!=='alle')?swap(c).id:(alt++%2?f2.id:f1.id);delete c.zone}
+ const devs=[qeDev('main',{label:'Hauptschalter',poles:'2P',In:32,cs:6}),f1,f2,...C];
+ if(L===3)devs.splice(1,0,qeDev('spd',{label:'Überspannungsschutz Typ 2',In:0}));
+ const ev=P.items.filter(i=>i.t==='ev');
+ if(ev.length){const fe=qeDev('rcd',{label:'FI Wallbox',In:40,typ:'A',note:'Typ A nur mit DC-Fehlerstromerkennung (RDC-DD) in der Wallbox, sonst Typ B'});devs.push(fe);devs.push(qeDev('mcb',{label:'Wallbox',In:32,cs:6,grp:fe.id}))}
+ return {mode:'auto',L,devs,created:Date.now(),name:'QE Wohnung'};
+}
+function inType(it,types){const r=roomOf(it);return !!r&&types.includes(r.type)}
+function qeEmpty(){const m=qeDev('main',{label:'Hauptschalter',poles:'2P',In:32,cs:6});return {mode:'manual',devs:[m],created:Date.now(),name:'QE'}}
+/* Zeichnung als Grundelemente (für SVG, PDF und DXF) – Einheit mm */
+function qeLayout(Q){
+ const P_=[];const ln=(x1,y1,x2,y2,w=0.35)=>P_.push({t:'l',x1,y1,x2,y2,w}),tx=(x,y,s,h,o={})=>P_.push({t:'t',x,y,s:String(s),h,...o}),rc=(x,y,w,h)=>{ln(x,y,x+w,y);ln(x+w,y,x+w,y+h);ln(x+w,y+h,x,y+h);ln(x,y+h,x,y)};
+ const D=Q.devs,main=D.find(d=>d.kind==='main'),spd=D.filter(d=>d.kind==='spd'),rcds=D.filter(d=>d.kind==='rcd');
+ const loose=D.filter(d=>(d.kind==='mcb'&&!rcds.some(r=>r.id===d.grp))||d.kind==='rcbo');
+ const SW=16; // Abstand je Abgang
+ const brk=(x,y,d,kind)=>{ // Schaltersymbol von y nach y+14
+  ln(x,y,x,y+3);ln(x,y+3,x+3.5,y+10.5);ln(x,y+10.5,x,y+14);
+  if(kind==='mcb'||kind==='main'||kind==='rcbo'){ln(x-1.2,y+1.8,x+1.2,y+4.2,0.3);ln(x-1.2,y+4.2,x+1.2,y+1.8,0.3)}
+  if(kind==='rcd'||kind==='rcbo'){P_.push({t:'e',x:x+5.5,y:y+7,rx:3,ry:1.8});ln(x+1.8,y+7,x+2.5,y+7,0.25)}
+  if(kind==='main')rc(x-5,y-1,10,16);
+ };
+ let x0=20,y0=18;tx(x0,8,`${Q.name||'Verteiler'} – Übersichtsschaltplan`,4.2,{b:1});
+ // Einspeisung + Hauptschalter
+ const mx=x0+6;ln(mx,y0,mx,y0+6);tx(mx+3,y0+3,'Zähler / Einspeisung 230 V',2.6);
+ let by=y0+6;
+ if(main){brk(mx,by,main,'main');tx(mx+7,by+5,`${main.label} ${main.poles} ${main.ch}${main.In}`,2.6,{b:1});tx(mx+7,by+9,`Siemens ${main.art}`,2.3);by+=14}
+ ln(mx,by,mx,by+6);by+=6;
+ // Sammelschiene
+ const groups=[...rcds.map(r=>({r,list:D.filter(d=>d.kind==='mcb'&&d.grp===r.id)})),...(loose.length?[{r:null,list:loose}]:[])];
+ const sp=spd.length?[{r:null,spd:spd}]:[];
+ let cx=mx;const cols=[];let fn=0,maxL=8;
+ for(const s of spd){cols.push({x:cx,d:s});cx+=SW}
+ for(const g of groups){const w=Math.max(1,g.list.length);cols.push({x:cx,g,w});cx+=w*SW+6}
+ const bx2=Math.max(cx-6,mx+20);ln(mx,by,bx2,by,0.7);tx(bx2+2,by+1,'L/N',2.4);
+ for(const c of cols){
+  if(c.d){ln(c.x,by,c.x,by+5);brk(c.x,by+5,c.d,'spd');rc(c.x-2,by+9,4,4);ln(c.x,by+19,c.x,by+23);ln(c.x-2,by+23,c.x+2,by+23);ln(c.x-1.2,by+24,c.x+1.2,by+24);tx(c.x,by+30,'SPD',2.4,{a:'c'});tx(c.x,by+33.5,c.d.art,2,{a:'c'});continue}
+  const g=c.g;let gy=by;
+  if(g.r){ln(c.x,by,c.x,by+5);brk(c.x,by+5,g.r,'rcd');tx(c.x+9,by+11,`${g.r.label}  ${g.r.poles==='1P+N'?'2P':g.r.poles} ${g.r.In} A ${g.r.IdN} mA Typ ${g.r.typ}`,2.6,{b:1});tx(c.x+9,by+15,`Siemens ${g.r.art}`,2.3);gy=by+19;ln(c.x,gy,c.x,gy+4);gy+=4;ln(c.x,gy,c.x+(c.w-1)*SW,gy,0.6)}
+  else{tx(c.x,by+8,'ohne FI-Vorschaltung',2.4);gy=by+10;ln(c.x,by,c.x,gy);ln(c.x,gy,c.x+(c.w-1)*SW,gy,0.6)}
+  g.list.forEach((d,i)=>{const x=c.x+i*SW;ln(x,gy,x,gy+4);brk(x,gy+4,d,d.kind);const y=gy+18;ln(x,y,x,y+8);ln(x-1.5,y+8,x+1.5,y+8);
+   const n=++fn;maxL=Math.max(maxL,(d.label||'').length);
+   tx(x,y+12,`F${n}`,2.6,{a:'c',b:1});tx(x,y+15.5,`${d.ch}${d.In}`,2.6,{a:'c'});tx(x,y+19,`${fmt(d.cs,1)} mm²`,2.2,{a:'c'});
+   tx(x+1,y+22,d.label,2.4,{rot:90});tx(x-2.6,y+22,d.art,1.9,{rot:90})});
+ }
+ const W=Math.max(bx2+20,180),H=by+66+maxL*1.5;
+ return {prims:P_,W,H};
+}
+function qeSVG(Q,selId){
+ const {prims,W,H}=qeLayout(Q);
+ const s=prims.map(p=>p.t==='l'?`<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke-width="${p.w}"/>`:p.t==='e'?`<ellipse cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${p.ry}" stroke-width="0.3" fill="none"/>`:
+  `<text x="${p.x}" y="${p.y}" font-size="${p.h}" ${p.a==='c'?'text-anchor="middle"':''} ${p.b?'font-weight="700"':''} ${p.rot?`transform="rotate(${p.rot} ${p.x} ${p.y})"`:''} stroke="none" fill="#111">${esc(p.s)}</text>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" width="${W*3.2}" height="${H*3.2}" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><g stroke="#111" fill="none" stroke-linecap="round">${s}</g></svg>`;
+}
+function qeTotals(Q){const m=Q.devs.reduce((a,d)=>a+qeMods(d),0);const need=Math.ceil(Math.max(m*1.3,m+2));const box=[12,18,24,36,48,54,72].find(x=>x>=need)||need;return {m,need,box}}
+let QE=null,qeSel=null;
+function qeStart(){
+ if(!P)return;const has=P.qe&&P.qe.devs?.length;
+ openDlg('Verteilerplan',`<p class="hint">Übersichtsschaltplan des Elektroverteilers mit Siemens-Leitungsschutzschaltern (5SL6) und FI-Schutzschaltern (5SV3).</p>
+ ${has?`<div class="pl"><div><b>Bestehenden Verteilerplan öffnen</b><small>${P.qe.devs.length} Geräte · ${P.qe.mode==='auto'?'aus Vorschlag':'selbst gezeichnet'}</small></div><span class="pb"><button class="pri" id="q0">Öffnen</button></span></div>`:''}
+ <div class="pl"><div><b>Vorschlag erstellen lassen</b><small>Stromkreise aus den Symbolen im Plan, aufgeteilt auf 2 FI nach Tag/Nacht${P.rooms?.length?'':' (ohne Räume: einfache Aufteilung)'}. ${has?'Ersetzt den bestehenden Plan.':''}</small></div><span class="pb"><button id="q1">Vorschlag</button></span></div>
+ <div class="pl"><div><b>Selbst zeichnen</b><small>Leerer Verteiler mit Hauptschalter, Siemens-Geräte selbst einsetzen. ${has?'Ersetzt den bestehenden Plan.':''}</small></div><span class="pb"><button id="q2">Leer starten</button></span></div>`);
+ if($('q0'))$('q0').onclick=()=>{dlg.close();qeOpen(P.qe)};
+ const go=f=>()=>{const run=()=>{dlg.close();P.qe=f();changed();qeOpen(P.qe)};if(has)confirmDlg('Verteilerplan ersetzen','Der bestehende Verteilerplan wird ersetzt. Fortfahren?','Ersetzen',run);else run()};
+ $('q1').onclick=go(qePropose);$('q2').onclick=go(qeEmpty);
+}
+function qeOpen(Q){QE=Q;qeSel=null;$('qv').classList.add('open');qeDraw()}
+function qeSave(){P.qe=QE;changed()}
+function qeDraw(){
+ const Q=QE,D=Q.devs,rcds=D.filter(d=>d.kind==='rcd');const T=qeTotals(Q);
+ $('qeName').value=Q.name||'';
+ $('qeSvg').innerHTML=qeSVG(Q,qeSel);
+ const opt=(arr,v)=>arr.map(a=>`<option${String(a)===String(v)?' selected':''}>${a}</option>`).join('');
+ $('qeTab').innerHTML=`<table class="lt qt"><thead><tr><th>Gerät</th><th>Bezeichnung</th><th>Daten</th><th>FI</th><th>Siemens Bestell-Nr.</th><th></th></tr></thead><tbody>${D.map((d,i)=>`<tr data-i="${i}" class="${d.id===qeSel?'sel':''}">
+  <td><b>${QK[d.kind]}</b></td>
+  <td><input data-f="label" value="${esc(d.label)}"></td>
+  <td><div class="qf">${d.kind==='spd'?'':`${d.kind!=='rcd'?`<select data-f="ch">${opt(['B','C'],d.ch)}</select>`:''}<select data-f="In">${opt(d.kind==='rcd'?[25,40,63]:MCB_I,d.In)}</select><span>A</span>`}${d.kind==='rcd'||d.kind==='rcbo'?`<select data-f="IdN">${opt([10,30,300],d.IdN)}</select><span>mA</span><select data-f="typ">${opt(['AC','A','F','B'],d.typ)}</select>`:''}${d.kind==='mcb'||d.kind==='rcbo'||d.kind==='main'?`<select data-f="cs">${opt([1.5,2.5,4,6,10],d.cs)}</select><span>mm²</span>`:''}</div></td>
+  <td>${d.kind==='mcb'?`<select data-f="grp"><option value="">ohne</option>${rcds.map(r=>`<option value="${r.id}"${r.id===d.grp?' selected':''}>${esc(r.label||'FI')}</option>`).join('')}</select>`:''}</td>
+  <td><input data-f="art" value="${esc(d.art)}" style="min-width:110px"></td>
+  <td><div class="qb"><button data-a="up" aria-label="nach oben">↑</button><button data-a="down" aria-label="nach unten">↓</button><button data-a="del" class="warn" aria-label="löschen">✕</button></div></td></tr>${d.note?`<tr><td></td><td colspan="5" class="hint">${esc(d.note)}</td></tr>`:''}`).join('')}</tbody></table>
+ <p class="hint">${D.filter(d=>d.kind==='mcb'||d.kind==='rcbo').length} Stromkreise · ${rcds.length} FI · ${T.m} Teilungseinheiten belegt, mit 30 % Reserve mind. ${T.need} → Verteilergehäuse ${T.box} TE. Bestellnummern mit „…“ bitte im Siemens-Katalog ergänzen. Leitungsquerschnitte nach Länge und Verlegeart prüfen (CEI 64-8 Teil 5).</p>`;
+ $('qeTab').querySelectorAll('[data-f]').forEach(el=>{el.onchange=el.oninput=()=>{const i=+el.closest('tr').dataset.i,d=QE.devs[i],f=el.dataset.f;let v=el.value;
+  if(['In','IdN'].includes(f))v=+v;if(f==='cs')v=+v;if(f==='grp')v=v||null;const oldArt=qeArt(d);d[f]=v;if(f!=='art'&&f!=='label'&&(d.art===oldArt||!d.art||/…$/.test(d.art)))d.art=qeArt(d);
+  qeSave();if(el.tagName==='SELECT'){qeDraw()}else $('qeSvg').innerHTML=qeSVG(QE,qeSel)}});
+ $('qeTab').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.closest('tr').dataset.i,a=b.dataset.a,D=QE.devs;
+  if(a==='del'){const d=D[i];D.splice(i,1);D.forEach(x=>{if(x.grp===d.id)x.grp=null})}
+  if(a==='up'&&i>0)[D[i-1],D[i]]=[D[i],D[i-1]];if(a==='down'&&i<D.length-1)[D[i+1],D[i]]=[D[i],D[i+1]];qeSave();qeDraw()});
+ $('qeTab').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.closest('input,select,button'))return;qeSel=QE.devs[+tr.dataset.i].id;qeDraw()});
+}
+function qeAdd(kind){
+ const D=QE.devs;const rc=D.filter(d=>d.kind==='rcd');const sel=D.find(d=>d.id===qeSel);
+ let d;
+ if(kind==='rcd')d=qeDev('rcd',{label:'FI '+(rc.length+1),In:40});
+ else if(kind==='mcb'){const g=sel?.kind==='rcd'?sel.id:sel?.grp||rc[rc.length-1]?.id||null;d=qeDev('mcb',{label:'Stromkreis',In:16,cs:2.5,grp:g})}
+ else if(kind==='rcbo')d=qeDev('rcbo',{label:'Stromkreis FI/LS',In:16,cs:2.5});
+ else if(kind==='spd')d=qeDev('spd',{label:'Überspannungsschutz Typ 2',In:0});
+ else if(kind==='main'){if(D.some(x=>x.kind==='main')){toast('Hauptschalter ist schon vorhanden');return}d=qeDev('main',{label:'Hauptschalter',poles:'2P',In:32,cs:6});D.unshift(d);qeSel=d.id;qeSave();qeDraw();return}
+ const idx=sel?D.indexOf(sel)+1:D.length;D.splice(idx,0,d);qeSel=d.id;qeSave();qeDraw();
+}
+async function qePDF(asPageOf){
+ await loadScript(LIB.jspdf);const {jsPDF}=window.jspdf;const doc=asPageOf||new jsPDF({orientation:'landscape',unit:'mm',format:'a3'});
+ if(asPageOf)doc.addPage('a3','landscape');
+ const {prims,W,H}=qeLayout(QE);const k=Math.min(400/W,200/H,1.6),ox=10,oy=10;
+ doc.setTextColor(17,17,17);doc.setDrawColor(17,17,17);
+ for(const p of prims){if(p.t==='l'){doc.setLineWidth(p.w*k*0.7);doc.line(ox+p.x1*k,oy+p.y1*k,ox+p.x2*k,oy+p.y2*k)}
+  else if(p.t==='e'){doc.setLineWidth(0.2);doc.ellipse(ox+p.x*k,oy+p.y*k,p.rx*k,p.ry*k,'S')}
+  else{doc.setFont('helvetica',p.b?'bold':'normal');doc.setFontSize(p.h*k/0.3528);doc.text(p.s,ox+p.x*k,oy+p.y*k,{align:p.a==='c'?'center':'left',baseline:'middle',angle:p.rot?-p.rot:0})}}
+ // Stückliste
+ let y=232;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Stückliste Verteiler',10,y);y+=5;doc.setFontSize(8);
+ const rows={};for(const d of QE.devs){const key=d.art+'|'+QK[d.kind]+' '+(d.kind==='spd'?'':(d.kind==='rcd'?`${d.In} A ${d.IdN} mA Typ ${d.typ}`:`${d.poles==='2P'?'2P ':'1P+N '}${d.ch}${d.In}`));rows[key]=(rows[key]||0)+1}
+ doc.text('Anz.',10,y);doc.text('Gerät',22,y);doc.text('Siemens Bestell-Nr.',120,y);y+=4;doc.setFont('helvetica','normal');
+ for(const [k2,n] of Object.entries(rows)){const [art,txt]=k2.split('|');doc.text(String(n),10,y);doc.text(txt,22,y);doc.text(art||'–',120,y);y+=3.8;if(y>288)break}
+ const T=qeTotals(QE);doc.text(`${T.m} TE belegt · mit 30 % Reserve mind. ${T.need} TE → Gehäuse ${T.box} TE`,180,237);
+ doc.setFontSize(7);doc.text('Vorschlag, vor Ausführung prüfen: Selektivität, Querschnitte und Leitungslängen (CEI 64-8 Teil 4/5), Kurzschlussstrom am Einbauort, Bestellnummern im Siemens-Katalog.',180,242,{maxWidth:130});
+ // Schriftfeld
+ const RX=312;doc.setLineWidth(0.4);doc.rect(RX-2,250,104,40);doc.line(RX-2,268,RX+102,268);doc.line(RX-2,280,RX+102,280);
+ try{const li=await loadImg(logoSrc());const lc=document.createElement('canvas');lc.width=li.naturalWidth;lc.height=li.naturalHeight;lc.getContext('2d').drawImage(li,0,0);const mw=36,mh=14,kk=Math.min(mw/lc.width,mh/lc.height);doc.addImage(lc.toDataURL('image/png'),'PNG',RX+100-lc.width*kk,252+(mh-lc.height*kk)/2,lc.width*kk,lc.height*kk)}catch(e){}
+ doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(P.firma??'Elektro Pernthaler GmbH',RX,256);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text(P.firma2??'Altmann. Str. 17 – Bozen – Tel. 0471 982134',RX,261);
+ doc.text(new Date().toLocaleDateString('de-DE'),RX,264.5);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('VERTEILERPLAN '+(QE.name||''),RX,274);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(`${P.name||''}${P.kunde?' – '+P.kunde:''}`,RX,285.5);
+ if(!asPageOf)await save(fname('x').slice(0,-2)+' Verteiler.pdf',doc.output('blob'));
+}
+function qeDXF(){
+ const {prims}=qeLayout(QE);const o=[];const w=(...a)=>{for(let i=0;i<a.length;i+=2)o.push(a[i],a[i+1])};const f=v=>(+v).toFixed(3),Y=y=>f(-y);
+ w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',0,'ENDSEC');
+ w(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,2,0,'LAYER',2,'Q-LINIEN',70,0,62,7,6,'CONTINUOUS',0,'LAYER',2,'Q-TEXT',70,0,62,3,6,'CONTINUOUS',0,'ENDTAB',0,'ENDSEC');
+ w(0,'SECTION',2,'ENTITIES');
+ for(const p of prims){if(p.t==='l')w(0,'LINE',8,'Q-LINIEN',10,f(p.x1),20,Y(p.y1),30,'0.0',11,f(p.x2),21,Y(p.y2),31,'0.0');
+  else if(p.t==='e'){for(let a=0;a<360;a+=20){const a1=a*Math.PI/180,a2=(a+20)*Math.PI/180;w(0,'LINE',8,'Q-LINIEN',10,f(p.x+p.rx*Math.cos(a1)),20,Y(p.y+p.ry*Math.sin(a1)),30,'0.0',11,f(p.x+p.rx*Math.cos(a2)),21,Y(p.y+p.ry*Math.sin(a2)),31,'0.0')}}
+  else w(0,'TEXT',8,'Q-TEXT',10,f(p.x),20,Y(p.y),30,'0.0',40,f(p.h*0.75),1,dxs(p.s),50,f(p.rot?-p.rot:0),72,p.a==='c'?1:0,73,2,11,f(p.x),21,Y(p.y),31,'0.0')}
+ w(0,'ENDSEC',0,'EOF');return o.join('\r\n')+'\r\n';
+}
+
+/* ================= Angebot / Mengen als Excel ================= */
+function posName(it){let n=SYM[it.t]?.n||it.t;if(it.t==='sd'&&it.n>1)n=`Steckdose ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
+ if(it.lab&&it.t!=='tx')n+=it.t==='pt'?' '+it.lab:` (${it.lab})`;return n}
+async function exportXLSX(){
+ await loadScript(LIB.xlsx);
+ const wb=new ExcelJS.Workbook();wb.creator=P.firma??'Elektro Pernthaler GmbH';wb.created=new Date();
+ const ws=wb.addWorksheet('Angebot',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0},views:[{state:'frozen',ySplit:6}]});
+ ws.columns=[{width:7},{width:22},{width:44},{width:10},{width:8},{width:14},{width:15}];
+ const EUR='#,##0.00 "€"';
+ ws.mergeCells('A1:G1');ws.getCell('A1').value=`Angebot / Mengenermittlung – ${P.name||''}`;ws.getCell('A1').font={bold:true,size:14};
+ ws.getCell('A2').value='Kunde:';ws.getCell('C2').value=P.kunde||'';ws.getCell('A3').value='Baustelle:';ws.getCell('C3').value=P.adresse||'';
+ ws.getCell('A4').value='Datum:';ws.getCell('C4').value=new Date();ws.getCell('C4').numFmt='dd.mm.yyyy';ws.getCell('E2').value=P.firma??'Elektro Pernthaler GmbH';ws.getCell('E2').font={bold:true};
+ const hdr=ws.getRow(6);hdr.values=['Pos.','Raum','Bezeichnung','Höhe mm','Menge','Einzelpreis','Gesamt'];
+ hdr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF00A86B'}};c.alignment={vertical:'middle'}});
+ // Gruppieren: Raum -> Position
+ const groups=new Map();
+ for(const it of P.items){if(it.t==='tx')continue;const r=roomOf(it);const rn=r?(r.name||RTN[r.type].split(' (')[0]):'Allgemein';
+  if(!groups.has(rn))groups.set(rn,new Map());const g=groups.get(rn);const k=posName(it)+'|'+(it.h||'');const e=g.get(k)||{name:posName(it),h:it.h||'',n:0};e.n+=(it.t==='pt'||it.t==='sd')?1:1;g.set(k,e)}
+ if(P.qe?.devs?.length){const g=new Map();for(const d of P.qe.devs){const nm=`Siemens ${d.art||''} – ${QK[d.kind]}${d.kind==='spd'?'':d.kind==='rcd'?` ${d.In} A ${d.IdN} mA Typ ${d.typ}`:` ${d.kind==='main'?'2P':'1P+N'} ${d.ch}${d.In}`}`;const e=g.get(nm)||{name:nm,h:'',n:0};e.n++;g.set(nm,e)}
+  const T=qeTotals(P.qe);g.set('box',{name:`Verteilergehäuse ${T.box} TE`,h:'',n:1});groups.set('Verteiler '+(P.qe.name||''),g)}
+ let row=7,pos=1;const subRows=[];
+ for(const [rn,g] of groups){
+  const t=ws.getRow(row);t.getCell(2).value=rn;t.font={bold:true};t.getCell(1).fill=t.getCell(2).fill=t.getCell(3).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6F6EF'}};row++;
+  const first=row;
+  for(const e of [...g.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'))){const r=ws.getRow(row);r.values=[pos++,rn,e.name,e.h||null,e.n,null,{formula:`IF(F${row}="","",E${row}*F${row})`}];r.getCell(6).numFmt=EUR;r.getCell(7).numFmt=EUR;r.getCell(6).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF8DC'}};row++}
+  const s=ws.getRow(row);s.getCell(3).value=`Summe ${rn}`;s.getCell(3).font={italic:true};s.getCell(7).value={formula:`SUM(G${first}:G${row-1})`};s.getCell(7).numFmt=EUR;s.getCell(7).font={bold:true};subRows.push(row);row+=2;
+ }
+ const tot=ws.getRow(row);tot.getCell(3).value='Gesamt netto';tot.getCell(3).font={bold:true};tot.getCell(7).value={formula:subRows.map(r=>'G'+r).join('+')||'0'};tot.getCell(7).numFmt=EUR;tot.getCell(7).font={bold:true};
+ const vat=ws.getRow(row+1);vat.getCell(3).value='MwSt / IVA';vat.getCell(6).value=0.22;vat.getCell(6).numFmt='0%';vat.getCell(7).value={formula:`G${row}*F${row+1}`};vat.getCell(7).numFmt=EUR;
+ const br=ws.getRow(row+2);br.getCell(3).value='Gesamt brutto';br.getCell(3).font={bold:true,size:12};br.getCell(7).value={formula:`G${row}+G${row+1}`};br.getCell(7).numFmt=EUR;br.getCell(7).font={bold:true,size:12};
+ ws.getRow(row+4).getCell(1).value='Gelbe Felder: Einzelpreise eintragen. Mengen aus dem Elektroplan, bitte prüfen. MwSt-Satz anpassbar.';ws.getRow(row+4).getCell(1).font={italic:true,color:{argb:'FF5B6B64'}};
+ // Blatt 2: Summe je Position
+ const w2=wb.addWorksheet('Summe je Position');w2.columns=[{header:'Bezeichnung',width:46},{header:'Menge',width:10}];w2.getRow(1).font={bold:true};
+ const all=new Map();for(const g of groups.values())for(const e of g.values())all.set(e.name,(all.get(e.name)||0)+e.n);
+ [...all].sort((a,b)=>a[0].localeCompare(b[0],'de')).forEach(([n,m])=>w2.addRow([n,m]));
+ const buf=await wb.xlsx.writeBuffer();
+ await save(fname('x').slice(0,-2)+' Angebot.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+
+$('bRoom').onclick=roomsDlg;$('bQe').onclick=qeStart;
+$('qeClose').onclick=()=>{$('qv').classList.remove('open');flush()};
+$('qeName').oninput=e=>{QE.name=e.target.value;qeSave();$('qeSvg').innerHTML=qeSVG(QE,qeSel)};
+document.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>qeAdd(b.dataset.qa));
+$('qeNew').onclick=()=>{$('qv').classList.remove('open');qeStart()};
+$('qePdf').onclick=async()=>{try{await qePDF()}catch(e){toast('Fehler: '+(e?.message||e))}};
+$('qeDxf').onclick=async()=>{try{await save(fname('x').slice(0,-2)+' Verteiler.dxf',new Blob([qeDXF()],{type:'application/dxf'}))}catch(e){toast('Fehler: '+(e?.message||e))}};
 /* ================= Menü (Handy) ================= */
 const menu=$('menu');
 function closeMenu(){menu.classList.remove('open');$('bMore').setAttribute('aria-expanded','false')}
 $('bMore').onclick=e=>{e.stopPropagation();if(menu.classList.contains('open')){closeMenu();return}
- const ids=['bRedo','bPen','bMeas','bList','bNote','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
+ const ids=['bRedo','bPen','bMeas','bList','bNote','bRoom','bQe','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
  menu.innerHTML=ids.map(id=>{const b=$(id);return `<button role="menuitem" data-m="${id}" class="${b.classList.contains('on')?'on':''}">${b.querySelector('svg').outerHTML}<span>${esc(b.title.split(':')[0])}</span></button>`}).join('');
  menu.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{closeMenu();$(x.dataset.m).click()});
  menu.classList.add('open');$('bMore').setAttribute('aria-expanded','true')};
