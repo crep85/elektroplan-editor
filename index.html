@@ -122,6 +122,7 @@ main{flex:1;display:flex;position:relative;overflow:hidden}
 .grab{display:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px;border:0;padding:0;min-height:0}
 </style>
 <main>
+  <nav id="pal" aria-label="Symbole"><div id="cats" role="tablist" aria-label="Kategorien"></div><div id="syms"></div></nav>
   <div id="stage">
     <div id="world"><img id="bg" alt="Grundriss"><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="banner"><span id="bTxt"></span><button id="bDone">Fertig</button></div>
@@ -131,17 +132,27 @@ main{flex:1;display:flex;position:relative;overflow:hidden}
 </main>
 
 <style>
-#pal{flex:none;display:flex;gap:4px;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
-#pal .g{flex:none;display:flex;gap:4px;align-items:stretch;padding-right:8px;border-right:1px solid var(--line)}
-#pal .gl{flex:none;width:16px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;color:var(--mut);text-align:center}
-#pal button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:70px;height:66px;padding:2px 6px;font-size:12px;line-height:1.1}
-#pal button svg{width:32px;height:32px}
+#pal{flex:none;display:flex;position:relative;z-index:7;background:var(--panel);border-right:1px solid var(--line)}
+#cats{flex:none;width:80px;display:flex;flex-direction:column;gap:5px;padding:6px;overflow-y:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#cats button,#syms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;font-size:11.5px;line-height:1.1;white-space:normal;text-align:center}
+#cats button{flex:none;height:64px}
+#cats button svg{width:28px;height:28px;flex:none}
+#cats button.cur{background:var(--em);color:#fff;border-color:var(--em);font-weight:600}
+#cats button.cur svg *{stroke:#fff}#cats button.cur svg text,#cats button.cur svg .fl{fill:#fff}
+#syms{display:none;width:210px;overflow-y:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-left:1px solid var(--line);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start;background:var(--panel)}
+#pal.open #syms{display:grid}
+#syms h4{grid-column:1/-1;margin:2px 2px 2px;font-size:15px;font-weight:800;color:var(--emd)}
+#syms button{height:74px;font-size:12px}
+#syms button svg{width:34px;height:34px;flex:none}
+#syms .hint{grid-column:1/-1}
 #pal button.on svg *{stroke:#fff}
-@media (max-width:640px){#pal button{min-width:62px;height:60px;font-size:11px}#pal button svg{width:28px;height:28px}}
-@media (max-height:500px) and (orientation:landscape){#pal{padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#pal button{height:48px;min-width:52px}#pal button span{display:none}#pal .gl{display:none}#pal button svg{width:30px;height:30px}}
+@media (max-width:1000px),(orientation:portrait){
+ #syms{position:absolute;left:100%;top:0;bottom:0;width:min(230px,calc(100vw - 96px));box-shadow:10px 0 30px rgba(0,0,0,.18)}
+}
+@media (max-width:640px){#cats{width:68px;padding:5px}#cats button{height:58px;font-size:10.5px}#cats button svg{width:26px;height:26px}}
+@media (max-height:500px) and (orientation:landscape){#cats{width:60px}#cats button{height:46px}#cats button span{display:none}#syms button{height:58px;font-size:11px}#syms button svg{width:28px;height:28px}}
 #pal button.on svg text,#pal button.on svg .fl{fill:#fff}
 </style>
-<nav id="pal" aria-label="Symbole"></nav>
 
 <style>
 dialog{border:0;border-radius:16px;padding:0;max-width:min(760px,94vw);width:100%;max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -520,17 +531,39 @@ function setMode(m,t){
  else if(m==='cal'){$('bTxt').textContent='Maßstab: Anfang und Ende einer bekannten Strecke antippen';b.style.display='flex'}
  else b.style.display='none';
  $('bMeas').classList.toggle('on',m==='measure');
- document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',m==='place'&&x.dataset.k===t?.key));
+ markPal();
  render();
 }
 $('bDone').onclick=()=>setMode('select');
 $('bMeas').onclick=()=>{if(!P)return;if(!P.bg.mmpx){toast('Zuerst Maßstab kalibrieren (Einstellungen)');return}setMode(mode==='measure'?'select':'measure')};
 
 /* ================= Palette ================= */
-$('pal').innerHTML=GROUPS.map(([g,l])=>`<div class="g"><span class="gl">${g}</span>${l.map(([t,pre,lab])=>{const key=t+(lab||'');return `<button data-k="${esc(key)}" data-t="${t}" data-pre='${esc(JSON.stringify(pre||{}))}' data-l="${esc(lab||SYM[t].n)}" title="${esc(lab||SYM[t].n)}">${icon(t,pre)}<span>${esc(lab||SYM[t].n)}</span></button>`}).join('')}</div>`).join('');
-$('pal').onclick=e=>{const b=e.target.closest('button');if(!b||!P)return;
+const PRESETS={};GROUPS.forEach(([g,l])=>l.forEach(e=>{PRESETS[e[0]+(e[2]||'')]=e}));
+const CATS=[['Zuletzt',null],...GROUPS];
+const CLOCK='<svg viewBox="-14 -14 28 28"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle r="9"/><path d="M0 -5V0l4 3"/></g></svg>';
+let curCat=lsGet('cat');if(!Number.isInteger(curCat)||curCat<0||curCat>=CATS.length)curCat=1;
+const pal=$('pal');
+const flyMode=()=>matchMedia('(max-width:1000px),(orientation:portrait)').matches;
+const symBtn=([t,pre,lab])=>{const key=t+(lab||''),n=lab||SYM[t].n;return `<button data-k="${esc(key)}" data-t="${t}" data-pre='${esc(JSON.stringify(pre||{}))}' data-l="${esc(n)}" title="${esc(n)}">${icon(t,pre)}<span>${esc(n)}</span></button>`};
+function markPal(){document.querySelectorAll('#syms button').forEach(x=>x.classList.toggle('on',mode==='place'&&x.dataset.k===placeT?.key))}
+function drawPal(){
+ $('cats').innerHTML=CATS.map(([g,l],i)=>`<button role="tab" aria-selected="${i===curCat&&pal.classList.contains('open')}" data-c="${i}" class="${i===curCat&&pal.classList.contains('open')?'cur':''}" title="${esc(g)}">${i?icon(l[0][0],l[0][1]):CLOCK}<span>${esc(g)}</span></button>`).join('');
+ const [g,l]=CATS[curCat];const items=curCat?l:(lsGet('recent')||[]).map(k=>PRESETS[k]).filter(Boolean);
+ $('syms').innerHTML=`<h4>${esc(g)}</h4>`+(items.length?items.map(symBtn).join(''):'<p class="hint">Hier erscheinen die zuletzt verwendeten Symbole.</p>');
+ markPal();
+}
+function openPal(o){pal.classList.toggle('open',o);drawPal()}
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;
+ if(i===curCat&&pal.classList.contains('open')){openPal(false);return}
+ curCat=i;lsSet('cat',i);openPal(true)};
+$('syms').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||!P)return;
  const key=b.dataset.k;if(mode==='place'&&placeT?.key===key){setMode('select');return}
- setMode('place',{key,t:b.dataset.t,pre:JSON.parse(b.dataset.pre),label:b.dataset.l});};
+ const r=[key,...(lsGet('recent')||[]).filter(k=>k!==key)].slice(0,10);lsSet('recent',r);
+ setMode('place',{key,t:b.dataset.t,pre:JSON.parse(b.dataset.pre),label:b.dataset.l});
+ if(flyMode())openPal(false);else if(curCat===0)drawPal()};
+$('stage').addEventListener('pointerdown',()=>{if(flyMode()&&pal.classList.contains('open'))openPal(false)},true);
+openPal(!flyMode());
+new ResizeObserver(()=>{if(!P)return;if(fitted&&!$('side').classList.contains('open'))fit();else applyView()}).observe($('stage'));
 
 /* ================= Eingabe ================= */
 const stage=$('stage'),ptrs=new Map();
