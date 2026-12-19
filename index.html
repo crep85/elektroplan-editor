@@ -794,7 +794,7 @@ function panel(){
  <div><label for="pH">Höhe ab FFB (mm)</label><input id="pH" type="number" inputmode="numeric" value="${it.h??''}" placeholder="z. B. 1050"></div>
  <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v}</button>`).join('')}<button data-h="">ohne</button></div></div>
  <div class="full"><label for="pO">Notiz (vor Ort mit Kunde)</label><textarea id="pO" rows="2" placeholder="z. B. Kunde wünscht 2-fach, Höhe 1,10 m">${esc(it.note||'')}</textarea></div>
- ${it.imp?`<div class="full imp"><span>Aus DXF übernommen, bitte prüfen.</span><button id="pOk" class="pri">Geprüft</button><button id="pOkA">Alle importierten geprüft</button></div>`:''}
+ ${it.imp?`<div class="full imp"><span>Aus der Zeichnung übernommen, bitte prüfen.</span><button id="pOk" class="pri">Geprüft</button><button id="pOkA">Alle importierten geprüft</button></div>`:''}
  <div class="full acts"><button id="pD">Duplizieren</button><button id="pDel" class="warn">Löschen</button></div>
  </div>`;
  $('pG').onclick=()=>sd.classList.toggle('min');
@@ -914,7 +914,7 @@ function dxfWalk(D,list,m,lay0,top,prims,syms,depth=0){const {val,num}=D;
   const a0=Math.atan2(p[1]-cy,p[0]-cx),r=Math.hypot(p[0]-cx,p[1]-cy),n=Math.max(3,Math.ceil(Math.abs(th)/(Math.PI/18))),o=[];for(let k=1;k<=n;k++){const a=a0+th*k/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
  const poly=(v,cl)=>{const pts=[];if(!v.length)return pts;pts.push([v[0][0],v[0][1]]);for(let k=1;k<v.length+(cl?1:0);k++){const a=v[k-1],b=v[k%v.length];pts.push(...bulge([a[0],a[1]],[b[0],b[1]],a[2]))}return pts};
  const off=l=>D.layers[l]&&D.layers[l].off;
- for(const e of list){const lay=val(e,8,'0'),ly=lay==='0'&&lay0?lay0:lay;if(off(ly))continue;const t=e.type,P=pts=>prims.push({k:'l',p:pts.map(q=>dxAp(m,q[0],q[1]))});
+ for(const e of list){const lay=val(e,8,'0'),ly=lay==='0'&&lay0?lay0:lay;if(off(ly)||(top&&num(e,67,0)===1))continue;const t=e.type,P=pts=>prims.push({k:'l',p:pts.map(q=>dxAp(m,q[0],q[1]))});
   if(t==='LINE')P([[num(e,10),num(e,20)],[num(e,11),num(e,21)]]);
   else if(t==='LWPOLYLINE'){const v=[];for(const g of e.c){if(g[0]===10)v.push([+g[1],0,0]);else if(g[0]===20&&v.length)v[v.length-1][1]=+g[1];else if(g[0]===42&&v.length)v[v.length-1][2]=+g[1]}P(poly(v,(num(e,70,0)&1)===1))}
   else if(t==='POLYLINE'&&e.v)P(poly(e.v,(num(e,70,0)&1)===1));
@@ -976,6 +976,16 @@ async function dxfToProject(txt,opt={}){
   items.push({id:uid(),t:g.t,x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(((-s.r)%360+360)%360),n:1,lab:'',h:null,note:'',imp:1})}
  return {blob,w:W,h:H,mmpx,items,nBg:G.filter(g=>!g.t).reduce((a,g)=>a+g.n,0),unit}}
 /* Zuordnungs-Dialog im Bereich el: Blockname → Symbol */
+/* DWG → DXF im Browser mit LibreDWG (WebAssembly, GPL-3.0, vendor/libredwg) */
+let LDW=null;
+async function dwgToDxf(buf){
+ if(!LDW){const base=new URL('vendor/libredwg/',location.href).href;
+  LDW=import(base+'libredwg-web.js').then(m=>m.default({locateFile:f=>base+f})).catch(e=>{LDW=null;throw new Error('DWG-Leser konnte nicht geladen werden ('+(e?.message||e)+'). Alternative: in AutoCAD als DXF speichern.')})}
+ const M=await LDW;const inF='in_'+Date.now()+'.dwg',outF=inF.replace('.dwg','.dxf');
+ try{M.FS.writeFile(inF,new Uint8Array(buf));const err=M.dwg_write_dxf(inF,outF);
+  if(!M.FS.analyzePath(outF,false).exists)throw new Error('Diese DWG konnte nicht gelesen werden (Fehlercode '+err+'). Bitte in AutoCAD als DXF speichern und die DXF laden.');
+  const o=M.FS.readFile(outF);return o.buffer.slice(o.byteOffset,o.byteOffset+o.byteLength)}
+ finally{try{M.FS.unlink(inF)}catch(e){}try{M.FS.unlink(outF)}catch(e){}}}
 function dxfMapUI(el){return (G,info)=>new Promise(res=>{
  const opts=t=>`<option value="">– nicht übernehmen (bleibt im Grundriss) –</option>`+Object.keys(SYM).filter(k=>k!=='tx').map(k=>`<option value="${k}"${k===t?' selected':''}>${esc(SYM[k].n)}</option>`).join('');
  const un={1:'Millimeter',10:'Zentimeter',1000:'Meter',25.4:'Zoll',304.8:'Fuß'}[info.unit]||info.unit+' mm';
@@ -991,9 +1001,9 @@ function newProjectDlg(){
  <div class="grid2"><div><label for="nK">Kunde</label><input id="nK" placeholder="z. B. Greiner Gleirscher"></div><div><label for="nO">Objekt</label><input id="nO" placeholder="z. B. Wohnung EG"></div></div>
  <p class="hint">Ordner: <b id="nFo">–</b></p>
  <label for="nA">Adresse / Baustelle</label><input id="nA">
- <label for="nF">Grundriss (PDF, JPG, PNG oder fertiger Plan als DXF)</label><input id="nF" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg">
+ <label for="nF">Grundriss (PDF, JPG, PNG oder fertiger Plan als DWG/DXF)</label><input id="nF" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg">
  <div class="grid2"><div><label for="nS">PDF-Seite</label><input id="nS" type="number" inputmode="numeric" value="1" min="1"></div><div><label for="nM">Maßstab des PDF-Plans 1:</label><input id="nM" type="number" inputmode="numeric" value="50"></div></div>
- <p class="hint">Bei PDF wird der Maßstab aus dem Plan übernommen. Bei Fotos oder Bildern danach in den Einstellungen „Maßstab kalibrieren“ verwenden. <b>DXF</b> (fertiger Elektroplan aus AutoCAD): Grundriss und Maßstab werden übernommen, Symbol-Blöcke werden zu bearbeitbaren Symbolen. DWG bitte vorher in AutoCAD als DXF speichern.</p>
+ <p class="hint">Bei PDF wird der Maßstab aus dem Plan übernommen. Bei Fotos oder Bildern danach in den Einstellungen „Maßstab kalibrieren“ verwenden. <b>DWG/DXF</b> (fertiger Elektroplan aus AutoCAD): Grundriss und Maßstab werden übernommen, Symbol-Blöcke werden zu bearbeitbaren Symbolen.</p>
  <div id="nE"></div><div class="row"><button class="pri" id="nGo">Projekt anlegen</button></div>`);
  const newMeta=()=>({jahr:$('nJ').value.trim(),nr:$('nR').value.trim(),kunde:$('nK').value.trim(),objekt:$('nO').value.trim()});
  const upF=()=>$('nFo').textContent=folderName(newMeta());['nJ','nR','nK','nO'].forEach(i=>$(i).oninput=upF);upF();
@@ -1004,8 +1014,10 @@ function newProjectDlg(){
   $('nGo').disabled=true;E.innerHTML='<p class="hint">Plan wird verarbeitet …</p>';
   try{
    let blob,mmpx=null,w,h,items=[],dx=null;
-   if(/\.dwg$/i.test(f.name))throw new Error('DWG kann im Browser nicht gelesen werden. Bitte in AutoCAD/BricsCAD „Speichern unter → DXF“ wählen und die DXF hier laden.');
-   if(/\.dxf$/i.test(f.name)){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);
+   const isDwg=/\.dwg$/i.test(f.name);
+   if(isDwg||/\.dxf$/i.test(f.name)){let buf=await f.arrayBuffer();
+    if(isDwg){E.innerHTML='<p class="hint">DWG wird umgewandelt (beim ersten Mal werden ca. 8 MB geladen) …</p>';buf=await dwgToDxf(buf)}
+    let t=new TextDecoder('utf-8').decode(buf);
     if(/^AutoCAD Binary DXF/.test(t))throw new Error('Binäre DXF wird nicht unterstützt. Bitte als ASCII-DXF speichern.');
     if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);
     dx=await dxfToProject(t,{mapUI:dxfMapUI(E)});blob=dx.blob;w=dx.w;h=dx.h;mmpx=dx.mmpx;items=dx.items}
@@ -1028,7 +1040,7 @@ function newProjectDlg(){
    const p={...m,name:projName(m),adresse:$('nA').value,bg:{w,h,mmpx},sym:Math.round(mmpx?190/mmpx:Math.max(w,h)/70),items,showH:true};
    E.innerHTML='<p class="hint">Wird in OneDrive gespeichert …</p>';
    const id=await store.create(p,blob);dlg.close();openProject(id);
-   if(dx)setTimeout(()=>toast(`${items.length} Symbole aus der DXF übernommen. Orange markierte bitte prüfen (antippen → Geprüft).`+(dx.nBg?` ${dx.nBg} Blöcke bleiben im Grundriss.`:''),6500),700);
+   if(dx)setTimeout(()=>toast(`${items.length} Symbole aus der Zeichnung übernommen. Orange markierte bitte prüfen (antippen → Geprüft).`+(dx.nBg?` ${dx.nBg} Blöcke bleiben im Grundriss.`:''),6500),700);
    if(!mmpx)setTimeout(()=>toast('Tipp: Einstellungen → Maßstab kalibrieren',4000),600);
   }catch(err){E.innerHTML=`<div class="msg">Fehler beim Verarbeiten: ${esc(err?.message||err)}</div>`;$('nGo').disabled=false}
  };
