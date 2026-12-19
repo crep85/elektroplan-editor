@@ -48,7 +48,7 @@ header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;s
 header .hlogo{height:38px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:7px;padding:3px 6px;flex:none}
 @media (max-width:640px){header .hlogo{height:30px;max-width:62px;padding:2px 3px}}
 @media (max-width:360px){header .hlogo{display:none}}
-header .tt{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:0 6px;overflow:hidden}
+header .tt{flex:1;min-width:110px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:0 6px;overflow:hidden}
 @media (max-width:1500px){header button:not(#bExp):not(#bProj) span{display:none}header button{padding:0 11px}}
 @media (max-width:860px){header button span{display:none}header{gap:4px}header button{padding:0 10px}}
 header button.on,header button.warn{background:#fff;color:#007a4e;border-color:#fff;font-weight:600}
@@ -61,6 +61,9 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
 #menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (max-width:640px){header .sec{display:none}#bMore{display:flex}header button{padding:0;width:42px;justify-content:center}header{gap:3px;padding-left:6px;padding-right:6px}header h1{font-size:16px}#st{font-size:12px}header .tt{padding:0 4px}}
 @media (max-width:400px){header .sec2{display:none}}
+@media (max-width:1100px),(orientation:portrait){header .hlogo{height:32px;max-width:78px;padding:2px 4px}#bProj span{display:none}#bProj{padding:0 10px}}
+@media (max-width:640px){header .tt{min-width:80px}}
+@media (max-width:900px) and (min-width:641px){header button{padding:0;width:44px;justify-content:center}header{gap:4px}header .tt{min-width:150px}}
 @media (max-height:500px) and (orientation:landscape){header{padding-top:3px;padding-bottom:3px}header button{min-height:40px}header h1{font-size:16px}#st{display:none}}
 #st{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -141,21 +144,22 @@ main{flex:1;display:flex;position:relative;overflow:hidden}
 #cats{flex:none;width:80px;display:flex;flex-direction:column;gap:5px;padding:6px;overflow-y:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 #cats button,#syms button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;font-size:11.5px;line-height:1.1;white-space:normal;text-align:center}
 #cats button{flex:none;height:64px}
-#cats button svg{width:28px;height:28px;flex:none}
+#cats{--ih:28px}#cats button svg{width:var(--ih);height:var(--ih);flex:none;max-width:92%}
 #cats button.cur{background:var(--em);color:#fff;border-color:var(--em);font-weight:600}
 #cats button.cur svg *{stroke:#fff}#cats button.cur svg text,#cats button.cur svg .fl{fill:#fff}
 #syms{display:none;width:210px;overflow-y:auto;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-left:1px solid var(--line);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start;background:var(--panel)}
 #pal.open #syms{display:grid}
 #syms h4{grid-column:1/-1;margin:2px 2px 2px;font-size:15px;font-weight:800;color:var(--emd)}
-#syms button{height:74px;font-size:12px}
-#syms button svg{width:34px;height:34px;flex:none}
+#syms{--ih:36px}#syms button{height:88px;font-size:11.5px;line-height:1.12;padding:4px 3px;overflow:hidden}
+#syms button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;hyphens:manual;overflow-wrap:break-word}
+#syms button svg{width:var(--ih,34px);height:var(--ih,34px);flex:none;max-width:96%}
 #syms .hint{grid-column:1/-1}
 #pal button.on svg *{stroke:#fff}
 @media (max-width:1000px),(orientation:portrait){
  #syms{position:absolute;left:100%;top:0;bottom:0;width:min(230px,calc(100vw - 96px));box-shadow:10px 0 30px rgba(0,0,0,.18)}
 }
-@media (max-width:640px){#cats{width:68px;padding:5px}#cats button{height:58px;font-size:10.5px}#cats button svg{width:26px;height:26px}}
-@media (max-height:500px) and (orientation:landscape){#cats{width:60px}#cats button{height:46px}#cats button span{display:none}#syms button{height:58px;font-size:11px}#syms button svg{width:28px;height:28px}}
+@media (max-width:640px){#cats{width:68px;padding:5px}#cats button{height:58px;font-size:10.5px}#cats{--ih:26px}}
+@media (max-height:500px) and (orientation:landscape){#cats{width:60px}#cats button{height:46px}#cats button span{display:none}#syms button{height:66px;font-size:11px}#syms{--ih:28px}}
 #pal button.on svg text,#pal button.on svg .fl{fill:#fff}
 </style>
 
@@ -174,6 +178,9 @@ dialog::backdrop{background:rgba(0,20,10,.45)}
 .lt td,.lt th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .lt svg{width:30px;height:30px}
 .hint{font-size:14px;color:var(--mut);margin:8px 0}
+.dxl{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:6px 0}.dxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}.dxr small{display:block;color:var(--mut);font-size:12px}.dxr b{overflow-wrap:anywhere;font-size:14px}.dxr select{width:100%}
+@media (max-width:520px){.dxr{grid-template-columns:1fr}}
+.imp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff4e5;border:1px solid #ffb35c;border-radius:10px;padding:8px}.imp span{flex:1 1 100%;font-size:14px}
 .msg{padding:10px 12px;border-radius:10px;background:var(--pink);margin:10px 0;font-size:15px}
 .pl .pb{display:flex;gap:6px;flex:none}
 .row button{flex:1 1 140px;white-space:normal;line-height:1.2;padding-top:6px;padding-bottom:6px}
@@ -360,6 +367,29 @@ const KNXM={
 {const F={1:/BE-TA55[PT0]?2\.|TAL-55(01|T1)|GTL[1]/,2:/BE-TA55[PT0]?4\.|TAL-55(02|T2)|GTL[2]/,3:/BE-TA55[PT0]?6\./,4:/BE-TA55[PT0]?8\.|TAL-55(04|T4)|GTL[4]|BE-GT[0T]4W/};
  for(const f in F)KNXM['knx'+f]=KNXM.knx.filter(x=>F[f].test(x[0])).map(([m,d])=>[m,d.replace(/(\d)-fach/,(a,n)=>/BE-TA55/.test(m)?(n/2)+'-fach ('+n+' Taster)':a)]);
  for(const f of [2,4,6])KNXM['kbe'+f]=KNXM.kbe.filter(x=>new RegExp('BE-0'+f).test(x[0]));}
+
+/* Weitere Hersteller für Wandgeräte im Plan. Gira: Katalog 2027/28 (Preise netto lt. Katalog, Wippensets extra).
+   Berker und Hager: Produktseiten hager.com/de (Stand 12/2026), Farbe polarweiß/weiß, Preis auf Anfrage. Weitere Farben: Bestellnummer in Beschriftung. */
+{const KB={
+ knx1:[['5011 00','Tastsensor 4.55 Standard 1fach (+ Wippenset), 110,14 €','Gira'],['5045 00','Tastsensor 4.55 Komfort 1fach (+ Wippenset), 144,46 €','Gira'],['5311 00','Tastsensor 4.70 Standard 1fach, 104,10 €','Gira'],['5341 00','Tastsensor 4.70 Komfort 1fach, 144,46 €','Gira'],
+  ['75161049','Tastsensor 1fach mit Beschriftungsfeld, Arsys polarweiß','Berker'],['75161649','Tastsensor 1fach Komfort, Arsys polarweiß','Berker'],['75161689','Tastsensor 1fach Komfort, S.1/B.3/B.7 polarweiß matt','Berker'],['75161099','Tastsensor 1fach B.IQ polarweiß matt','Berker'],['81181000','Taster Technische Einheit 1fach, KNX Secure','Berker'],
+  ['WYT420','KNX Tastsensor 1fach ETS/easy brilliantweiß','Hager']],
+ knx2:[['5012 00','Tastsensor 4.55 Standard 2fach (+ Wippenset), 129,25 €','Gira'],['5046 00','Tastsensor 4.55 Komfort 2fach (+ Wippenset), 162,52 €','Gira'],['5312 00','Tastsensor 4.70 Standard 2fach, 122,16 €','Gira'],['5342 00','Tastsensor 4.70 Komfort 2fach','Gira'],
+  ['75162049','Tastsensor 2fach mit Beschriftungsfeld, Arsys polarweiß','Berker'],['75162649','Tastsensor 2fach Komfort, Arsys polarweiß','Berker'],['75162089','Tastsensor 2fach, S.1/B.3/B.7 polarweiß matt','Berker'],['75162099','Tastsensor 2fach B.IQ polarweiß matt','Berker'],
+  ['WYT440','KNX Tastsensor 2fach ETS/easy brilliantweiß','Hager']],
+ knx3:[['5013 00','Tastsensor 4.55 Standard 3fach (+ Wippenset), 140,48 €','Gira'],['5047 00','Tastsensor 4.55 Komfort 3fach (+ Wippenset), 173,14 €','Gira'],
+  ['75163099','Tastsensor 3fach B.IQ polarweiß matt','Berker'],['80143321','Tastsensor 3fach UP, Q.x alu','Berker'],['WYT460','KNX Tastsensor 3fach ETS/easy brilliantweiß','Hager']],
+ knx4:[['5314 00','Tastsensor 4.70 Standard 4fach, 159,00 €','Gira'],['5344 00','Tastsensor 4.70 Komfort 4fach','Gira'],
+  ['75164049','Tastsensor 4fach mit Beschriftungsfeld, Arsys polarweiß','Berker'],['75164649','Tastsensor 4fach Komfort, Arsys polarweiß','Berker'],['75164689','Tastsensor 4fach Komfort, S.1/B.3/B.7 polarweiß matt','Berker'],['75164099','Tastsensor 4fach B.IQ polarweiß matt','Berker'],['75144229','Tastsensor 4fach mit Busankoppler, Q.x polarweiß','Berker'],['81184000','Taster Technische Einheit 4fach, KNX Secure','Berker'],
+  ['WAK7014WM','Abdeckung Tastsensor 4fach lichtweiß matt (für Technische Einheit 81184000)','Hager']],
+ kth:[['75441149','Raumtemperaturregler mit Tasterschnittstelle, Arsys polarweiß','Berker'],['75441159','Raumtemperaturregler mit Tasterschnittstelle, S.1 polarweiß','Berker'],['75441129','Raumtemperaturregler mit Tasterschnittstelle, Q.x polarweiß','Berker'],['75441179','Raumtemperaturregler mit Tasterschnittstelle, K.1 polarweiß','Berker'],['81582005','Temperaturregler KNX Secure schwarz','Berker'],['80440100','Temperaturregler mit TFT-Display','Berker']],
+ kpm:[['2105 02','Präsenzmelder Standard für KNX reinweiß, 234,35 €','Gira'],['2106 02','Präsenzmelder Komfort für KNX reinweiß, 293,33 €','Gira'],
+  ['75241003','KNX IR Präsenzmelder Plus polarweiß','Berker'],['75241004','KNX DALI IR Präsenzmelder Plus polarweiß','Berker'],
+  ['TXD501','Präsenzmelder KNX 360°, Einbau, Ø 10 m','Hager'],['TXC515','Bewegungsmelder Korridor KNX 360°, AP, 30 × 5 m','Hager'],['WYT910','KNX Bewegungsmelder ETS/easy 1,1 m','Hager']]};
+ for(const t in KB){KNXM[t]=(KNXM[t]||[]).concat(KB[t]);if(/^knx\d$/.test(t))KNXM.knx=KNXM.knx.concat(KB[t].filter(x=>!KNXM.knx.some(y=>y[0]===x[0])))}
+ for(const n of [6,8])KNXM.knx.push(['8118'+n+'000','Taster Technische Einheit '+n+'fach, KNX Secure','Berker']);}
+const knxBrand=m=>{for(const l of Object.values(KNXM)){const x=l.find(y=>y[0]===m);if(x)return x[2]||'MDT'}return 'MDT'};
+const knxOpts=(t,cur)=>{const L=KNXM[t]||[],B=[...new Set(L.map(x=>x[2]||'MDT'))];return B.map(b=>`<optgroup label="${esc(b)}">${L.filter(x=>(x[2]||'MDT')===b).map(([m,d])=>`<option value="${esc(m)}"${cur===m?' selected':''}>${esc(d+' · '+m)}</option>`).join('')}</optgroup>`).join('')};
 const knxName=m=>{for(const l of Object.values(KNXM).reverse()){const x=l.find(y=>y[0]===m);if(x)return x[1]}return ''};
 const SDV=['sdS','sdB','sdU','sd10','sdUSB','sdSU','sdKD','sdL','sdUe','sdN','sdBo','sdC16','sdC32'];const isSD=t=>t==='sd'||SDV.includes(t);
 const RED='#d40d0d';
@@ -585,6 +615,7 @@ function itemSVG(it,opt={}){
  if(it.n>1)h+=`<text x="${lp.nx}" y="${lp.ny}" font-size="${fs*1.15}" fill="${c}" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif">${it.n}</text>`;
  const lab=[it.lab,(P.showH!==false&&it.h)?'h'+Math.round(it.h/10):''].filter(Boolean).join(' ');
  if(lab)h+=`<text x="${lp.lx}" y="${lp.ly}" font-size="${fs}" fill="${c}" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${fs*0.22}">${esc(lab)}</text>`;
+ if(it.imp&&!opt.clean)h+=`<circle cx="${it.x}" cy="${it.y}" r="${17*s}" fill="none" stroke="#ff8a00" stroke-width="${2.2*s}" stroke-dasharray="${4*s} ${3*s}"/>`;
  if(it.note&&!opt.clean)h+=`<circle cx="${it.x-11*s}" cy="${it.y-11*s}" r="${3.2*s}" fill="#ff8a00"/>`;
  if(sel===it.id&&!opt.clean)h+=`<circle cx="${it.x}" cy="${it.y}" r="${16*s}" fill="none" stroke="#ff8a00" stroke-width="${2/view.z}" stroke-dasharray="${6/view.z} ${4/view.z}"/>`;
  return h+'</g>';
@@ -653,12 +684,20 @@ const CLOCK='<svg viewBox="-14 -14 28 28"><g fill="none" stroke="currentColor" s
 let curCat=lsGet('cat');if(!Number.isInteger(curCat)||curCat<0||curCat>=CATS.length)curCat=1;
 const pal=$('pal');
 const flyMode=()=>matchMedia('(max-width:1000px),(orientation:portrait)').matches;
-const symBtn=([t,pre,lab])=>{const key=t+(lab||''),n=lab||SYM[t].n;return `<button data-k="${esc(key)}" data-t="${t}" data-pre='${esc(JSON.stringify(pre||{}))}' data-l="${esc(n)}" title="${esc(n)}">${icon(t,pre)}<span>${esc(n)}</span></button>`};
+const PSHORT={swZt:'Treppenlicht / Zeitschalter',pmK:'Präsenzmelder 230 V'};
+const SHY=['melder','sensor','schalter','taster','steckdose','dose','licht','schnittst','regler','leuchte','verteiler','verteilung','anschluss','anlage','dimmer','motor','panel','temp','box','gerät','rack','lautsprecher','auslass','klingel','schutz','kontakt','stelle','heizung'];
+const hyph=t=>t.replace(/[A-Za-zÄÖÜäöüß]{10,}/g,w=>{for(const x of SHY){const i=w.toLowerCase().lastIndexOf(x);if(i>3&&i<w.length-2)return w.slice(0,i)+'\u00ad'+w.slice(i)}return w});
+const symBtn=([t,pre,lab])=>{const key=t+(lab||''),n=lab||SYM[t].n,d=lab||PSHORT[t]||n;return `<button data-k="${esc(key)}" data-t="${t}" data-pre='${esc(JSON.stringify(pre||{}))}' data-l="${esc(n)}" title="${esc(n)}">${icon(t,pre)}<span>${esc(hyph(d))}</span></button>`};
+/* Symbol-Icons in der Leiste auf ihren tatsächlichen Inhalt einpassen (Zusatztexte nicht abschneiden) */
+function fitIcons(root){root.querySelectorAll('svg').forEach(sv=>{if(sv.dataset.fit)return;sv.querySelectorAll('text').forEach(t=>{const fs=+t.getAttribute('font-size'),x=+t.getAttribute('x'),y=+t.getAttribute('y');if(fs&&fs<5&&(Math.abs(x)>=8||Math.abs(y)>=8))t.setAttribute('font-size',(fs*1.6).toFixed(2))});let b;try{b=sv.getBBox()}catch(e){return}if(!b||!b.width)return;
+ const pad=1.2,x0=Math.min(-14,b.x-pad),y0=Math.min(-14,b.y-pad),x1=Math.max(14,b.x+b.width+pad),y1=Math.max(14,b.y+b.height+pad);
+ const w=x1-x0,h=y1-y0;sv.setAttribute('viewBox',`${x0.toFixed(2)} ${y0.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);const r=Math.min(w/h,2.2);if(r>1.05)sv.style.width=`calc(var(--ih,34px) * ${r.toFixed(2)})`;sv.dataset.fit=1})}
 function markPal(){document.querySelectorAll('#syms button').forEach(x=>x.classList.toggle('on',mode==='place'&&x.dataset.k===placeT?.key))}
 function drawPal(){
- $('cats').innerHTML=CATS.map(([g,l],i)=>`<button role="tab" aria-selected="${i===curCat&&pal.classList.contains('open')}" data-c="${i}" class="${i===curCat&&pal.classList.contains('open')?'cur':''}" title="${esc(g)}">${i?icon(l[0][0],l[0][1]):CLOCK}<span>${esc(g)}</span></button>`).join('');
+ $('cats').innerHTML=CATS.map(([g,l],i)=>`<button role="tab" aria-selected="${i===curCat&&pal.classList.contains('open')}" data-c="${i}" class="${i===curCat&&pal.classList.contains('open')?'cur':''}" title="${esc(g)}">${i?(g==='KNX'?icon('knx',{}):icon(l[0][0],l[0][1])):CLOCK}<span>${esc(g)}</span></button>`).join('');
  const [g,l]=CATS[curCat];const items=curCat?l:(lsGet('recent')||[]).map(k=>PRESETS[k]).filter(Boolean);
  $('syms').innerHTML=`<h4>${esc(g)}</h4>`+(items.length?items.map(symBtn).join(''):'<p class="hint">Hier erscheinen die zuletzt verwendeten Symbole.</p>');
+ fitIcons($('cats'));fitIcons($('syms'));requestAnimationFrame(()=>{fitIcons($('cats'));fitIcons($('syms'))});
  markPal();
 }
 function openPal(o){pal.classList.toggle('open',o);drawPal()}
@@ -750,11 +789,12 @@ function panel(){
  <div><label>Drehen</label><div class="seg"><button data-r="-90">↺ 90°</button><button data-r="-15">↺ 15°</button><button data-r="15">↻ 15°</button><button data-r="90">↻ 90°</button></div></div>
  ${it.t!=='tx'&&it.t!=='pt'&&!KNXM[it.t]?`<div><label for="pN">Anzahl (Fach)</label><div class="step"><button id="pM" aria-label="weniger">−</button><input id="pN" type="number" inputmode="numeric" min="1" max="9" value="${it.n||1}"><button id="pP" aria-label="mehr">+</button></div></div>`:'<div></div>'}
  <div><label for="pL">${it.t==='tx'?'Text':'Beschriftung'}</label><input id="pL" value="${esc(it.lab||'')}" autocomplete="off" placeholder="${it.t==='tx'?'Text':it.t==='pt'?'z. B. PT1':'z. B. 1, 2b, ext, L3'}"></div>
- ${KNXM[it.t]?`<div class="full"><label for="pMd">MDT-Gerät</label><select id="pMd"><option value="">offen (noch nicht gewählt)</option>${KNXM[it.t].map(([m,d])=>`<option value="${m}"${it.m===m?' selected':''}>${esc(d+' · '+m)}</option>`).join('')}</select></div>`:''}
+ ${KNXM[it.t]?`<div class="full"><label for="pMd">KNX-Gerät (MDT, Gira, Berker, Hager)</label><select id="pMd"><option value="">offen (noch nicht gewählt)</option>${knxOpts(it.t,it.m)}</select></div>`:''}
  ${it.t==='pt'?`<div class="full"><div class="chips">${Array.from({length:12},(_,k)=>'PT'+(k+1)).map(v=>`<button data-pt="${v}"${String(it.lab||'').replace(/\s+/g,'').toUpperCase()===v?' class="on"':''}>${v}</button>`).join('')}</div></div>`:''}
  <div><label for="pH">Höhe ab FFB (mm)</label><input id="pH" type="number" inputmode="numeric" value="${it.h??''}" placeholder="z. B. 1050"></div>
  <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v}</button>`).join('')}<button data-h="">ohne</button></div></div>
  <div class="full"><label for="pO">Notiz (vor Ort mit Kunde)</label><textarea id="pO" rows="2" placeholder="z. B. Kunde wünscht 2-fach, Höhe 1,10 m">${esc(it.note||'')}</textarea></div>
+ ${it.imp?`<div class="full imp"><span>Aus DXF übernommen, bitte prüfen.</span><button id="pOk" class="pri">Geprüft</button><button id="pOkA">Alle importierten geprüft</button></div>`:''}
  <div class="full acts"><button id="pD">Duplizieren</button><button id="pDel" class="warn">Löschen</button></div>
  </div>`;
  $('pG').onclick=()=>sd.classList.toggle('min');
@@ -774,6 +814,7 @@ function panel(){
  $('pO').oninput=e=>upd(i=>i.note=e.target.value);
  $('pD').onclick=()=>{const i=item(sel);snap();const c={...i,id:uid(),x:i.x+(P.sym||30),y:i.y};P.items.push(c);sel=c.id;render();panel();changed()};
  $('pDel').onclick=delSel;
+ if($('pOk')){$('pOk').onclick=()=>{snap();delete item(sel).imp;render();panel();changed()};$('pOkA').onclick=()=>{snap();P.items.forEach(i=>delete i.imp);render();panel();changed();toast('Alle importierten Symbole als geprüft markiert')}}
  requestAnimationFrame(()=>keepVisible(it));
 }
 function keepVisible(it){
@@ -823,14 +864,136 @@ const LIB={
  zip:'vendor/jszip.min.js'
 };
 
+/* ================= DXF-Import: fertigen Elektroplan übernehmen ================= */
+/* Grundriss (Linien, Bögen, Texte, Bemaßungen) wird zum Hintergrundbild; Symbol-Blöcke (INSERT) werden zu bearbeitbaren Symbolen. */
+const DXK=[ // Stichwörter in Blockname/Layer → Symbol (DE/IT/EN); Reihenfolge = Vorrang
+ [/(?:^|[^a-z])e_([a-z0-9]+)$/i,null],
+ [/cee.?32/i,'sdC32'],[/cee.?16|\bcee\b/i,'sdC16'],[/usb/i,'sdUSB'],[/wallbox|ricarica|ladestat|ladesta/i,'ev'],
+ [/presa.?tv|tv.?sat|antenn|\bsat\b|\btv\b|\brtv\b/i,'tv'],[/rj.?45|\bdati\b|\blan\b|\bedv\b|netzwerk|daten/i,'td'],[/wlan|wifi|access.?point/i,'ap'],
+ [/pavimento|boden.?steck|bodendose/i,'sdBo'],[/bipass/i,'sdB'],[/univers/i,'sdU'],[/presa|steckdos|socket|outlet|schuko|\bsd\b|\bsk\b/i,'sd'],
+ [/geräteansch|geraeteansch|punto.?alim/i,'ga'],
+ [/dimmer/i,'dim'],[/invert|kreuz/i,'swK'],[/deviat|wechsel/i,'swW'],[/tirante|zugtast|zugsch/i,'swTZ'],[/tapparel|rolllad|rollad|rollo|jalous|persian/i,'ro'],
+ [/pulsant|taster|push.?b/i,'swT'],[/doppio|serie/i,'swS'],[/interrut|schalter|switch/i,'sw'],
+ [/knx/i,'knx'],[/termost|thermost|cronot|\brtr\b/i,'th'],[/fumo|rauch|smoke/i,'rm'],[/presenz|bewegung|\bpir\b|movimen|rivelat/i,'bm'],
+ [/emerg|notleucht|sicurez/i,'le'],[/applique|wandleu|wall.?l|parete/i,'wl'],[/luce|lampad|leucht|light|lamp|plafon|deckenl|faretto|spot|punto.?l/i,'li'],
+ [/videocit|citof|sprech|intercom|posto.?est/i,'vs'],[/campanel|suoner|klingel|ronzat|gong/i,'kl'],
+ [/quadro|centralin|verteil|\bqe\b|\bqg\b|\buv\b|\bhv\b/i,'qe'],[/rack|armadio.?rete/i,'dv'],
+ [/scatol|derivaz|abzweig|cassett|\bdose\b|\bpt\d*\b/i,'pt'],[/aspir|\bvmc\b|lüft|lueft|ventil/i,'vmc'],[/clima|split|klima/i,'ac'],[/trasform|trafo/i,'tr'],[/motore|motor/i,'mo']
+];
+function dxfGuess(name,layer){
+ for(const s of [name,name+' '+layer])for(const [re,t] of DXK){const m=s.match(re);if(!m)continue;
+  if(t===null){const k=Object.keys(SYM).find(x=>x.toLowerCase()===m[1].toLowerCase());if(k)return k;continue}return t}
+ return ''}
+function dxfParse(txt){
+ const L=txt.split(/\r?\n/);const G=[];for(let i=0;i+1<L.length;i+=2)G.push([parseInt(L[i],10),L[i+1].replace(/\s+$/,'')]);
+ const hdr={},layers={},blocks={},ents=[];let i=0;
+ const readEnt=()=>{const e={type:G[i][1],c:[]};i++;while(i<G.length&&G[i][0]!==0){e.c.push(G[i]);i++}return e};
+ const val=(e,code,d)=>{const x=e.c.find(g=>g[0]===code);return x?x[1]:d},num=(e,code,d=0)=>{const v=val(e,code);return v===undefined||v===''?d:+v};
+ while(i<G.length){
+  if(G[i][0]===0&&G[i][1]==='SECTION'&&G[i+1]){const sec=G[i+1][1];i+=2;
+   if(sec==='HEADER'){while(i<G.length&&!(G[i][0]===0&&G[i][1]==='ENDSEC')){if(G[i][0]===9){const k=G[i][1];i++;const v=[];while(i<G.length&&G[i][0]!==9&&G[i][0]!==0){v.push(G[i][1]);i++}hdr[k]=v}else i++}}
+   else if(sec==='TABLES'){while(i<G.length&&!(G[i][0]===0&&G[i][1]==='ENDSEC')){if(G[i][0]===0&&G[i][1]==='LAYER'){const e=readEnt();const n=val(e,2,'');if(n)layers[n]={off:num(e,62,7)<0||(num(e,70,0)&1)===1}}else i++}}
+   else if(sec==='BLOCKS'||sec==='ENTITIES'){let cur=null;
+    while(i<G.length&&!(G[i][0]===0&&G[i][1]==='ENDSEC')){
+     if(G[i][0]!==0){i++;continue}
+     const e=readEnt();
+     if(e.type==='BLOCK'){cur={name:val(e,2,''),bx:num(e,10),by:num(e,20),ents:[]};blocks[cur.name]=cur;continue}
+     if(e.type==='ENDBLK'){cur=null;continue}
+     if(e.type==='POLYLINE'){e.v=[];while(i<G.length&&G[i][1]!=='SEQEND'&&!(G[i][0]===0&&G[i][1]==='ENDSEC')){const v=readEnt();if(v.type==='VERTEX')e.v.push([num(v,10),num(v,20),num(v,42)])}if(i<G.length&&G[i][1]==='SEQEND')readEnt()}
+     else if(e.type==='INSERT'&&num(e,66,0)===1){while(i<G.length&&G[i][1]!=='SEQEND'&&!(G[i][0]===0&&G[i][1]==='ENDSEC'))readEnt();if(i<G.length&&G[i][1]==='SEQEND')readEnt()}
+     (cur?cur.ents:ents).push(e)}}
+   continue}
+  i++}
+ return {hdr,layers,blocks,ents,val,num}}
+const dxMul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+const dxAp=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+/* Elemente einer Liste in Zeichnungs-Grundelemente umwandeln; top=true sammelt INSERTs als Symbol-Kandidaten */
+function dxfWalk(D,list,m,lay0,top,prims,syms,depth=0){const {val,num}=D;
+ const arcPts=(cx,cy,r,a0,a1)=>{while(a1<=a0)a1+=360;const n=Math.max(6,Math.ceil((a1-a0)/8)),p=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p};
+ const bulge=(p,q,b)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(!b||!d)return [q];const th=4*Math.atan(b),nx=-(q[1]-p[1])/d,ny=(q[0]-p[0])/d,hh=d/(2*Math.tan(th/2)),cx=(p[0]+q[0])/2+nx*hh,cy=(p[1]+q[1])/2+ny*hh;
+  const a0=Math.atan2(p[1]-cy,p[0]-cx),r=Math.hypot(p[0]-cx,p[1]-cy),n=Math.max(3,Math.ceil(Math.abs(th)/(Math.PI/18))),o=[];for(let k=1;k<=n;k++){const a=a0+th*k/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+ const poly=(v,cl)=>{const pts=[];if(!v.length)return pts;pts.push([v[0][0],v[0][1]]);for(let k=1;k<v.length+(cl?1:0);k++){const a=v[k-1],b=v[k%v.length];pts.push(...bulge([a[0],a[1]],[b[0],b[1]],a[2]))}return pts};
+ const off=l=>D.layers[l]&&D.layers[l].off;
+ for(const e of list){const lay=val(e,8,'0'),ly=lay==='0'&&lay0?lay0:lay;if(off(ly))continue;const t=e.type,P=pts=>prims.push({k:'l',p:pts.map(q=>dxAp(m,q[0],q[1]))});
+  if(t==='LINE')P([[num(e,10),num(e,20)],[num(e,11),num(e,21)]]);
+  else if(t==='LWPOLYLINE'){const v=[];for(const g of e.c){if(g[0]===10)v.push([+g[1],0,0]);else if(g[0]===20&&v.length)v[v.length-1][1]=+g[1];else if(g[0]===42&&v.length)v[v.length-1][2]=+g[1]}P(poly(v,(num(e,70,0)&1)===1))}
+  else if(t==='POLYLINE'&&e.v)P(poly(e.v,(num(e,70,0)&1)===1));
+  else if(t==='CIRCLE')P(arcPts(num(e,10),num(e,20),num(e,40),0,360));
+  else if(t==='ARC')P(arcPts(num(e,10),num(e,20),num(e,40),num(e,50),num(e,51)));
+  else if(t==='ELLIPSE'){const cx=num(e,10),cy=num(e,20),mx=num(e,11),my=num(e,21),ra=num(e,40,1),p0=num(e,41,0);let p1=num(e,42,2*Math.PI);if(p1<=p0)p1+=2*Math.PI;const pts=[];
+   for(let k=0;k<=48;k++){const a=p0+(p1-p0)*k/48;pts.push([cx+mx*Math.cos(a)-my*ra*Math.sin(a),cy+my*Math.cos(a)+mx*ra*Math.sin(a)])}P(pts)}
+  else if(t==='SPLINE'){const fit=e.c.some(g=>g[0]===11),xs=e.c.filter(g=>g[0]===(fit?11:10)).map(g=>+g[1]),ys=e.c.filter(g=>g[0]===(fit?21:20)).map(g=>+g[1]);P(xs.map((x,k)=>[x,ys[k]]))}
+  else if(t==='SOLID'||t==='TRACE'){prims.push({k:'f',p:[[10,20],[11,21],[13,23],[12,22]].map(([a,b])=>dxAp(m,num(e,a),num(e,b)))})}
+  else if(t==='TEXT'||t==='MTEXT'){let s=t==='MTEXT'?e.c.filter(g=>g[0]===3||g[0]===1).map(g=>g[1]).join(''):val(e,1,'');
+   s=s.replace(/\\U\+([0-9a-f]{4})/gi,(a,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\P/g,' ').replace(/\\[A-Za-z][^;\\]*;/g,'').replace(/\\[~]/g,' ').replace(/[{}]/g,'').replace(/%%c/gi,'Ø').replace(/%%d/gi,'°').replace(/%%p/gi,'±').replace(/%%[uo]/gi,'');
+   if(!s.trim())continue;const al=t==='TEXT'&&(num(e,72,0)||num(e,73,0));const x=al?num(e,11,num(e,10)):num(e,10),y=al?num(e,21,num(e,20)):num(e,20);
+   let rot=num(e,50,0);if(t==='MTEXT'&&e.c.some(g=>g[0]===11))rot=Math.atan2(num(e,21),num(e,11))*180/Math.PI;
+   const sc=Math.hypot(m[2],m[3]);rot+=Math.atan2(m[1],m[0])*180/Math.PI;const ap71=num(e,71,1);
+   prims.push({k:'t',p:[dxAp(m,x,y)],s:s.slice(0,200),h:num(e,40,2.5)*sc,rot,al:t==='TEXT'?num(e,72,0):((ap71-1)%3),va:t==='TEXT'?num(e,73,0):(3-Math.floor((ap71-1)/3)),lay:ly})}
+  else if(t==='INSERT'||t==='DIMENSION'){const bn=val(e,2,''),B=D.blocks[bn];if(!B||depth>8)continue;
+   if(t==='DIMENSION'){dxfWalk(D,B.ents,m,ly,false,prims,null,depth+1);continue}
+   const sx=num(e,41,1),sy=num(e,42,1),r=num(e,50,0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+   const cols=Math.max(1,num(e,70,1)),rows=Math.max(1,num(e,71,1)),cd=num(e,44,0),rd=num(e,45,0);
+   for(let cc=0;cc<cols;cc++)for(let rr=0;rr<rows;rr++){
+    const ix=num(e,10)+c*cc*cd-s*rr*rd,iy=num(e,20)+s*cc*cd+c*rr*rd;
+    const M=dxMul(m,dxMul([c,s,-s,c,ix,iy],[sx,0,0,sy,-B.bx*sx,-B.by*sy]));
+    if(top&&syms&&!bn.startsWith('*')){const p=dxAp(M,B.bx,B.by);syms.push({bn,lay:ly,x:p[0],y:p[1],r:Math.atan2(M[1],M[0])*180/Math.PI,M,B})}
+    else dxfWalk(D,B.ents,M,ly,false,prims,null,depth+1)}}
+ }}
+async function dxfToProject(txt,opt={}){
+ const D=dxfParse(txt);if(!Object.keys(D.blocks).length&&!D.ents.length)throw new Error('Keine gültige DXF-Datei (bitte als ASCII-DXF speichern).');
+ const prims=[],syms=[];dxfWalk(D,D.ents,[1,0,0,1,0,0],'',true,prims,syms);
+ // Blockgröße: große Blöcke (Möbel, Grundriss-Teile) nicht als Symbol vorschlagen
+ const bsz={};const bSize=bn=>{if(bsz[bn]!==undefined)return bsz[bn];const B=D.blocks[bn],pr=[];dxfWalk(D,B.ents,[1,0,0,1,0,0],'',false,pr,null,1);let a=1/0,b=-1/0,c=1/0,d=-1/0;
+  for(const p of pr)for(const q of p.p){a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}return bsz[bn]=isFinite(a)?Math.max(b-a,d-c):0};
+ const groups={};for(const s of syms){const g=groups[s.bn]=groups[s.bn]||{bn:s.bn,lay:s.lay,n:0,list:[],size:0};g.n++;g.list.push(s);g.size=Math.max(g.size,bSize(s.bn)*Math.hypot(s.M[0],s.M[1]))}
+ // Einheit
+ const allx=[],ally=[];for(const p of prims)for(const q of p.p){if(isFinite(q[0])&&isFinite(q[1])){allx.push(q[0]);ally.push(q[1])}}for(const s of syms){allx.push(s.x);ally.push(s.y)}
+ if(allx.length<2)throw new Error('In der DXF wurden keine Zeichnungselemente gefunden.');
+ allx.sort((a,b)=>a-b);ally.sort((a,b)=>a-b);const Q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.round((a.length-1)*f)))];
+ let x0=Q(allx,0.003),x1=Q(allx,0.997),y0=Q(ally,0.003),y1=Q(ally,0.997);const ext=Math.max(x1-x0,y1-y0)||1;
+ const iu=D.hdr.$INSUNITS?+D.hdr.$INSUNITS[0]:0,UM={1:25.4,2:304.8,4:1,5:10,6:1000};
+ const unit=opt.unit&&opt.unit!=='auto'?+opt.unit:(UM[iu]||(ext>2500?1:ext>250?10:1000)); // mm je Zeichnungseinheit
+ const memo=lsGet('dxfMap')||{};
+ const G=Object.values(groups).sort((a,b)=>b.n-a.n);
+ for(const g of G){const big=g.size*unit>1500;g.t=memo[g.bn]!==undefined?memo[g.bn]:(big?'':dxfGuess(g.bn,g.lay));g.big=big}
+ if(G.length&&opt.mapUI){const ok=await opt.mapUI(G,{unit,iu});if(!ok)throw new Error('Abgebrochen')}
+ for(const g of G)memo[g.bn]=g.t;lsSet('dxfMap',memo);
+ const own=G.some(g=>/^E_/i.test(g.bn)&&g.t);
+ for(const g of G)if(!g.t)for(const s of g.list)dxfWalk(D,s.B.ents,s.M,s.lay,false,prims,null,1);
+ const pad=ext*0.03;x0-=pad;x1+=pad;y0-=pad;y1+=pad;
+ const k=Math.min(4200/(x1-x0),4200/(y1-y0),0.4*unit); // max 4200 px, höchstens 4 px je cm
+ const W=Math.max(200,Math.round((x1-x0)*k)),H=Math.max(200,Math.round((y1-y0)*k));
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ const X=x=>(x-x0)*k,Y=y=>(y1-y)*k;c.strokeStyle='#1d1d1d';c.fillStyle='#1d1d1d';c.lineWidth=Math.max(1,Math.max(W,H)/2400);c.lineJoin='round';c.lineCap='round';
+ for(const p of prims){
+  if(p.k==='l'&&p.p.length>1){c.beginPath();c.moveTo(X(p.p[0][0]),Y(p.p[0][1]));for(let j=1;j<p.p.length;j++)c.lineTo(X(p.p[j][0]),Y(p.p[j][1]));c.stroke()}
+  else if(p.k==='f'){c.beginPath();p.p.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.closePath();c.fill()}
+  else if(p.k==='t'){if(own&&/^E-/.test(p.lay||''))continue;const fh=p.h*k;if(fh<3)continue;c.save();c.translate(X(p.p[0][0]),Y(p.p[0][1]));c.rotate(-p.rot*Math.PI/180);c.font=`${fh.toFixed(1)}px Arial,sans-serif`;
+   c.textAlign=p.al===1||p.al===4?'center':p.al===2?'right':'left';c.textBaseline=p.va===3?'top':p.va===2?'middle':'alphabetic';c.fillText(p.s,0,0);c.restore()}}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const mmpx=unit/k;
+ const items=[];for(const g of G)if(g.t)for(const s of g.list){const x=X(s.x),y=Y(s.y);if(x<-50||y<-50||x>W+50||y>H+50)continue;
+  items.push({id:uid(),t:g.t,x:Math.round(x*10)/10,y:Math.round(y*10)/10,r:Math.round(((-s.r)%360+360)%360),n:1,lab:'',h:null,note:'',imp:1})}
+ return {blob,w:W,h:H,mmpx,items,nBg:G.filter(g=>!g.t).reduce((a,g)=>a+g.n,0),unit}}
+/* Zuordnungs-Dialog im Bereich el: Blockname → Symbol */
+function dxfMapUI(el){return (G,info)=>new Promise(res=>{
+ const opts=t=>`<option value="">– nicht übernehmen (bleibt im Grundriss) –</option>`+Object.keys(SYM).filter(k=>k!=='tx').map(k=>`<option value="${k}"${k===t?' selected':''}>${esc(SYM[k].n)}</option>`).join('');
+ const un={1:'Millimeter',10:'Zentimeter',1000:'Meter',25.4:'Zoll',304.8:'Fuß'}[info.unit]||info.unit+' mm';
+ el.innerHTML=`<div class="dxmap"><p class="hint"><b>${G.reduce((a,g)=>a+g.n,0)} Blöcke</b> in ${G.length} Arten gefunden (Einheit: ${un}${info.iu?'':' – geschätzt'}). Bitte prüfen, welches Symbol jeder Block ist. Vorschläge kommen aus Blockname und Layer, die Zuordnung wird für die nächste Datei gemerkt.</p>
+ <div class="dxl">${G.map((g,i)=>`<div class="dxr"><div><b>${esc(g.bn)}</b><small>${g.n}× · Layer ${esc(g.lay)}${g.big?' · groß (Möbel/Bauteil?)':''}</small></div><select data-g="${i}" aria-label="Symbol für ${esc(g.bn)}">${opts(g.t)}</select></div>`).join('')}</div>
+ <div class="row"><button id="dxNo">Abbrechen</button><button class="pri" id="dxOk">Übernehmen</button></div></div>`;
+ el.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{G[+s.dataset.g].t=s.value});
+ el.querySelector('#dxOk').onclick=()=>{el.innerHTML='<p class="hint">Plan wird erstellt …</p>';res(true)};el.querySelector('#dxNo').onclick=()=>{el.innerHTML='';res(false)};
+ el.scrollIntoView({block:'nearest'})})}
+
 function newProjectDlg(){
  openDlg('Neues Projekt',`<div class="grid2"><div><label for="nJ">Jahr</label><input id="nJ" type="number" inputmode="numeric" value="${new Date().getFullYear()}"></div><div><label for="nR">Projektnummer</label><input id="nR" placeholder="z. B. G2" autocomplete="off"></div></div>
  <div class="grid2"><div><label for="nK">Kunde</label><input id="nK" placeholder="z. B. Greiner Gleirscher"></div><div><label for="nO">Objekt</label><input id="nO" placeholder="z. B. Wohnung EG"></div></div>
  <p class="hint">Ordner: <b id="nFo">–</b></p>
  <label for="nA">Adresse / Baustelle</label><input id="nA">
- <label for="nF">Grundriss (PDF, JPG oder PNG)</label><input id="nF" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">
+ <label for="nF">Grundriss (PDF, JPG, PNG oder fertiger Plan als DXF)</label><input id="nF" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,.dxf,.dwg">
  <div class="grid2"><div><label for="nS">PDF-Seite</label><input id="nS" type="number" inputmode="numeric" value="1" min="1"></div><div><label for="nM">Maßstab des PDF-Plans 1:</label><input id="nM" type="number" inputmode="numeric" value="50"></div></div>
- <p class="hint">Bei PDF wird der Maßstab aus dem Plan übernommen. Bei Fotos oder Bildern danach in den Einstellungen „Maßstab kalibrieren“ verwenden.</p>
+ <p class="hint">Bei PDF wird der Maßstab aus dem Plan übernommen. Bei Fotos oder Bildern danach in den Einstellungen „Maßstab kalibrieren“ verwenden. <b>DXF</b> (fertiger Elektroplan aus AutoCAD): Grundriss und Maßstab werden übernommen, Symbol-Blöcke werden zu bearbeitbaren Symbolen. DWG bitte vorher in AutoCAD als DXF speichern.</p>
  <div id="nE"></div><div class="row"><button class="pri" id="nGo">Projekt anlegen</button></div>`);
  const newMeta=()=>({jahr:$('nJ').value.trim(),nr:$('nR').value.trim(),kunde:$('nK').value.trim(),objekt:$('nO').value.trim()});
  const upF=()=>$('nFo').textContent=folderName(newMeta());['nJ','nR','nK','nO'].forEach(i=>$(i).oninput=upF);upF();
@@ -840,8 +1003,13 @@ function newProjectDlg(){
   if(!f){E.innerHTML='<div class="msg">Bitte einen Grundriss wählen.</div>';return}
   $('nGo').disabled=true;E.innerHTML='<p class="hint">Plan wird verarbeitet …</p>';
   try{
-   let blob,mmpx=null,w,h;
-   if(f.type==='application/pdf'){
+   let blob,mmpx=null,w,h,items=[],dx=null;
+   if(/\.dwg$/i.test(f.name))throw new Error('DWG kann im Browser nicht gelesen werden. Bitte in AutoCAD/BricsCAD „Speichern unter → DXF“ wählen und die DXF hier laden.');
+   if(/\.dxf$/i.test(f.name)){const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);
+    if(/^AutoCAD Binary DXF/.test(t))throw new Error('Binäre DXF wird nicht unterstützt. Bitte als ASCII-DXF speichern.');
+    if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);
+    dx=await dxfToProject(t,{mapUI:dxfMapUI(E)});blob=dx.blob;w=dx.w;h=dx.h;mmpx=dx.mmpx;items=dx.items}
+   else if(f.type==='application/pdf'){
     await loadScript(LIB.pdf);await loadScript(LIB.pdfw);
     const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
     const pg=await pdf.getPage(Math.min(pdf.numPages,Math.max(1,+$('nS').value||1)));
@@ -857,9 +1025,10 @@ function newProjectDlg(){
     cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));w=cv.width;h=cv.height;
    }
    const m=newMeta();
-   const p={...m,name:projName(m),adresse:$('nA').value,bg:{w,h,mmpx},sym:Math.round(mmpx?190/mmpx:Math.max(w,h)/70),items:[],showH:true};
+   const p={...m,name:projName(m),adresse:$('nA').value,bg:{w,h,mmpx},sym:Math.round(mmpx?190/mmpx:Math.max(w,h)/70),items,showH:true};
    E.innerHTML='<p class="hint">Wird in OneDrive gespeichert …</p>';
    const id=await store.create(p,blob);dlg.close();openProject(id);
+   if(dx)setTimeout(()=>toast(`${items.length} Symbole aus der DXF übernommen. Orange markierte bitte prüfen (antippen → Geprüft).`+(dx.nBg?` ${dx.nBg} Blöcke bleiben im Grundriss.`:''),6500),700);
    if(!mmpx)setTimeout(()=>toast('Tipp: Einstellungen → Maßstab kalibrieren',4000),600);
   }catch(err){E.innerHTML=`<div class="msg">Fehler beim Verarbeiten: ${esc(err?.message||err)}</div>`;$('nGo').disabled=false}
  };
@@ -918,7 +1087,7 @@ function calDialog(){
 }
 
 /* ================= Liste / Legende ================= */
-function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': MDT '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
+function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': '+knxBrand(i.m)+' '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
  const e=Object.entries(c).sort((a,b)=>a[1].t===b[1].t&&a[1].t==='pt'?(parseInt(a[0].slice(5))||99)-(parseInt(b[0].slice(5))||99):0);return Object.fromEntries(e)}
 $('bList').onclick=()=>{if(!P)return;const c=counts();const notes=P.items.filter(i=>i.note);
  openDlg('Stückliste & Notizen',`<table class="lt"><thead><tr><th></th><th>Symbol</th><th>Stellen</th><th>Stück</th></tr></thead><tbody>${Object.entries(c).map(([t,v])=>`<tr><td>${icon(v.t)}</td><td>${esc(v.name)}</td><td>${v.items}</td><td>${v.n}</td></tr>`).join('')}</tbody></table>
@@ -1569,7 +1738,7 @@ function qeDXF(){
 }
 
 /* ================= Angebot / Mengen als Excel ================= */
-function posName(it){let n=SYM[it.t]?.n||it.t;if(KNXM[it.t]&&it.m)n+=`: MDT ${it.m} ${knxName(it.m)}`;if(isSD(it.t)&&it.n>1)n=`${SYM[it.t].n} ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
+function posName(it){let n=SYM[it.t]?.n||it.t;if(KNXM[it.t]&&it.m)n+=`: ${knxBrand(it.m)} ${it.m} ${knxName(it.m)}`;if(isSD(it.t)&&it.n>1)n=`${SYM[it.t].n} ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
  if(it.lab&&it.t!=='tx')n+=it.t==='pt'?' '+it.lab:` (${it.lab})`;return n}
 async function exportXLSX(){
  await loadScript(LIB.xlsx);
