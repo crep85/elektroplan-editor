@@ -1216,8 +1216,8 @@ function embFile(name,data){const b=data instanceof Blob?data:new Blob([data]);w
 const KW=l=>/koch|herd|indu/i.test(l)?5.5:/backofen|ofen/i.test(l)?3:/^gs$|geschirr|spül/i.test(l)?2.2:/trockn/i.test(l)?2.5:/kühl|gefrier/i.test(l)?0.3:/reserve/i.test(l)?0:/wallbox|ladest/i.test(l)?7.4:/wasch/i.test(l)?2.3:/klima/i.test(l)?2.5:/küche/i.test(l)?3:/steckd/i.test(l)?2:/licht/i.test(l)?0.4:/roll/i.test(l)?0.5:/lüft|vmc/i.test(l)?0.1:/schwach|sprech/i.test(l)?0.2:/bad/i.test(l)?2:0;
 function fromQe(Q,m){const p=newProj();Object.assign(p.proj,{kunde:m.kunde||'',ort:m.ort||'',vert:Q.name||'Verteiler',netz:'1P',typ:'wohn',liv:String(Q.L||1),fl:Math.round(m.area||0),te:18,lang:'de'});
  const D=Q.devs||[],grp=[],one=[];const cur=[];
- const ls=d=>mk(d.kind==='rcbo'?'FILS':'LS',{p:'1N',a:+d.In||16,c:d.ch==='B'?'B':'C',cab:+d.cs||2.5,len:15,kw:KW(d.label||''),ph:'L1',lbl:d.label||''});
- const main=D.find(d=>d.kind==='main');if(main)cur.push(mk('HS',{p:'2',a:+main.In||40,lbl:main.label||'Hauptschalter'}));
+ const ls=d=>mk(d.kind==='rcbo'?'FILS':'LS',{p:d.poles==='3P+N'?'3N':'1N',a:+d.In||16,c:d.ch==='B'?'B':'C',cab:+d.cs||2.5,len:15,kw:KW(d.label||''),ph:d.poles==='3P+N'?'3P':'L1',lbl:d.label||''});
+ const tri=D.some(d=>d.poles==='3P+N');if(tri)p.proj.netz='3P';const main=D.find(d=>d.kind==='main');if(main)cur.push(mk('HS',{p:tri?'4':'2',a:+main.In||40,lbl:main.label||'Hauptschalter'}));
  D.filter(d=>d.kind==='spd').forEach(d=>cur.push(mk('SPD',{p:'1N',lbl:d.label||'Überspannungsschutz'})));
  if(cur.length)grp.push(cur);
  D.filter(d=>d.kind==='rcd').forEach(f=>{const fi=mk('FI',{p:'2',a:+f.In||40,ma:+f.IdN||30,rt:f.typ||'A',lbl:f.label||'FI'});const g=[fi];D.filter(d=>(d.kind==='mcb'||d.kind==='rcbo')&&d.grp===f.id).forEach(d=>{const x=ls(d);if(x.t==='LS')x.par=fi.id;g.push(x)});grp.push(g)});

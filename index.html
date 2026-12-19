@@ -45,6 +45,9 @@ legend{font-size:14px;font-weight:800;padding:0 6px;color:var(--emd)}
 header{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:var(--em);color:#fff;flex:none}
 header button{flex:none;display:flex;align-items:center;gap:7px;background:transparent;border-color:rgba(255,255,255,.4);color:#fff;padding:0 12px}
 header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header .hlogo{height:38px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:7px;padding:3px 6px;flex:none}
+@media (max-width:640px){header .hlogo{height:30px;max-width:62px;padding:2px 3px}}
+@media (max-width:360px){header .hlogo{display:none}}
 header .tt{flex:1;display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:0 6px;overflow:hidden}
 @media (max-width:1500px){header button:not(#bExp):not(#bProj) span{display:none}header button{padding:0 11px}}
 @media (max-width:860px){header button span{display:none}header{gap:4px}header button{padding:0 10px}}
@@ -63,7 +66,7 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
 </style>
 <header>
   <button id="bProj" title="Projekte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><span>Projekte</span></button>
-  <div class="tt"><h1 id="title">Elektroplan</h1><span id="st"></span></div>
+  <img id="hLogo" class="hlogo" src="brand/logo.png" alt="Firmenlogo"><div class="tt"><h1 id="title">Elektroplan</h1><span id="st"></span></div>
   <button id="bUndo" title="Rückgängig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button id="bRedo" class="sec2" title="Wiederholen" aria-label="Wiederholen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <button id="bPen" class="sec" title="Stift-Modus: nur der Stift verschiebt Symbole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="m14 7 3 3"/></svg><span>Stift</span></button>
@@ -253,14 +256,45 @@ dialog{max-height:92dvh}.db{max-height:calc(92dvh - 72px)}
 const SW=[['c',0,0,3.2],['l',2.3,2.3,9,9],['l',9,9,11.2,6.8]];
 const SYM={
  sd:{n:'Steckdose',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5]],w:1},
+ sdB:{n:'Steckdose bipasso 10/16 A',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'B']],w:1},
+ sdU:{n:'Steckdose universale (Schuko + bipasso)',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'U']],w:1},
+ sd10:{n:'Steckdose 10 A (P11)',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'10']],w:1},
+ sdUSB:{n:'USB-Ladesteckdose A/C',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'USB']],w:1},
+ sdSU:{n:'Schuko mit USB-Ladebuchse',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.2,'+USB']],w:1},
+ sdKD:{n:'Steckdose mit Klappdeckel',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'KD']],w:1},
+ sdL:{n:'Steckdose mit Kontrollleuchte',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'L']],w:1},
+ sdUe:{n:'Steckdose mit Überspannungsschutz',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'ÜS']],w:1},
+ sdN:{n:'Steckdose Notstrom/USV',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'USV']],c:"#c26a00",w:1},
+ sdBo:{n:'Bodensteckdose',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.8,'BO']],w:1},
+ sdC16:{n:'CEE-Steckdose 16 A 5-polig',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.2,'CEE16']],w:1},
+ sdC32:{n:'CEE-Steckdose 32 A 5-polig',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['t',-11,6,3.2,'CEE32']],w:1},
+ sdS:{n:'Steckdose geschaltet',p:[['a',0,0,6,180,360],['l',0,-6,0,-12],['l',-7,2.5,7,2.5],['l',2,3.5,7.5,9],['l',7.5,9,9.5,7]],w:1},
  ga:{n:'Geräteanschluss',p:[['r',-6,-6,6,6],['l',-6,-6,6,6]]},
- ev:{n:'Wallbox',p:[['r',-9,-6,9,6],['t',0,0,5,'EV']]},
+ ev:{n:'Wallbox ohne Datenanbindung',p:[['r',-9,-6,9,6],['t',0,0,5,'EV']]},
+ evD:{n:'Wallbox mit Datenanbindung',p:[['r',-9,-6,9,6],['t',0,0,5,'EV'],['r',9,-4,15,4],['t',12,0,3.6,'D']]},
  sw:{n:'Ausschalter',p:SW},
  swS:{n:'Serienschalter',p:[...SW,['l',7.2,7.2,9.4,5]]},
  swW:{n:'Wechselschalter',p:[...SW,['l',-2.3,-2.3,-9,-9],['l',-9,-9,-11.2,-6.8]]},
  swK:{n:'Kreuzschalter',p:[...SW,['l',-2.3,-2.3,-9,-9],['l',-9,-9,-11.2,-6.8],['l',-2.3,2.3,-9,9],['l',-9,9,-6.8,11.2],['l',2.3,-2.3,9,-9],['l',9,-9,6.8,-11.2]]},
+ sw2:{n:'Ausschalter 2-polig',p:[...SW,['l',6,6,8.2,3.8]]},
+ swWS:{n:'Doppel-Wechselschalter',p:[...SW,['l',7.2,7.2,9.4,5],['l',-2.3,-2.3,-9,-9],['l',-9,-9,-11.2,-6.8],['l',-7.2,-7.2,-9.4,-5]]},
+ swC:{n:'Kontrollschalter',p:[...SW,['l',-2.26,-2.26,2.26,2.26],['l',-2.26,2.26,2.26,-2.26]]},
+ swTS:{n:'Serientaster',p:[['c',-3.4,0,2.7],['cf',-3.4,0,0.9],['c',3.4,0,2.7],['cf',3.4,0,0.9]]},
+ swTW:{n:'Wechseltaster',p:[['c',0,0,3.2],['cf',0,0,1.1],['l',2.3,2.3,6,6],['l',-2.3,-2.3,-6,-6]]},
+ swTL:{n:'Taster beleuchtet',p:[['c',0,0,3.2],['cf',0,0,1.1],['c',0,0,5]]},
+ swTZ:{n:'Zugtaster (Bad/WC)',p:[['c',0,0,3.2],['cf',0,0,1.1],['l',0,-3.2,0,-9],['c',0,-10.2,1.2]]},
+ swZ:{n:'Zugschalter',p:[...SW,['l',0,-3.2,0,-9],['c',0,-10.2,1.2]]},
+ swSl:{n:'Schlüsselschalter',p:[['r',-3.2,-3.2,3.2,3.2],['l',2.3,2.3,9,9],['l',9,9,11.2,6.8],['c',-6.5,0,1.5],['l',-5,0,-3.2,0]]},
+ dim:{n:'Dimmer',p:[...SW,['l',-5,-5,5,5],['f',[5,5,2,4,4,2]]]},
+ dimT:{n:'Tastdimmer',p:[['c',0,0,3.2],['cf',0,0,1.1],['l',-5,-5,5,5],['f',[5,5,2,4,4,2]]]},
+ swZt:{n:'Zeitschalter / Treppenlicht-Taster',p:[['c',0,0,3.2],['cf',0,0,1.1],['t',6.5,-5,4,'t']]},
+ pmK:{n:'Präsenzmelder 230 V',p:[['c',0,0,6],['t',0,0,4.6,'P']]},
  swT:{n:'Taster',p:[['c',0,0,3.2],['cf',0,0,1.1]]},
  ro:{n:'Rollladen-Taster',p:[['c',0,0,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]]]},
+ roS:{n:'Rollladen-Schalter',p:[['r',-5,-5,5,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]]]},
+ roZT:{n:'Zentral-Rollotaster',p:[['c',0,0,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]],['t',7.5,5,4.2,'Z']]},
+ roZS:{n:'Zentral-Rolloschalter',p:[['r',-5,-5,5,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]],['t',7.5,5,4.2,'Z']]},
+ dz:{n:'Dämmerungssensor',p:[['c',0,0,4.2],['t',0,0,3.4,'lx'],['l',0,6,0,8.5],['l',0,-6,0,-8.5],['l',6,0,8.5,0],['l',-6,0,-8.5,0],['l',4.3,4.3,6,6],['l',-4.3,-4.3,-6,-6],['l',4.3,-4.3,6,-6],['l',-4.3,4.3,-6,6]]},
  knx:{n:'KNX-Tastsensor',p:[['r',-7,-5,7,5],['t',0,0,4,'KNX']],c:'#0a6e8a'},
  kth:{n:'KNX-Raumtemperaturregler',p:[['r',-7,-5.5,7,5.5],['t',0,0,4,'RTR']],c:'#0a6e8a'},
  kpm:{n:'KNX-Präsenzmelder',p:[['c',0,0,6],['t',0,0,4.2,'PM']],c:'#0a6e8a'},
@@ -282,16 +316,18 @@ const SYM={
  ac:{n:'Klima',p:[['r',-10,-6,10,6],['t',0,0,5.2,'AC']],c:'#0b4fc4'},
  pt:{n:'Abzweigdose',p:[['c',0,0,4.5],['cf',0,0,1.6]]},
  qe:{n:'Verteiler',p:[['r',-12,-6,12,6],['f',[-12,-6,12,-6,12,6]]]},
+ dv:{n:'Datenverteiler / Rack',p:[['r',-13,-7,13,7],['l',-13,-3,13,-3],['t',0,2,4.4,'RACK']],c:'#0b4fc4'},
+ mmv:{n:'Multimediaverteiler',p:[['r',-13,-7,13,7],['l',-13,-3,13,-3],['t',0,2,4.4,'MMV']],c:'#0b4fc4'},
  tr:{n:'Trafo-Leerdose',p:[['rd',-8,-5,8,5],['t',0,0,4.6,'TR']]},
  tx:{n:'Text',p:[]}
 };
 const GROUPS=[
- ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['ga'],['ev']]],
- ['Schalter',[['sw'],['swS'],['swW'],['swK'],['swT'],['ro'],['bm']]],
+ ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['sd',{n:4},'4-fach'],['sd',{n:5},'5-fach'],['sd',{n:6},'6-fach'],['sdS',{},'geschaltet'],['sdB',{},'bipasso 10/16 A'],['sdU',{},'universale'],['sd10',{},'10 A (P11)'],['sdUSB',{},'USB A/C'],['sdSU',{},'Schuko + USB'],['sdKD',{},'Klappdeckel'],['sdL',{},'mit Kontrolll.'],['sdUe',{},'Überspannung'],['sdN',{},'Notstrom/USV'],['sdBo',{},'Boden'],['sdC16',{},'CEE 16 A'],['sdC32',{},'CEE 32 A'],['ga'],['ev',{},'Wallbox'],['evD',{},'Wallbox + Daten']]],
+ ['Schalter',[['sw'],['sw2'],['swS'],['swW'],['swWS'],['swK'],['swC'],['swT'],['swTS'],['swTW'],['swTL'],['swTZ'],['swZ'],['swSl'],['dim'],['dimT'],['swZt'],['ro',{},'Rollladen-Taster'],['roS',{},'Rollladen-Schalter'],['roZT',{},'Zentral-Rollotaster'],['roZS',{},'Zentral-Rolloschalter'],['bm'],['pmK'],['dz']]],
  ['KNX',[['knx',{},'Tastsensor'],['kth',{},'Raumtemp.-Regler'],['kpm',{},'Präsenzmelder'],['kbe',{},'Tasterschnittst.'],['kdi',{},'Touchpanel']]],
  ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['le',{lab:'SE'},'Notleuchte'],['rm']]],
  ['Haustechnik',[['th'],['tv'],['td'],['ap'],['vs'],['kl'],['mo'],['vmc'],['ac']]],
- ['Verteilung',[['pt',{},'Abzweigdose'],['qe'],['tr'],['tx']]]
+ ['Verteilung',[['pt',{},'Abzweigdose'],['qe'],['dv',{},'Datenvert./Rack'],['mmv',{},'Multimedia-Vert.'],['tr'],['tx']]]
 ];
 
 /* MDT KNX-Geräte für Symbole im Plan (MDT Preisliste 10/2026, Standardfarbe weiß; andere Farben: Bestellnummer im Feld Beschriftung) */
@@ -314,6 +350,7 @@ const KNXM={
  kdi:[['GTS-04TS.01S','Glas Touch Smart 4 Zoll, Secure'],['GTS-P4TS.01S','Glas Touch Smart Plus 4 Zoll, Secure'],['BE-GTS06TS.01S','Glas Touch Smart 6 Zoll, Secure'],['BE-GTSP6TS.01S','Glas Touch Smart Plus 6 Zoll, Secure'],['BE-GBZW.01','Glas Bedienzentrale Smart']]
 };
 const knxName=m=>{for(const l of Object.values(KNXM)){const x=l.find(y=>y[0]===m);if(x)return x[1]}return ''};
+const SDV=['sdS','sdB','sdU','sd10','sdUSB','sdSU','sdKD','sdL','sdUe','sdN','sdBo','sdC16','sdC32'];const isSD=t=>t==='sd'||SDV.includes(t);
 const RED='#d40d0d';
 const col=t=>SYM[t]?.c||RED;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -441,11 +478,13 @@ function folderName(p){
 }
 function projName(p){return [p.nr?`${p.jahr?p.jahr+'-':''}${p.nr}`:'',p.kunde,p.objekt].filter(Boolean).join(' ')||p.name||'Projekt'}
 
-async function loadFirma(){
+function setHLogo(){const e=document.getElementById('hLogo');if(e&&e.getAttribute('src')!==logoSrc())e.src=logoSrc()}
+async function loadFirma(){setTimeout(setHLogo,0);
  const loc=lsGet('firma');if(loc)FIRMA=loc;
  if(OD.on){try{const r=await OD.read(OD.app,'_einstellungen.json');if(r)FIRMA={...FIRMA,...r.data};lsSet('firma',FIRMA)}catch(e){}}
+ setHLogo();
 }
-async function saveFirma(){lsSet('firma',FIRMA);if(OD.on)await OD.write(OD.app,'_einstellungen.json',new Blob([JSON.stringify(FIRMA)],{type:'application/json'}))}
+async function saveFirma(){lsSet('firma',FIRMA);setHLogo();if(OD.on)await OD.write(OD.app,'_einstellungen.json',new Blob([JSON.stringify(FIRMA)],{type:'application/json'}))}
 
 /* ================= Speicher ================= */
 const clean=p=>{const {_etag,_by,...d}=p;return JSON.parse(JSON.stringify({...d,bg:{...d.bg,src:undefined}}))};
@@ -947,7 +986,10 @@ async function exportPDF(){
  const RX=310;doc.setDrawColor(0);doc.setTextColor(0);doc.setLineWidth(0.3);
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('LEGENDE',RX,16);
  let y=23;const c=counts();doc.setFontSize(8);
- for(const [t,v] of Object.entries(c)){pdfSym(doc,v.t,RX+4,y,0.28,0);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(`${v.name}`,RX+12,y+1);doc.text(`${v.n} Stk.`,RX+80,y+1,{align:'right'});y+=7.2;if(y>200)break}
+ {const E=Object.entries(c),nc=E.length>28?2:1,nr=Math.ceil(E.length/nc),st=Math.min(7.2,(nc===1?205:215)/Math.max(nr,1)),cw=nc===1?80:52,fs=st>=6?8.5:st>=4.6?7.2:6.2,sc=st>=6?0.28:0.22;
+  const fit=(t,w)=>{t=String(t);if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
+  E.forEach(([t,v],k)=>{const cx=RX+(nc===2?Math.floor(k/nr)*cw:0),yy=y+(k%nr)*st;pdfSym(doc,v.t,cx+4,yy,sc,0);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(fs);doc.text(fit(v.name,cw-22),cx+(nc===2?9:12),yy+1);doc.text(`${v.n}`+(nc===2?'':' Stk.'),cx+cw-2,yy+1,{align:'right'})});
+  y+=nr*st}
  y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(0);
  if(noted.length){doc.text('NOTIZEN',RX,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(7.5);
   for(let i=0;i<noted.length;i++){const it=noted[i];const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}: ${it.note}`,98);if(y+ln.length*3.4>246){doc.text('… weitere auf Seite 2',RX,y);break}doc.text(ln,RX,y);y+=ln.length*3.4+1}}
@@ -973,7 +1015,7 @@ async function exportPDF(){
 }
 
 /* --- DXF R12 für AutoCAD --- */
-const LAY={sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',le:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
+const LAY={sdB:'E-STECKDOSE',sdU:'E-STECKDOSE',sd10:'E-STECKDOSE',sdUSB:'E-STECKDOSE',sdSU:'E-STECKDOSE',sdKD:'E-STECKDOSE',sdL:'E-STECKDOSE',sdUe:'E-STECKDOSE',sdN:'E-STECKDOSE',sdBo:'E-STECKDOSE',sdC16:'E-STECKDOSE',sdC32:'E-STECKDOSE',sw2:'E-SCHALTER',swWS:'E-SCHALTER',swC:'E-SCHALTER',swTS:'E-SCHALTER',swTW:'E-SCHALTER',swTL:'E-SCHALTER',swTZ:'E-SCHALTER',swZ:'E-SCHALTER',swSl:'E-SCHALTER',dim:'E-SCHALTER',dimT:'E-SCHALTER',swZt:'E-SCHALTER',pmK:'E-SCHALTER',dv:'E-VERTEILUNG',mmv:'E-VERTEILUNG',sdS:'E-STECKDOSE',evD:'E-STECKDOSE',roS:'E-SCHALTER',roZT:'E-SCHALTER',roZS:'E-SCHALTER',dz:'E-SCHALTER',kth:'E-HAUSTECHNIK',kpm:'E-SCHALTER',kbe:'E-SCHALTER',kdi:'E-HAUSTECHNIK',sd:'E-STECKDOSE',ga:'E-STECKDOSE',ev:'E-STECKDOSE',sw:'E-SCHALTER',swS:'E-SCHALTER',swW:'E-SCHALTER',swK:'E-SCHALTER',swT:'E-SCHALTER',ro:'E-SCHALTER',knx:'E-SCHALTER',bm:'E-SCHALTER',li:'E-LICHT',wl:'E-LICHT',rm:'E-LICHT',le:'E-LICHT',th:'E-HAUSTECHNIK',tv:'E-HAUSTECHNIK',td:'E-HAUSTECHNIK',ap:'E-HAUSTECHNIK',vs:'E-HAUSTECHNIK',kl:'E-HAUSTECHNIK',mo:'E-HAUSTECHNIK',vmc:'E-HAUSTECHNIK',ac:'E-HAUSTECHNIK',qe:'E-VERTEILUNG',tr:'E-VERTEILUNG',pt:'E-VERTEILUNG'};
 const LCOL={'E-STECKDOSE':1,'E-SCHALTER':1,'E-LICHT':30,'E-HAUSTECHNIK':5,'E-VERTEILUNG':6,'E-TEXT':7,'E-HOEHE':8,'E-NOTIZ':40,'E-RAHMEN':9};
 const dxs=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>'\\U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
 function dxf(){
@@ -1027,8 +1069,7 @@ async function exportDXF(){
  await loadScript(LIB.zip);
  const z=new JSZip();const base=fname('x').slice(0,-2);
  z.file(base+'.dxf',dxf());
- const bgb=await store.bgBlob(P);const ext=bgb.type.includes('png')?'png':'jpg';
- z.file('Planhintergrund.'+ext,bgb);
+ const bgb=await store.bgBlob(P).catch(()=>null);let ext='png';if(bgb){ext=(bgb.type||'').includes('png')?'png':'jpg';z.file('Planhintergrund.'+ext,bgb)}
  const W=(P.bg.w*P.bg.mmpx).toFixed(1),Hh=(P.bg.h*P.bg.mmpx).toFixed(1);
  z.file('LIESMICH.txt',`Elektroplan ${P.name||''} – Export für AutoCAD\r\n\r\nDatei ${base}.dxf (DXF R12, Einheiten: Millimeter, 1 Einheit = 1 mm in der Natur)\r\n\r\nLayer: E-STECKDOSE, E-SCHALTER, E-LICHT, E-HAUSTECHNIK, E-VERTEILUNG, E-TEXT, E-HOEHE (Montagehöhen), E-NOTIZ, E-RAHMEN (Planumriss)\r\nJedes Symbol ist ein Block (E_SD = Steckdose, E_SW = Ausschalter, E_SWW = Wechselschalter, E_LI = Leuchte, ...).\r\n\r\nPlanbild als Unterlage einfügen (BILDZUORDNEN / IMAGEATTACH):\r\n  Datei: Planhintergrund.${ext}\r\n  Einfügepunkt: 0,0\r\n  Skalierfaktor: ${W}  (Bildbreite in mm; Bildhöhe ergibt ${Hh})\r\n  Drehung: 0\r\n\r\nAuf einen Architekten-DWG ausrichten: alle Elektro-Layer wählen und mit AUSRICHTEN (ALIGN) auf zwei bekannte Punkte legen.\r\n`);
  const blob=await z.generateAsync({type:'blob'});
@@ -1308,16 +1349,16 @@ function qePropose(){
  const has=(f)=>P.items.some(f);
  const C=[];const add=(label,In,cs,o={})=>C.push(qeDev('mcb',{label,In,cs,...o}));
  for(const z of zones){const zn=z==='alle'?'':z==='tag'?' Tag':' Nacht';
-  if(has(i=>['li','wl','le','sw','swS','swW','swK'].includes(i.t)&&zoneOf(i)===z))add('Licht'+zn,10,1.5,{zone:z});
-  if(has(i=>i.t==='sd'&&!['AP','WM'].includes(i.lab)&&!inType(i,['kueche','kochnische','bad'])&&zoneOf(i)===z))add('Steckdosen'+zn,16,2.5,{zone:z});
+  if(has(i=>['li','wl','le','sw','sw2','swS','swW','swWS','swK','swC','swT','swTS','swTW','swTL','swTZ','swZ','swSl','dim','dimT','swZt','pmK','dz'].includes(i.t)&&zoneOf(i)===z))add('Licht'+zn,10,1.5,{zone:z});
+  if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&!['AP','WM'].includes(i.lab)&&!inType(i,['kueche','kochnische','bad'])&&zoneOf(i)===z))add('Steckdosen'+zn,16,2.5,{zone:z});
  }
- if(has(i=>i.t==='sd'&&(i.lab==='AP'||inType(i,['kueche','kochnische']))))add('Steckdosen Küche',16,2.5,{zone:'tag'});
- if(has(i=>i.t==='sd'&&inType(i,['bad'])&&i.lab!=='WM'))add('Steckdosen Bad',16,2.5,{zone:'nacht'});
+ if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&(i.lab==='AP'||inType(i,['kueche','kochnische']))))add('Steckdosen Küche',16,2.5,{zone:'tag'});
+ if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&inType(i,['bad'])&&i.lab!=='WM'))add('Steckdosen Bad',16,2.5,{zone:'nacht'});
  for(const it of P.items.filter(i=>i.t==='ga')){const k=/koch|herd|indu/i.test(it.lab);add(it.lab||'Geräteanschluss',k?25:16,k?4:2.5,{zone:'tag'})}
  if(has(i=>i.t==='sd'&&i.lab==='WM'))add('Waschmaschine',16,2.5,{zone:'nacht'});
  if(has(i=>i.t==='ac'))add('Klima',16,2.5,{zone:'tag'});
  if(has(i=>i.t==='vmc'))add('Lüftung VMC',10,1.5,{zone:'tag'});
- if(has(i=>i.t==='mo'||i.t==='ro'))add('Rollläden',10,1.5,{zone:'nacht'});
+ if(has(i=>['mo','ro','roS','roZT','roZS'].includes(i.t)))add('Rollläden',10,1.5,{zone:'nacht'});
  if(has(i=>['vs','kl','td','ap','tv','knx','th','bm','rm','tr'].includes(i.t)))add('Schwachstrom / Sprechanlage',10,1.5,{zone:'tag'});
  const A=P.std?.area||rooms.reduce((a,r)=>a+mm2(r),0);
  const minC=A?STD_CIRC(A,L):2;let k=1;while(C.length<minC)add('Reserve '+(k++),16,2.5,{zone:'tag'});
@@ -1327,7 +1368,7 @@ function qePropose(){
  let alt=0;for(const c of C){c.grp=(c.zone&&c.zone!=='alle')?swap(c).id:(alt++%2?f2.id:f1.id);delete c.zone}
  const devs=[qeDev('main',{label:'Hauptschalter',poles:'2P',In:32,cs:6}),f1,f2,...C];
  if(L===3)devs.splice(1,0,qeDev('spd',{label:'Überspannungsschutz Typ 2',In:0}));
- const ev=P.items.filter(i=>i.t==='ev');
+ const ev=P.items.filter(i=>i.t==='ev'||i.t==='evD');
  if(ev.length){const fe=qeDev('rcd',{label:'FI Wallbox',In:40,typ:'A',note:'Typ A nur mit DC-Fehlerstromerkennung (RDC-DD) in der Wallbox, sonst Typ B'});devs.push(fe);devs.push(qeDev('mcb',{label:'Wallbox',In:32,cs:6,grp:fe.id}))}
  const KT=['knx','kth','kpm','kbe','kdi'];let knx=null;
  if(P.items.some(i=>KT.includes(i.t))){const rn=it=>{const r=roomOf(it);return r?(r.name||RTN[r.type].split(' (')[0]):''};
@@ -1335,6 +1376,7 @@ function qePropose(){
   else{const n=P.items.filter(i=>i.t==='knx').length;for(let k=1;k<=n;k++)light.push('Licht '+k)}
   const num=(arr,base)=>{const c={};return arr.map(x=>{const b=(base+' '+x).trim();c[b]=(c[b]||0)+1;return b+(arr.filter(y=>(base+' '+y).trim()===b).length>1?' '+c[b]:'')})};
   knx={on:true,light,roll:num(P.items.filter(i=>i.t==='mo').map(rn),'Rollo'),heat:num(P.items.filter(i=>i.t==='kth'&&i.m!=='SCN-RTN55S.01'&&i.m!=='SCN-TS1UP.01'&&i.m!=='SCN-TFS55.01').map(rn),'Heizung')}}
+ for(const it of P.items.filter(i=>/^sdC/.test(i.t))){const b=it.t==='sdC32'?32:16;devs.push(qeDev('rcbo',{label:(it.lab||'CEE')+' '+b+' A',In:b,cs:b===32?6:2.5,poles:'3P+N'}))}
  return {mode:'auto',L,devs,created:Date.now(),name:'QE Wohnung',knx};
 }
 function inType(it,types){const r=roomOf(it);return !!r&&types.includes(r.type)}
@@ -1516,7 +1558,7 @@ function qeDXF(){
 }
 
 /* ================= Angebot / Mengen als Excel ================= */
-function posName(it){let n=SYM[it.t]?.n||it.t;if(KNXM[it.t]&&it.m)n+=`: MDT ${it.m} ${knxName(it.m)}`;if(it.t==='sd'&&it.n>1)n=`Steckdose ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
+function posName(it){let n=SYM[it.t]?.n||it.t;if(KNXM[it.t]&&it.m)n+=`: MDT ${it.m} ${knxName(it.m)}`;if(isSD(it.t)&&it.n>1)n=`${SYM[it.t].n} ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
  if(it.lab&&it.t!=='tx')n+=it.t==='pt'?' '+it.lab:` (${it.lab})`;return n}
 async function exportXLSX(){
  await loadScript(LIB.xlsx);
