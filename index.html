@@ -261,7 +261,11 @@ const SYM={
  swK:{n:'Kreuzschalter',p:[...SW,['l',-2.3,-2.3,-9,-9],['l',-9,-9,-11.2,-6.8],['l',-2.3,2.3,-9,9],['l',-9,9,-6.8,11.2],['l',2.3,-2.3,9,-9],['l',9,-9,6.8,-11.2]]},
  swT:{n:'Taster',p:[['c',0,0,3.2],['cf',0,0,1.1]]},
  ro:{n:'Rollladen-Taster',p:[['c',0,0,5],['l',0,-3.6,0,3.6],['f',[-1.8,1.6,0,3.8,1.8,1.6]],['f',[-1.8,-1.6,0,-3.8,1.8,-1.6]]]},
- knx:{n:'KNX-Taster',p:[['r',-7,-5,7,5],['t',0,0,4,'KNX']]},
+ knx:{n:'KNX-Tastsensor',p:[['r',-7,-5,7,5],['t',0,0,4,'KNX']],c:'#0a6e8a'},
+ kth:{n:'KNX-Raumtemperaturregler',p:[['r',-7,-5.5,7,5.5],['t',0,0,4,'RTR']],c:'#0a6e8a'},
+ kpm:{n:'KNX-Präsenzmelder',p:[['c',0,0,6],['t',0,0,4.2,'PM']],c:'#0a6e8a'},
+ kbe:{n:'KNX-Tasterschnittstelle',p:[['r',-5.5,-4,5.5,4],['t',0,0,3.8,'BE']],c:'#0a6e8a'},
+ kdi:{n:'KNX-Touchpanel',p:[['r',-8,-6,8,6],['r',-6,-4,6,4],['t',0,0,3.4,'TP']],c:'#0a6e8a'},
  bm:{n:'Bewegungsmelder',p:[['a',0,0,6,0,180],['l',-6,0,6,0],['t',0,2.6,3.6,'BM']]},
  li:{n:'Leuchte Decke',p:[['c',0,0,6],['l',-4.24,-4.24,4.24,4.24],['l',-4.24,4.24,4.24,-4.24]]},
  wl:{n:'Wandleuchte',p:[['c',0,0,6],['l',-4.24,-4.24,4.24,4.24],['l',-4.24,4.24,4.24,-4.24],['l',0,-6,0,-11],['l',-3,-11,3,-11]],w:1},
@@ -283,11 +287,33 @@ const SYM={
 };
 const GROUPS=[
  ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['ga'],['ev']]],
- ['Schalter',[['sw'],['swS'],['swW'],['swK'],['swT'],['ro'],['knx'],['bm']]],
+ ['Schalter',[['sw'],['swS'],['swW'],['swK'],['swT'],['ro'],['bm']]],
+ ['KNX',[['knx',{},'Tastsensor'],['kth',{},'Raumtemp.-Regler'],['kpm',{},'Präsenzmelder'],['kbe',{},'Tasterschnittst.'],['kdi',{},'Touchpanel']]],
  ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['le',{lab:'SE'},'Notleuchte'],['rm']]],
  ['Haustechnik',[['th'],['tv'],['td'],['ap'],['vs'],['kl'],['mo'],['vmc'],['ac']]],
  ['Verteilung',[['pt',{},'Abzweigdose'],['qe'],['tr'],['tx']]]
 ];
+
+/* MDT KNX-Geräte für Symbole im Plan (MDT Preisliste 10/2026, Standardfarbe weiß; andere Farben: Bestellnummer im Feld Beschriftung) */
+const KNXM={
+ knx:[['BE-TA5502.02','Taster 55, 2-fach'],['BE-TA5504.02','Taster 55, 4-fach'],['BE-TA5506.02','Taster 55, 6-fach'],['BE-TA5508.02','Taster 55, 8-fach'],
+  ['BE-TA55P2.02','Taster Plus 55, 2-fach'],['BE-TA55P4.02','Taster Plus 55, 4-fach'],['BE-TA55P6.02','Taster Plus 55, 6-fach'],['BE-TA55P8.02','Taster Plus 55, 8-fach'],
+  ['BE-TA55T2.02','Taster Plus TS 55, 2-fach, Temperatursensor'],['BE-TA55T4.02','Taster Plus TS 55, 4-fach, Temperatursensor'],['BE-TA55T6.02','Taster Plus TS 55, 6-fach, Temperatursensor'],['BE-TA55T8.02','Taster Plus TS 55, 8-fach, Temperatursensor'],
+  ['TAL-5501002.02S','Taster Light 55, 1-fach, Secure'],['TAL-5502002.02S','Taster Light 55, 2-fach, Secure'],['TAL-5504002.02S','Taster Light 55, 4-fach, Secure'],
+  ['TAL-55T1002.02S','Taster Light 55, 1-fach, Temperatursensor, Secure'],['TAL-55T2002.02S','Taster Light 55, 2-fach, Temperatursensor, Secure'],['TAL-55T4002.02S','Taster Light 55, 4-fach, Temperatursensor, Secure'],
+  ['BE-TAS5504.01','Taster Smart 55, Display'],['BE-TAS55T4.01','Taster Smart 55, Display, Temperatur/Feuchte'],
+  ['BE-GTL10W.01','Glastaster II Light, 1-fach'],['BE-GTL20W.01','Glastaster II Light, 2-fach'],['BE-GTL40W.01','Glastaster II Light, 4-fach'],
+  ['BE-GTL1TW.01','Glastaster II Light, 1-fach, Temperatursensor'],['BE-GTL2TW.01','Glastaster II Light, 2-fach, Temperatursensor'],['BE-GTL4TW.01','Glastaster II Light, 4-fach, Temperatursensor'],
+  ['BE-GT20W.02','Glastaster II Smart, Display'],['BE-GT2TW.02','Glastaster II Smart, Display, Temperatursensor'],
+  ['BE-GT04W.01','Glastaster Plus, 4-fach'],['BE-GTT4W.01','Glastaster Plus, 4-fach, Temperatursensor'],['BE-GT08W.01','Glastaster Plus, 8-fach'],['BE-GTT8W.01','Glastaster Plus, 8-fach, Temperatursensor']],
+ kth:[['SCN-RT1UP.01','Raumtemperaturregler 55'],['SCN-RT1UPE.01','Raumtemperaturregler 55, Einstellrad'],['SCN-RTR55S.01','Raumtemperaturregler Smart 55'],['SCN-RTN55S.01','Raumtemperatur-Nebenstelle Smart 55'],['SCN-RTR55O.01','Objektregler 55'],
+  ['SCN-TS1UP.01','Raumtemperatursensor 55'],['SCN-TFS55.01','Raumtemperatur-/Feuchtesensor 55'],['SCN-RTRGW.02','Glas Raumtemperaturregler Smart'],['BE-GT2TW.02','Glastaster II Smart mit Temperatursensor (Regler)'],['BE-TAS55T4.01','Taster Smart 55 mit Temperatur/Feuchte (Regler)']],
+ kpm:[['SCN-P360D1.01','Mini Präsenzmelder 360°'],['SCN-P360D3.03','Präsenzmelder 360°, 3 Sensoren'],['SCN-P360K3.03','Präsenzmelder 360°, 3 Sensoren, Konstantlicht'],['SCN-P360D4.03','Präsenzmelder 360°, 4 Sensoren'],['SCN-P360K4.03','Präsenzmelder 360°, 4 Sensoren, Konstantlicht'],
+  ['SCN-P360L2.03','Präsenzmelder 360° L2 IP44'],['SCN-P360L3.03','Präsenzmelder 360° L3 TS'],['SCN-G360D3.03','Glaspräsenzmelder 360°, 3 Sensoren'],['PSE-PMC01.01S','Micro Präsenzmelder 360°, Secure'],['BWM-55001.03S','Bewegungsmelder/Automatikschalter 55 (Wand), Secure'],['PSE-B552T01.02S','Bewegungsmelder 2,2 m TS 55, Secure']],
+ kbe:[['BE-02001.03S','Tasterschnittstelle 2-fach, potentialfrei, Secure'],['BE-04001.03S','Tasterschnittstelle 4-fach, potentialfrei, Secure'],['BE-02230.03S','Tasterschnittstelle 2-fach, 230 V, Secure']],
+ kdi:[['GTS-04TS.01S','Glas Touch Smart 4 Zoll, Secure'],['GTS-P4TS.01S','Glas Touch Smart Plus 4 Zoll, Secure'],['BE-GTS06TS.01S','Glas Touch Smart 6 Zoll, Secure'],['BE-GTSP6TS.01S','Glas Touch Smart Plus 6 Zoll, Secure'],['BE-GBZW.01','Glas Bedienzentrale Smart']]
+};
+const knxName=m=>{for(const l of Object.values(KNXM)){const x=l.find(y=>y[0]===m);if(x)return x[1]}return ''};
 const RED='#d40d0d';
 const col=t=>SYM[t]?.c||RED;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -613,7 +639,7 @@ stage.addEventListener('pointerdown',e=>{
  const canEdit=!penOnly||e.pointerType!=='touch';
  if(mode==='place'&&canEdit){
   snap();const pre=placeT.pre||{};
-  const it={id:uid(),t:placeT.t,x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,r:0,n:pre.n||1,lab:pre.lab||(placeT.t==='tx'?'Text':placeT.t==='pt'?(lsGet('ptLast')||'PT1'):''),h:null,note:''};
+  const it={id:uid(),t:placeT.t,x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,r:0,n:pre.n||1,lab:pre.lab||(placeT.t==='tx'?'Text':placeT.t==='pt'?(lsGet('ptLast')||'PT1'):''),...(KNXM[placeT.t]&&lsGet('knx_'+placeT.t)?{m:lsGet('knx_'+placeT.t)}:{}),h:null,note:''};
   P.items.push(it);sel=it.id;render();panel();changed();
   drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:true,snapped:true};return;
  }
@@ -672,8 +698,9 @@ function panel(){
  <div class="ph"><span class="ic">${icon(it.t)}</span><select id="pT" aria-label="Symbol">${opts}</select><button id="pX" aria-label="Schließen">✕</button></div>
  <div class="pc">
  <div><label>Drehen</label><div class="seg"><button data-r="-90">↺ 90°</button><button data-r="-15">↺ 15°</button><button data-r="15">↻ 15°</button><button data-r="90">↻ 90°</button></div></div>
- ${it.t!=='tx'&&it.t!=='pt'?`<div><label for="pN">Anzahl (Fach)</label><div class="step"><button id="pM" aria-label="weniger">−</button><input id="pN" type="number" inputmode="numeric" min="1" max="9" value="${it.n||1}"><button id="pP" aria-label="mehr">+</button></div></div>`:'<div></div>'}
+ ${it.t!=='tx'&&it.t!=='pt'&&!KNXM[it.t]?`<div><label for="pN">Anzahl (Fach)</label><div class="step"><button id="pM" aria-label="weniger">−</button><input id="pN" type="number" inputmode="numeric" min="1" max="9" value="${it.n||1}"><button id="pP" aria-label="mehr">+</button></div></div>`:'<div></div>'}
  <div><label for="pL">${it.t==='tx'?'Text':'Beschriftung'}</label><input id="pL" value="${esc(it.lab||'')}" autocomplete="off" placeholder="${it.t==='tx'?'Text':it.t==='pt'?'z. B. PT1':'z. B. 1, 2b, ext, L3'}"></div>
+ ${KNXM[it.t]?`<div class="full"><label for="pMd">MDT-Gerät</label><select id="pMd"><option value="">offen (noch nicht gewählt)</option>${KNXM[it.t].map(([m,d])=>`<option value="${m}"${it.m===m?' selected':''}>${esc(d+' · '+m)}</option>`).join('')}</select></div>`:''}
  ${it.t==='pt'?`<div class="full"><div class="chips">${Array.from({length:12},(_,k)=>'PT'+(k+1)).map(v=>`<button data-pt="${v}"${String(it.lab||'').replace(/\s+/g,'').toUpperCase()===v?' class="on"':''}>${v}</button>`).join('')}</div></div>`:''}
  <div><label for="pH">Höhe ab FFB (mm)</label><input id="pH" type="number" inputmode="numeric" value="${it.h??''}" placeholder="z. B. 1050"></div>
  <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v}</button>`).join('')}<button data-h="">ohne</button></div></div>
@@ -691,6 +718,7 @@ function panel(){
   $('pM').onclick=()=>{upd(i=>i.n=Math.max(1,(i.n||1)-1));$('pN').value=item(sel).n};
   $('pP').onclick=()=>{upd(i=>i.n=Math.min(9,(i.n||1)+1));$('pN').value=item(sel).n};}
  $('pL').oninput=e=>upd(i=>i.lab=e.target.value);
+ if($('pMd'))$('pMd').onchange=e=>{const v=e.target.value;upd(i=>{if(v)i.m=v;else delete i.m});lsSet('knx_'+it.t,v)};
  sd.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{upd(i=>i.lab=b.dataset.pt);lsSet('ptLast',b.dataset.pt);$('pL').value=b.dataset.pt;sd.querySelectorAll('[data-pt]').forEach(x=>x.classList.toggle('on',x===b))});
  $('pH').oninput=e=>upd(i=>i.h=e.target.value?+e.target.value:null);
  $('pO').oninput=e=>upd(i=>i.note=e.target.value);
@@ -840,7 +868,7 @@ function calDialog(){
 }
 
 /* ================= Liste / Legende ================= */
-function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
+function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': MDT '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
  const e=Object.entries(c).sort((a,b)=>a[1].t===b[1].t&&a[1].t==='pt'?(parseInt(a[0].slice(5))||99)-(parseInt(b[0].slice(5))||99):0);return Object.fromEntries(e)}
 $('bList').onclick=()=>{if(!P)return;const c=counts();const notes=P.items.filter(i=>i.note);
  openDlg('Stückliste & Notizen',`<table class="lt"><thead><tr><th></th><th>Symbol</th><th>Stellen</th><th>Stück</th></tr></thead><tbody>${Object.entries(c).map(([t,v])=>`<tr><td>${icon(v.t)}</td><td>${esc(v.name)}</td><td>${v.items}</td><td>${v.n}</td></tr>`).join('')}</tbody></table>
@@ -938,7 +966,7 @@ async function exportPDF(){
   for(const [t,v] of Object.entries(c)){pdfSym(doc,v.t,19,yy-1,0.3,0);doc.setTextColor(0);doc.text(v.name,27,yy);doc.text(String(v.items),110,yy);doc.text(String(v.n),140,yy);yy+=7.5}
   let ny=30;doc.setFont('helvetica','bold');doc.text('Notizen',200,ny);ny+=6;doc.setFont('helvetica','normal');
   noted.forEach((it,i)=>{const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}${it.h?' (h '+it.h+' mm)':''}: ${it.note}`,200);if(ny+ln.length*4>285){doc.addPage('a3','landscape');ny=20}doc.text(ln,200,ny);ny+=ln.length*4+1.5})}
- if(P.vs)await vsPDFPage(doc);else if(P.qe?.devs?.length){QE=P.qe;await qePDF(doc)}
+ if(P.vs)await vsPDFPage(doc);else if(P.qe?.devs?.length)await vsPDFPage(doc,P.qe);
  if(NB.pid!==P.id)await nbLoad();
  if(NB.pages.some(p=>p.s.length)){if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);pdfNotes(doc,false)}
  await save(fname('pdf'),doc.output('blob'));
@@ -1301,7 +1329,13 @@ function qePropose(){
  if(L===3)devs.splice(1,0,qeDev('spd',{label:'Überspannungsschutz Typ 2',In:0}));
  const ev=P.items.filter(i=>i.t==='ev');
  if(ev.length){const fe=qeDev('rcd',{label:'FI Wallbox',In:40,typ:'A',note:'Typ A nur mit DC-Fehlerstromerkennung (RDC-DD) in der Wallbox, sonst Typ B'});devs.push(fe);devs.push(qeDev('mcb',{label:'Wallbox',In:32,cs:6,grp:fe.id}))}
- return {mode:'auto',L,devs,created:Date.now(),name:'QE Wohnung'};
+ const KT=['knx','kth','kpm','kbe','kdi'];let knx=null;
+ if(P.items.some(i=>KT.includes(i.t))){const rn=it=>{const r=roomOf(it);return r?(r.name||RTN[r.type].split(' (')[0]):''};
+  const light=[];if(rooms.length){for(const r of rooms){if(P.items.some(i=>['li','wl'].includes(i.t)&&roomOf(i)===r))light.push('Licht '+(r.name||RTN[r.type].split(' (')[0]))}}
+  else{const n=P.items.filter(i=>i.t==='knx').length;for(let k=1;k<=n;k++)light.push('Licht '+k)}
+  const num=(arr,base)=>{const c={};return arr.map(x=>{const b=(base+' '+x).trim();c[b]=(c[b]||0)+1;return b+(arr.filter(y=>(base+' '+y).trim()===b).length>1?' '+c[b]:'')})};
+  knx={on:true,light,roll:num(P.items.filter(i=>i.t==='mo').map(rn),'Rollo'),heat:num(P.items.filter(i=>i.t==='kth'&&i.m!=='SCN-RTN55S.01'&&i.m!=='SCN-TS1UP.01'&&i.m!=='SCN-TFS55.01').map(rn),'Heizung')}}
+ return {mode:'auto',L,devs,created:Date.now(),name:'QE Wohnung',knx};
 }
 function inType(it,types){const r=roomOf(it);return !!r&&types.includes(r.type)}
 function qeEmpty(){const m=qeDev('main',{label:'Hauptschalter',poles:'2P',In:32,cs:6});return {mode:'manual',devs:[m],created:Date.now(),name:'QE'}}
@@ -1375,7 +1409,7 @@ function vsFrame(){
  f.src='verteiler.html?embed=1';$('vsv').appendChild(f);return VSF.ready;
 }
 async function vsLoad(m){
- await vsFrame();VSF.pid=P.id;VSF.fresh=!m.proj;VSF.key=m.proj?null:'';
+ await vsFrame();VSF.pid=m.tmp?null:P.id;VSF.fresh=!m.proj;VSF.key=m.proj?null:'';
  return new Promise((ok,no)=>{const t=setTimeout(()=>{VSF.wait=null;no(new Error('Verteiler Studio antwortet nicht'))},20000);VSF.wait=i=>{clearTimeout(t);ok(i)};
   VSF.el.contentWindow.postMessage({type:'vs-load',proj:m.proj?JSON.parse(JSON.stringify(m.proj)):null,qe:m.qe||null,meta:vsMeta()},location.origin==='null'?'*':location.origin)});
 }
@@ -1397,8 +1431,8 @@ window.addEventListener('message',e=>{
 });
 $('vsWaitX').onclick=()=>$('vsv').classList.remove('open');
 function svgImg(svg,sc=2){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok({u:c.toDataURL('image/jpeg',0.92),w:im.width,h:im.height})};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
-async function vsPDFPage(doc){
- const i=await vsCall();if(!i)return;doc.addPage('a3','landscape');doc.setTextColor(17,17,17);
+async function vsPDFPage(doc,tmpQe){
+ const i=tmpQe?await vsLoad({qe:tmpQe,tmp:true}).catch(()=>null):await vsCall();if(!i)return;doc.addPage('a3','landscape');doc.setTextColor(17,17,17);
  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Verteilerplan ${i.name||''} – ${P.name||''}`,10,14);
  const put=async(svg,x,y,mw,mh)=>{try{const r=await svgImg(svg);const k=Math.min(mw/r.w,mh/r.h);doc.addImage(r.u,'JPEG',x,y,r.w*k,r.h*k);return r.h*k}catch(e){return 0}};
  doc.setFontSize(10);doc.text('Frontansicht',10,22);const h1=await put(i.fv,10,25,195,120);
@@ -1482,7 +1516,7 @@ function qeDXF(){
 }
 
 /* ================= Angebot / Mengen als Excel ================= */
-function posName(it){let n=SYM[it.t]?.n||it.t;if(it.t==='sd'&&it.n>1)n=`Steckdose ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
+function posName(it){let n=SYM[it.t]?.n||it.t;if(KNXM[it.t]&&it.m)n+=`: MDT ${it.m} ${knxName(it.m)}`;if(it.t==='sd'&&it.n>1)n=`Steckdose ${it.n}-fach`;else if(it.n>1)n+=` ${it.n}×`;
  if(it.lab&&it.t!=='tx')n+=it.t==='pt'?' '+it.lab:` (${it.lab})`;return n}
 async function exportXLSX(){
  await loadScript(LIB.xlsx);
