@@ -666,7 +666,7 @@ async function openProject(id){
 function setMode(m,t){
  mode=m;placeT=t||null;pts=m==='measure'||m==='cal'?[]:pts;if(m==='select'||m==='place')pts=[];
  const b=$('banner');
- if(m==='place'){$('bTxt').textContent=`Tippe in den Plan: „${t.label}“ setzen`;b.style.display='flex'}
+ if(m==='place'){$('bTxt').textContent=`„${t.label}“ setzen: in den Plan tippen. Vorhandenes Symbol antippen = auswählen.`;b.style.display='flex'}
  else if(m==='measure'){$('bTxt').textContent='Messen: zwei Punkte antippen';b.style.display='flex'}
  else if(m==='cal'){$('bTxt').textContent='Maßstab: Anfang und Ende einer bekannten Strecke antippen';b.style.display='flex'}
  else if(m==='room'){$('bTxt').textContent='Raum aufziehen: an der Ecke mit der Tür beginnen';b.style.display='flex'}
@@ -720,6 +720,7 @@ let drag=null,pan=null,pinch=null;
 function toWorld(cx,cy){const r=stage.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.z,y:(cy-r.top-view.y)/view.z}}
 stage.addEventListener('pointerdown',e=>{
  if(!P)return;
+ if(e.pointerType==='mouse'&&e.button>0)return; // rechte/mittlere Maustaste: kein Setzen, kein Verschieben (Rechtsklick siehe contextmenu)
  stage.setPointerCapture(e.pointerId);
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,type:e.pointerType});
  if(ptrs.size===2){drag=null;pan=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,v:{...view}};return}
@@ -727,6 +728,7 @@ stage.addEventListener('pointerdown',e=>{
  const w=toWorld(e.clientX,e.clientY);
  const g=e.target.closest&&e.target.closest('[data-id]');
  const canEdit=!penOnly||e.pointerType!=='touch';
+ if(mode==='place'&&canEdit&&g){const it=item(g.dataset.id);if(it){if(sel!==it.id){sel=it.id;panel()}drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:false};render();return}} // vorhandenes Symbol antippen = auswählen, kein neues setzen
  if(mode==='place'&&canEdit){
   snap();const pre=placeT.pre||{};
   const it={id:uid(),t:placeT.t,x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,r:0,n:pre.n||1,lab:pre.lab||(placeT.t==='tx'?'Text':placeT.t==='pt'?(lsGet('ptLast')||'PT1'):''),...(KNXM[placeT.t]&&lsGet('knx_'+placeT.t)?{m:lsGet('knx_'+placeT.t)}:{}),h:null,note:''};
@@ -765,6 +767,10 @@ function up(e){
  if(pan){if(!pan.moved&&mode==='select'&&sel){sel=null;panel();render()}pan=null}
 }
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+/* Rechtsklick: auf Symbol = löschen (rückgängig mit ↶), auf leere Fläche = Setzen beenden */
+stage.addEventListener('contextmenu',e=>{e.preventDefault();if(!P)return;const g=e.target.closest&&e.target.closest('[data-id]');
+ if(g&&item(g.dataset.id)){sel=g.dataset.id;delSel();toast('Symbol gelöscht · Rückgängig mit ↶ oder Strg+Z',2500)}
+ else if(mode!=='select')setMode('select')});
 stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();const f=Math.exp(-e.deltaY*0.0015);const z=Math.max(0.05,Math.min(20,view.z*f));const wx=(e.clientX-r.left-view.x)/view.z,wy=(e.clientY-r.top-view.y)/view.z;view={z,x:e.clientX-r.left-wx*z,y:e.clientY-r.top-wy*z};fitted=false;applyView();render()},{passive:false});
 addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select'))return;
