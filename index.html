@@ -628,6 +628,7 @@ function render(){
  if(!P)return;
  const ov=$('ov');
  let h=roomsSVG()+P.items.map(it=>itemSVG(it)).join('');
+ h+=cbRouteSVG();
  if(ckDrag?.mv){const x=Math.min(ckDrag.sx,ckDrag.ex),y=Math.min(ckDrag.sy,ckDrag.ey),c=ckCur()?.col||'#888';h+=`<rect x="${x}" y="${y}" width="${Math.abs(ckDrag.ex-ckDrag.sx)}" height="${Math.abs(ckDrag.ey-ckDrag.sy)}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="${2/view.z}" stroke-dasharray="${6/view.z} ${4/view.z}"/>`}
  if(pts.length){
   const sw=2.5/view.z;
@@ -1249,13 +1250,13 @@ function ckTable(){const {st,open}=ckStats();return `<table class="lt"><thead><t
 function ckDlg(){if(!P)return;const L=ckList();
  if(!L.length){openDlg('Stromkreise',`<p>Im Projekt gibt es noch keinen Verteiler mit Leitungsschutzschaltern. Lege zuerst den Verteiler an (Vorschlag vom Programm oder selbst zeichnen), dann kannst du hier jedes Symbol einem Automaten zuordnen.</p><div class="row"><button class="pri" id="ckQe">Verteiler anlegen</button></div>`);$('ckQe').onclick=()=>{dlg.close();qeStart()};return}
  openDlg('Stromkreise',`<p class="hint">Jedes Symbol einem Leitungsschutzschalter aus dem Verteiler zuordnen. Im Plan: Kreis wählen, dann Symbole antippen oder ein Rechteck darüber ziehen. Nochmals antippen entfernt die Zuordnung.</p>
- <div class="row"><button class="pri" id="ckGo">Im Plan zuordnen</button><button id="ckAu">Automatisch zuordnen</button><button id="ckQ">Verteiler öffnen</button></div>
+ <div class="row"><button class="pri" id="ckGo">Im Plan zuordnen</button><button id="ckAu">Automatisch zuordnen</button><button id="ckQ">Verteiler öffnen</button><button id="ckCb">Kabelliste</button></div>
  <label class="chk"><input type="checkbox" id="ckSh" ${P.showCk?'checked':''}> Stromkreise immer im Plan und im PDF zeigen (Farbe und Kreisnummer)</label>
  <label for="ckMx">Höchstens Steckdosen je Kreis (Warnung)</label><input id="ckMx" type="number" min="1" max="40" value="${P.ckMax||10}" style="width:100px">
  <div id="ckT">${ckTable()}</div>`);
  const bind=()=>$('dB').querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>{ckAct=b.dataset.cka;dlg.close();setMode('ck')});bind();
  $('ckGo').onclick=()=>{dlg.close();setMode('ck')};
- $('ckQ').onclick=()=>{dlg.close();vsOpen({proj:P.vs})};
+ $('ckQ').onclick=()=>{dlg.close();vsOpen({proj:P.vs})};$('ckCb').onclick=cbDlg;
  $('ckSh').onchange=e=>{P.showCk=e.target.checked;render();changed()};
  $('ckMx').oninput=e=>{P.ckMax=Math.max(1,parseInt(e.target.value)||10);changed();$('ckT').innerHTML=ckTable();bind()};
  $('ckAu').onclick=()=>{const has=P.items.some(i=>i.ck&&ckOf(i));const go=all=>{const n=ckAuto(all);$('ckT').innerHTML=ckTable();bind();render();toast(n+' Symbole zugeordnet. Bitte prüfen.',4000)};
@@ -1312,14 +1313,63 @@ function ckXLSX(wb){const {st}=ckStats();if(!st.size)return;const w=wb.addWorksh
   const r=w.addRow([c.ref,c.lbl,`${c.ch}${c.a} A`,c.cab,e.sd,e.li,e.ot,rooms,e.warn.join('; ')]);r.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c.col.slice(1).toUpperCase()}};r.getCell(1).font={bold:true,color:{argb:'FFFFFFFF'}}}}
 $('bCk').onclick=()=>{if(mode==='ck'){setMode('select');return}ckDlg()};
 
+
+/* ================= Kabelliste: Leitungslängen je Stromkreis schätzen ================= */
+const CBDEF={lay:'boden',rh:2.7,add:15,hq:1.5};
+const cbOpt=()=>({...CBDEF,...(P.cb||{})});
+const cbCores=c=>/^3N|^4/.test(c.p)?5:/^3$/.test(c.p)?4:3;
+const cbPipe=c=>c.cab<=2.5?20:c.cab<=6?25:32;
+const cbQE=()=>P.items.find(i=>i.t==='qe');
+function cbRoute(c){const q=cbQE();const its=P.items.filter(i=>i.ck===c.id);if(!q||!its.length)return null;
+ const path=[q],left=[...its];let cur=q;while(left.length){let bi=0,bd=1e18;left.forEach((i,k)=>{const d=Math.abs(i.x-cur.x)+Math.abs(i.y-cur.y);if(d<bd){bd=d;bi=k}});cur=left.splice(bi,1)[0];path.push(cur)}
+ return path}
+function cbCalc(){const o=cbOpt(),mm=P.bg.mmpx,{L}=ckStats(),R=[];if(!mm||!cbQE())return {R,o,err:!mm?'Ohne Maßstab keine Längen: bitte Maßstab kalibrieren (Einstellungen).':'Im Plan fehlt das Symbol „Verteiler“ (Kategorie Verteilung): dort beginnen alle Leitungen.'};
+ const hOf=i=>i.h!=null?i.h/1000:(LIGHTT.includes(i.t)&&!/^sw|^dim/.test(i.t)||['vmc','ac','bm','pmK'].includes(i.t)?o.rh:0.3);
+ for(const c of L){const path=cbRoute(c);if(!path)continue;let hz=0;for(let k=1;k<path.length;k++)hz+=(Math.abs(path[k].x-path[k-1].x)+Math.abs(path[k].y-path[k-1].y))*mm/1000;
+  const v=i=>o.lay==='decke'?Math.max(0,o.rh-hOf(i)):hOf(i);const its=path.slice(1);
+  const vt=(o.lay==='decke'?Math.max(0,o.rh-o.hq):o.hq)+its.reduce((a,i)=>a+2*v(i),0)-v(its[its.length-1]);
+  const len=Math.ceil((hz+vt)*(1+o.add/100));R.push({c,n:its.length,hz,vt,len,cores:cbCores(c),pipe:cbPipe(c),path})}
+ return {R,o}}
+function cbTotals(R){const w=new Map(),p=new Map();const col=n=>n===5?['braun','schwarz','grau','blau','gelb-grün']:n===4?['braun','schwarz','grau','gelb-grün']:['braun','blau','gelb-grün'];
+ for(const r of R){for(const k of col(r.cores)){const key=`Einzelader FS17 ${String(r.c.cab).replace('.',',')} mm² ${k}`;w.set(key,(w.get(key)||0)+r.len)}
+  const pk=`Isolierrohr flexibel Ø ${r.pipe} mm`;p.set(pk,(p.get(pk)||0)+r.len)}
+ return {wires:[...w].sort((a,b)=>a[0].localeCompare(b[0],'de')),pipes:[...p].sort()}}
+function cbDlg(){if(!P)return;if(!ckList().length){ckDlg();return}
+ const draw=()=>{const {R,o,err}=cbCalc();const T=cbTotals(R);const open=ckStats().open;
+  $('cbB').innerHTML=err?`<div class="msg">${esc(err)}</div>`:`${R.length?`<table class="lt"><thead><tr><th>Kreis</th><th>Symbole</th><th>Leitung</th><th>Querschnitt</th><th>Länge</th></tr></thead><tbody>${R.map(r=>`<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${r.c.col}"></span> <b>${esc(r.c.ref)}</b> ${esc(r.c.lbl)}</td><td>${r.n}</td><td>${r.cores}×</td><td>${String(r.c.cab).replace('.',',')} mm²</td><td><b>${r.len} m</b>${r.c.len&&Math.abs(r.c.len-r.len)>2?`<br><small class="hint">Verteiler: ${r.c.len} m</small>`:''}</td></tr>`).join('')}</tbody></table>
+  <h4>Material gesamt</h4><table class="lt"><tbody>${[...T.wires,...T.pipes].map(([n,m])=>`<tr><td>${esc(n)}</td><td style="text-align:right"><b>${m} m</b></td></tr>`).join('')}</tbody></table>`:'<p class="hint">Noch keine Symbole einem Stromkreis zugeordnet.</p>'}
+  ${open?`<p class="msg">${open} Symbole ohne Stromkreis sind nicht enthalten.</p>`:''}
+  <p class="hint">Schätzung: Weg vom Verteiler zum nächsten Symbol entlang der Wände (rechtwinklig), dazu senkrecht ${o.lay==='decke'?'von der Decke':'vom Boden'} zu jeder Dose und zurück, plus ${o.add} % Zuschlag. Schaltdrähte (Wechsel-, Kreuzschaltung) und Steuerleitungen sind nicht enthalten.</p>`;
+  $('cbV').disabled=!R.length};
+ const o=cbOpt();
+ openDlg('Kabelliste (Schätzung)',`<div class="grid2"><div><label for="cbL">Verlegung</label><select id="cbL"><option value="boden"${o.lay==='boden'?' selected':''}>Rohre im Boden</option><option value="decke"${o.lay==='decke'?' selected':''}>Rohre in der Decke</option></select></div>
+ <div><label for="cbA">Zuschlag (%)</label><input id="cbA" type="number" value="${o.add}" min="0" max="100"></div><div><label for="cbH">Raumhöhe (m)</label><input id="cbH" type="number" step="0.05" value="${o.rh}"></div><div><label for="cbQ">Höhe Verteiler-Mitte (m)</label><input id="cbQ" type="number" step="0.05" value="${o.hq}"></div></div>
+ <label class="chk"><input type="checkbox" id="cbR" ${P.showRoute?'checked':''}> Leitungsweg im Plan zeigen (beim Zuordnen der Stromkreise)</label>
+ <div id="cbB"></div><div class="row"><button id="cbV">Längen in den Verteiler übernehmen</button></div>`);
+ const set=()=>{P.cb={lay:$('cbL').value,add:+$('cbA').value||0,rh:parseFloat(String($('cbH').value).replace(',','.'))||2.7,hq:parseFloat(String($('cbQ').value).replace(',','.'))||1.5};changed();draw()};
+ ['cbL','cbA','cbH','cbQ'].forEach(i=>$(i).oninput=set);$('cbR').onchange=e=>{P.showRoute=e.target.checked;render();changed()};
+ $('cbV').onclick=()=>{const {R}=cbCalc();if(!R.length||!P.vs)return;let n=0;for(const r of R){const d=P.vs.rows.flat().find(x=>x.id===r.c.id);if(d&&d.len!==r.len){d.len=r.len;n++}}changed();draw();toast(n?`${n} Leitungslängen im Verteiler eingetragen (für Spannungsfall-Prüfung)`:'Längen sind schon aktuell')};
+ draw()}
+function cbRouteSVG(){if(!(P.showRoute&&mode==='ck'))return '';const c=ckCur();if(!c)return '';const path=cbRoute(c);if(!path)return '';
+ let d=`M${path[0].x} ${path[0].y}`;for(let k=1;k<path.length;k++)d+=` H${path[k].x} V${path[k].y}`;
+ return `<path d="${d}" fill="none" stroke="${c.col}" stroke-width="${3/view.z}" stroke-dasharray="${10/view.z} ${6/view.z}" stroke-linejoin="round" opacity=".85"/>`}
+function cbPDF(doc){const {R}=cbCalc();if(!R.length)return;const T=cbTotals(R);doc.addPage('a3','landscape');doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Kabelliste (Schätzung) – ${P.name||''}`,15,18);
+ let y=30;doc.setFontSize(9);['Kreis','Bezeichnung','Leitung','Querschnitt','Länge'].forEach((h,i)=>doc.text(h,[15,32,110,130,160][i],y));y+=6;doc.setFont('helvetica','normal');
+ const fx=t=>String(t).replace(/²/g,'2').replace(/Ø/g,'D').replace(/[–—]/g,'-');
+ for(const r of R){if(y>285){doc.addPage('a3','landscape');y=20}doc.text(r.c.ref,15,y);doc.text(fx(doc.splitTextToSize(r.c.lbl||'',75)[0]||''),32,y);doc.text(r.cores+'x',110,y);doc.text(String(r.c.cab).replace('.',',')+' mm2',130,y);doc.text(r.len+' m',160,y);y+=6}
+ let y2=30;doc.setFont('helvetica','bold');doc.text('Material gesamt',215,y2);y2+=6;doc.setFont('helvetica','normal');for(const [n,m] of [...T.wires,...T.pipes]){doc.text(fx(n),215,y2);doc.text(m+' m',380,y2,{align:'right'});y2+=5.5}
+ doc.setFontSize(8);doc.setTextColor(90);doc.text(fx(`Schätzung ab Verteiler entlang der Wände, ${cbOpt().lay==='decke'?'Decke':'Boden'}, +${cbOpt().add} % Zuschlag, ohne Schaltdrähte.`),215,y2+4);doc.setTextColor(0)}
+$('bCb')&&($('bCb').onclick=cbDlg);
+
 /* ================= Liste / Legende ================= */
 function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': '+knxBrand(i.m)+' '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
  const e=Object.entries(c).sort((a,b)=>a[1].t===b[1].t&&a[1].t==='pt'?(parseInt(a[0].slice(5))||99)-(parseInt(b[0].slice(5))||99):0);return Object.fromEntries(e)}
 $('bList').onclick=()=>{if(!P)return;const c=counts();const notes=P.items.filter(i=>i.note);
  openDlg('Stückliste & Notizen',`<table class="lt"><thead><tr><th></th><th>Symbol</th><th>Stellen</th><th>Stück</th></tr></thead><tbody>${Object.entries(c).map(([t,v])=>`<tr><td>${icon(v.t)}</td><td>${esc(v.name)}</td><td>${v.items}</td><td>${v.n}</td></tr>`).join('')}</tbody></table>
  ${ckList().length?`<h4>Stromkreise</h4>${ckTable()}`:''}
+ ${(()=>{const {R}=cbCalc();if(!R.length)return '';const T=cbTotals(R);return `<h4>Leitungen (Schätzung)</h4><table class="lt"><tbody>${[...T.wires,...T.pipes].map(([n,m])=>`<tr><td>${esc(n)}</td><td style="text-align:right">${m} m</td></tr>`).join('')}</tbody></table><div class="row"><button id="lCb">Kabelliste je Kreis</button></div>`})()}
  <h4>Notizen (${notes.length})</h4>${notes.length?notes.map(i=>`<div class="pl"><div><b>${esc(SYM[i.t].n)} ${esc(i.lab||'')}</b><small>${esc(i.note)}</small></div><span class="pb"><button data-g="${esc(i.id)}">Zeigen</button></span></div>`).join(''):'<p class="hint">Keine Notizen.</p>'}`);
- $('dB').querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>{ckAct=b.dataset.cka;dlg.close();setMode('ck')});
+ $('dB').querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>{ckAct=b.dataset.cka;dlg.close();setMode('ck')});if($('lCb'))$('lCb').onclick=cbDlg;
  $('dB').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{dlg.close();const i=item(b.dataset.g);const r=stage.getBoundingClientRect();view.z=Math.max(view.z,1);view.x=r.width/2-i.x*view.z;view.y=r.height/2-i.y*view.z;applyView();setSel(i.id)});
 };
 $('bFit').onclick=fit;
@@ -1417,7 +1467,7 @@ async function exportPDF(){
   let ny=30;doc.setFont('helvetica','bold');doc.text('Notizen',200,ny);ny+=6;doc.setFont('helvetica','normal');
   noted.forEach((it,i)=>{const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}${it.h?' (h '+it.h+' mm)':''}: ${it.note}`,200);if(ny+ln.length*4>285){doc.addPage('a3','landscape');ny=20}doc.text(ln,200,ny);ny+=ln.length*4+1.5})}
  if(P.vs)await vsPDFPage(doc);else if(P.qe?.devs?.length)await vsPDFPage(doc,P.qe);
- ckPDF(doc);
+ ckPDF(doc);cbPDF(doc);
  if(NB.pid!==P.id)await nbLoad();
  if(NB.pages.some(p=>p.s.length)){if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);pdfNotes(doc,false)}
  await save(fname('pdf'),doc.output('blob'));
@@ -1989,6 +2039,7 @@ async function exportXLSX(){
  if(vi){const g=new Map();for(const b of vi.bom||[]){const nm=b.art?`Siemens ${b.art} – ${b.name}`:b.name;const e=g.get(nm)||{name:nm,h:'',n:0,p:b.price||0};e.n+=b.n;g.set(nm,e)}if(vi.enc)g.set('enc',{name:'Verteilergehäuse',h:'',n:1,p:vi.enc});groups.set('Verteiler '+(vi.name||''),g)}
  else if(P.qe?.devs?.length){const g=new Map();for(const d of P.qe.devs){const nm=`Siemens ${d.art||''} – ${QK[d.kind]}${d.kind==='spd'?'':d.kind==='rcd'?` ${d.In} A ${d.IdN} mA Typ ${d.typ}`:` ${d.kind==='main'?'2P':'1P+N'} ${d.ch}${d.In}`}`;const e=g.get(nm)||{name:nm,h:'',n:0};e.n++;g.set(nm,e)}
   const T=qeTotals(P.qe);g.set('box',{name:`Verteilergehäuse ${T.box} TE`,h:'',n:1});groups.set('Verteiler '+(P.qe.name||''),g)}
+ {const {R}=cbCalc();if(R.length){const T=cbTotals(R),g=new Map();for(const [n,m] of [...T.wires,...T.pipes])g.set(n,{name:n+' (m)',h:'',n:m});groups.set('Leitungen (Schätzung)',g)}}
  let row=7,pos=1;const subRows=[];
  for(const [rn,g] of groups){
   const t=ws.getRow(row);t.getCell(2).value=rn;t.font={bold:true};t.getCell(1).fill=t.getCell(2).fill=t.getCell(3).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6F6EF'}};row++;
@@ -2004,7 +2055,8 @@ async function exportXLSX(){
  const w2=wb.addWorksheet('Summe je Position');w2.columns=[{header:'Bezeichnung',width:46},{header:'Menge',width:10}];w2.getRow(1).font={bold:true};
  const all=new Map();for(const g of groups.values())for(const e of g.values())all.set(e.name,(all.get(e.name)||0)+e.n);
  [...all].sort((a,b)=>a[0].localeCompare(b[0],'de')).forEach(([n,m])=>w2.addRow([n,m]));
- ckXLSX(wb);
+ ckXLSX(wb);{const {R}=cbCalc();if(R.length){const w=wb.addWorksheet('Kabelliste');w.columns=[{header:'Kreis',width:8},{header:'Bezeichnung',width:30},{header:'Adern',width:8},{header:'Querschnitt mm²',width:15},{header:'Symbole',width:9},{header:'waagrecht m',width:12},{header:'senkrecht m',width:12},{header:'Länge inkl. Zuschlag m',width:22},{header:'Rohr Ø mm',width:11}];w.getRow(1).font={bold:true};
+  for(const r of R)w.addRow([r.c.ref,r.c.lbl,r.cores,r.c.cab,r.n,Math.round(r.hz*10)/10,Math.round(r.vt*10)/10,r.len,r.pipe])}}
  const buf=await wb.xlsx.writeBuffer();
  await save(fname('x').slice(0,-2)+' Angebot.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
