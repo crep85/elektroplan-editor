@@ -45,6 +45,7 @@ legend{font-size:14px;font-weight:800;padding:0 6px;color:var(--emd)}
 header{display:flex;align-items:center;gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:var(--em);color:#fff;flex:none}
 header button{flex:none;display:flex;align-items:center;gap:7px;background:transparent;border-color:rgba(255,255,255,.4);color:#fff;padding:0 12px}
 header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/*hts*/.htg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}.htr{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}.htr .ic svg{width:26px;height:26px}.htn{flex:1;font-size:14px}.htr input{width:78px;flex:none}
 header .hlogo{height:38px;width:auto;max-width:120px;object-fit:contain;background:#fff;border-radius:7px;padding:3px 6px;flex:none}
 @media (max-width:440px){header .hlogo{display:none}}
 header .tt{flex:1;min-width:110px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:0 6px;overflow:hidden}
@@ -63,7 +64,7 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
 @media (max-width:1100px),(orientation:portrait){header .hlogo{height:32px;max-width:78px;padding:2px 4px}#bProj span{display:none}#bProj{padding:0 10px}}
 @media (max-width:760px){header .tt{min-width:0}}
 @media (max-width:640px){header .hlogo{height:30px;max-width:62px;padding:2px 3px}}
-@media (max-width:900px) and (min-width:761px){header button{padding:0;width:42px;justify-content:center}header{gap:3px}header .tt{min-width:0}}
+@media (max-width:960px) and (min-width:761px){header button{padding:0;width:42px;justify-content:center}header{gap:3px}header .tt{min-width:0}}
 @media (max-height:500px) and (orientation:landscape){header{padding-top:3px;padding-bottom:3px}header button{min-height:40px}header h1{font-size:16px}#st{display:none}}
 #st{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -79,6 +80,7 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
   <button id="bNote" class="sec" title="Notizblatt A4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Notizblatt</span></button>
   <button id="bRoom" class="sec" title="Räume und Standard-Installation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Räume</span></button>
   <button id="bQe" class="sec" title="Verteilerplan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8v4m4-4v4m4-4v4M7 16h10"/></svg><span>Verteiler</span></button>
+  <button id="bHt" class="sec" title="Installationshöhen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 6l3-3 3 3M4 18l3 3 3-3"/><path d="M14 4h6M14 8h3M14 12h6M14 16h3M14 20h6"/></svg><span>Höhen</span></button>
   <button id="bSet" class="sec" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Einstellungen</span></button>
   <button id="bMore" title="Weitere Funktionen" aria-label="Weitere Funktionen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
   <button id="bExp" class="warn" title="Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span>Export</span></button>
@@ -337,8 +339,8 @@ const SYM={
  tx:{n:'Text',p:[]}
 };
 const GROUPS=[
- ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['sd',{n:4},'4-fach'],['sd',{n:5},'5-fach'],['sd',{n:6},'6-fach'],['sdS',{},'geschaltet'],['sdB',{},'bipasso 10/16 A'],['sdU',{},'universale'],['sd10',{},'10 A (P11)'],['sdUSB',{},'USB A/C'],['sdSU',{},'Schuko + USB'],['sdKD',{},'Klappdeckel'],['sdL',{},'mit Kontrolll.'],['sdUe',{},'Überspannung'],['sdN',{},'Notstrom/USV'],['sdBo',{},'Boden'],['sdC16',{},'CEE 16 A'],['sdC32',{},'CEE 32 A'],['ga'],['ev',{},'Wallbox'],['evD',{},'Wallbox + Daten']]],
- ['Schalter',[['sw'],['sw2'],['swS'],['swW'],['swWS'],['swK'],['swC'],['swT'],['swTS'],['swTW'],['swTL'],['swTZ'],['swZ'],['swSl'],['dim'],['dimT'],['swZt'],['ro',{},'Rollladen-Taster'],['roS',{},'Rollladen-Schalter'],['roZT',{},'Zentral-Rollotaster'],['roZS',{},'Zentral-Rolloschalter'],['bm'],['pmK'],['dz']]],
+ ['Steckdosen',[['sd'],['sd',{lab:'IP44'},'Steckd. IP44'],['sd',{n:2},'2-fach'],['sd',{n:3},'3-fach'],['sd',{n:4},'4-fach'],['sd',{n:5},'5-fach'],['sd',{n:6},'6-fach'],['sd',{n:2,hk:'bett_sd'},'am Bett'],['sdS',{},'geschaltet'],['sdB',{},'bipasso 10/16 A'],['sdU',{},'universale'],['sd10',{},'10 A (P11)'],['sdUSB',{},'USB A/C'],['sdSU',{},'Schuko + USB'],['sdKD',{},'Klappdeckel'],['sdL',{},'mit Kontrolll.'],['sdUe',{},'Überspannung'],['sdN',{},'Notstrom/USV'],['sdBo',{},'Boden'],['sdC16',{},'CEE 16 A'],['sdC32',{},'CEE 32 A'],['ga'],['ev',{},'Wallbox'],['evD',{},'Wallbox + Daten']]],
+ ['Schalter',[['sw'],['sw2'],['swS'],['swW'],['swW',{hk:'bett_sw'},'Wechsel am Bett'],['swWS'],['swK'],['swC'],['swT'],['swTS'],['swTW'],['swTL'],['swTZ'],['swZ'],['swSl'],['dim'],['dimT'],['swZt'],['ro',{},'Rollladen-Taster'],['roS',{},'Rollladen-Schalter'],['roZT',{},'Zentral-Rollotaster'],['roZS',{},'Zentral-Rolloschalter'],['bm'],['pmK'],['dz']]],
  ['KNX',[['knx1',{},'Tastsensor 1-fach'],['knx2',{},'Tastsensor 2-fach'],['knx3',{},'Tastsensor 3-fach'],['knx4',{},'Tastsensor 4-fach'],['knx',{},'Tastsensor (alle)'],['kth',{},'Raumtemp.-Regler'],['kpm',{},'Präsenzmelder'],['kbe2',{},'Tasterschnittst. 2-fach'],['kbe4',{},'Tasterschnittst. 4-fach'],['kbe6',{},'Tasterschnittst. 6-fach'],['kbe',{},'Tasterschnittst. (alle)'],['kdi',{},'Touchpanel']]],
  ['Licht',[['li'],['wl'],['wl',{lab:'ext'},'Außenleuchte'],['le',{lab:'SE'},'Notleuchte'],['rm']]],
  ['Haustechnik',[['th'],['tv'],['td'],['ap'],['vs'],['kl'],['mo'],['vmc'],['ac']]],
@@ -731,7 +733,7 @@ stage.addEventListener('pointerdown',e=>{
  if(mode==='place'&&canEdit&&g){const it=item(g.dataset.id);if(it){if(sel!==it.id){sel=it.id;panel()}drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:false};render();return}} // vorhandenes Symbol antippen = auswählen, kein neues setzen
  if(mode==='place'&&canEdit){
   snap();const pre=placeT.pre||{};
-  const it={id:uid(),t:placeT.t,x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,r:0,n:pre.n||1,lab:pre.lab||(placeT.t==='tx'?'Text':placeT.t==='pt'?(lsGet('ptLast')||'PT1'):''),...(KNXM[placeT.t]&&lsGet('knx_'+placeT.t)?{m:lsGet('knx_'+placeT.t)}:{}),h:null,note:''};
+  const it={id:uid(),t:placeT.t,x:Math.round(w.x*10)/10,y:Math.round(w.y*10)/10,r:0,n:pre.n||1,lab:pre.lab||(placeT.t==='tx'?'Text':placeT.t==='pt'?(lsGet('ptLast')||'PT1'):''),...(KNXM[placeT.t]&&lsGet('knx_'+placeT.t)?{m:lsGet('knx_'+placeT.t)}:{}),h:hDef(pre.hk||placeT.t),...(pre.hk?{hk:pre.hk}:{}),note:''};
   P.items.push(it);sel=it.id;render();panel();changed();
   drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:true,snapped:true};return;
  }
@@ -789,7 +791,7 @@ function panel(){
  if(!it){sd.classList.remove('open');sd.innerHTML='';return}
  sd.classList.add('open');
  const opts=Object.entries(SYM).map(([k,v])=>`<option value="${k}"${k===it.t?' selected':''}>${esc(v.n)}</option>`).join('');
- const HP=[300,350,1050,1100,1650,2200];
+ const HP=[300,600,1000,1100,1500,1800,2200];
  sd.innerHTML=`<button class="grab" id="pG" aria-label="Feld ein- oder ausklappen"></button>
  <div class="ph"><span class="ic">${icon(it.t)}</span><select id="pT" aria-label="Symbol">${opts}</select><button id="pX" aria-label="Schließen">✕</button></div>
  <div class="pc">
@@ -798,8 +800,8 @@ function panel(){
  <div><label for="pL">${it.t==='tx'?'Text':'Beschriftung'}</label><input id="pL" value="${esc(it.lab||'')}" autocomplete="off" placeholder="${it.t==='tx'?'Text':it.t==='pt'?'z. B. PT1':'z. B. 1, 2b, ext, L3'}"></div>
  ${KNXM[it.t]?`<div class="full"><label for="pMd">KNX-Gerät (MDT, Gira, Berker, Hager)</label><select id="pMd"><option value="">offen (noch nicht gewählt)</option>${knxOpts(it.t,it.m)}</select></div>`:''}
  ${it.t==='pt'?`<div class="full"><div class="chips">${Array.from({length:12},(_,k)=>'PT'+(k+1)).map(v=>`<button data-pt="${v}"${String(it.lab||'').replace(/\s+/g,'').toUpperCase()===v?' class="on"':''}>${v}</button>`).join('')}</div></div>`:''}
- <div><label for="pH">Höhe ab FFB (mm)</label><input id="pH" type="number" inputmode="numeric" value="${it.h??''}" placeholder="z. B. 1050"></div>
- <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v}</button>`).join('')}<button data-h="">ohne</button></div></div>
+ <div><label for="pH">Höhe ab FFB (cm)</label><input id="pH" type="number" inputmode="decimal" value="${it.h!=null?it.h/10:''}" placeholder="z. B. 105"></div>
+ <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v/10}</button>`).join('')}<button data-h="">ohne</button><button data-hs="1" title="Standardhöhe aus „Höhen“">Standard${hDef(it.hk||it.t)!=null?' '+hDef(it.hk||it.t)/10:''}</button></div></div>
  <div class="full"><label for="pO">Notiz (vor Ort mit Kunde)</label><textarea id="pO" rows="2" placeholder="z. B. Kunde wünscht 2-fach, Höhe 1,10 m">${esc(it.note||'')}</textarea></div>
  ${it.imp?`<div class="full imp"><span>Aus der Zeichnung übernommen, bitte prüfen.</span><button id="pOk" class="pri">Geprüft</button><button id="pOkA">Alle importierten geprüft</button></div>`:''}
  <div class="full acts"><button id="pD">Duplizieren</button><button id="pDel" class="warn">Löschen</button></div>
@@ -808,16 +810,17 @@ function panel(){
  let first=true;const once=()=>{if(first){snap();first=false}};
  const upd=(f)=>{const i=item(sel);if(!i)return;once();f(i);render();changed()};
  $('pX').onclick=()=>setSel(null);
- $('pT').onchange=e=>{upd(i=>i.t=e.target.value);const m=sd.classList.contains('min');panel();sd.classList.toggle('min',m)};
+ $('pT').onchange=e=>{upd(i=>{i.t=e.target.value;delete i.hk});const m=sd.classList.contains('min');panel();sd.classList.toggle('min',m)};
  sd.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>upd(i=>i.r=(((i.r||0)+ +b.dataset.r)%360+360)%360));
- sd.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{upd(i=>i.h=b.dataset.h?+b.dataset.h:null);$('pH').value=b.dataset.h;sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===b&&!!b.dataset.h))});
+ sd.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{upd(i=>i.h=b.dataset.h?+b.dataset.h:null);$('pH').value=b.dataset.h?b.dataset.h/10:'';sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x===b&&!!b.dataset.h))});
  if($('pN')){$('pN').oninput=e=>upd(i=>i.n=Math.max(1,Math.min(9,parseInt(e.target.value)||1)));
   $('pM').onclick=()=>{upd(i=>i.n=Math.max(1,(i.n||1)-1));$('pN').value=item(sel).n};
   $('pP').onclick=()=>{upd(i=>i.n=Math.min(9,(i.n||1)+1));$('pN').value=item(sel).n};}
  $('pL').oninput=e=>upd(i=>i.lab=e.target.value);
  if($('pMd'))$('pMd').onchange=e=>{const v=e.target.value;upd(i=>{if(v)i.m=v;else delete i.m});lsSet('knx_'+it.t,v)};
  sd.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{upd(i=>i.lab=b.dataset.pt);lsSet('ptLast',b.dataset.pt);$('pL').value=b.dataset.pt;sd.querySelectorAll('[data-pt]').forEach(x=>x.classList.toggle('on',x===b))});
- $('pH').oninput=e=>upd(i=>i.h=e.target.value?+e.target.value:null);
+ $('pH').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));upd(i=>i.h=v>=0?Math.round(v*10):null);sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',!!x.dataset.h&&+x.dataset.h===item(sel)?.h))};
+ const hs=sd.querySelector('[data-hs]');if(hs)hs.onclick=()=>{const d=hDef(it.hk||it.t);upd(i=>i.h=d);$('pH').value=d!=null?d/10:'';sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',!!x.dataset.h&&+x.dataset.h===d))};
  $('pO').oninput=e=>upd(i=>i.note=e.target.value);
  $('pD').onclick=()=>{const i=item(sel);snap();const c={...i,id:uid(),x:i.x+(P.sym||30),y:i.y};P.items.push(c);sel=c.id;render();panel();changed()};
  $('pDel').onclick=delSel;
@@ -1175,6 +1178,35 @@ function calDialog(){
  $('cA').onclick=()=>{dlg.close();setMode('select')};
  $('cO').onclick=()=>{const m=parseFloat(String($('cL').value).replace(',','.'));if(!(m>0))return;P.bg.mmpx=m*1000/d;changed();dlg.close();setMode('select');toast('Maßstab übernommen')};
 }
+
+
+/* ================= Installationshöhen (Standard je Symbol, in mm gespeichert, in cm angezeigt) ================= */
+const HDEF0=(()=>{const d={};const set=(v,...k)=>k.forEach(x=>d[x]=v);
+ set(300,'sd','sdS','sdB','sdU','sd10','sdUSB','sdSU','sdKD','sdL','sdUe','sdN','tv','td');set(1100,'sdC16','sdC32');set(1200,'ev','evD');
+ set(1000,'sw','sw2','swS','swW','swWS','swK','swC','swT','swTS','swTW','swTL','swTZ','swZ','swSl','dim','dimT','swZt','ro','roS','roZT','roZS','dz','knx1','knx2','knx3','knx4','knx');
+ set(1500,'kth','th','kdi','vs');set(1800,'wl');set(2200,'le','kl','ac');set(600,'bett_sd');set(700,'bett_sw');return d})();
+const HXN={bett_sd:'Steckdose am Bett',bett_sw:'Schalter am Bett'};
+function hTab(){return {...HDEF0,...(FIRMA.hdef||{}),...(P?.hdef||{})}}
+function hDef(k){const v=hTab()[k];return v==null||v===''?null:+v}
+function heightsDlg(){
+ if(!P)return;const T={...HDEF0,...hTab()};const keys=new Set();
+ const rows=GROUPS.map(([g,l])=>{const ks=[];for(const e of l){const k=e[1]?.hk||e[0];if(e[0]==='tx'||keys.has(k))continue;keys.add(k);ks.push([k,e[0],HXN[k]||SYM[e[0]].n])}return [g,ks]});
+ openDlg('Installationshöhen',`<p class="hint">Höhe ab Fertigfußboden in <b>cm</b>. Gilt für jedes neu gesetzte Symbol. Leer = ohne Höhe (z. B. Deckenleuchte). Einzelne Symbole kannst du im Symbolfeld trotzdem anders eintragen.</p>
+ ${rows.map(([g,ks],gi)=>`<fieldset><legend>${esc(g)}</legend><div class="row" style="margin:0 0 6px;align-items:center"><span class="hint" style="margin:0">Alle in dieser Gruppe:</span><input data-ga="${gi}" type="number" inputmode="decimal" style="width:90px;flex:none" placeholder="cm"><button data-gb="${gi}" style="flex:none">setzen</button></div>
+  <div class="htg">${ks.map(([k,t,n])=>`<label class="htr"><span class="ic">${icon(t)}</span><span class="htn">${esc(n)}</span><input data-hk="${k}" data-g="${gi}" type="number" inputmode="decimal" value="${T[k]!=null&&T[k]!==''?T[k]/10:''}" aria-label="Höhe ${esc(n)} in cm"></label>`).join('')}</div></fieldset>`).join('')}
+ <label class="chk"><input type="checkbox" id="hFi"> Als Standard für neue Projekte speichern (für alle in der Firma)</label>
+ <fieldset><legend>Vorhandene Symbole</legend><label class="chk" style="margin-top:0"><input type="radio" name="hAp" value="0" checked> nicht ändern</label><label class="chk"><input type="radio" name="hAp" value="1"> nur Symbole ohne Höhe ergänzen</label><label class="chk"><input type="radio" name="hAp" value="2"> alle auf diese Standardhöhen setzen (eigene Höhen gehen verloren)</label></fieldset>
+ <div class="row"><button id="hRs">Werkseinstellung</button><button class="pri" id="hOk">Übernehmen</button></div>`);
+ fitIcons($('dB'));
+ $('dB').querySelectorAll('[data-gb]').forEach(b=>b.onclick=()=>{const v=$('dB').querySelector(`[data-ga="${b.dataset.gb}"]`).value;$('dB').querySelectorAll(`[data-hk][data-g="${b.dataset.gb}"]`).forEach(i=>i.value=v)});
+ $('hRs').onclick=()=>$('dB').querySelectorAll('[data-hk]').forEach(i=>{const v=HDEF0[i.dataset.hk];i.value=v!=null?v/10:''});
+ $('hOk').onclick=async()=>{const t={};$('dB').querySelectorAll('[data-hk]').forEach(i=>{const v=parseFloat(String(i.value).replace(',','.'));t[i.dataset.hk]=v>=0?Math.round(v*10):null});
+  const ap=+$('dB').querySelector('[name="hAp"]:checked').value;snap();P.hdef=t;let n=0;
+  if(ap)for(const it of P.items){if(it.t==='tx')continue;const k=it.hk||it.t;if(!(k in t))continue;if(ap===2||it.h==null){if(it.h!==t[k]){it.h=t[k];n++}}}
+  if($('hFi').checked){FIRMA.hdef=t;try{await saveFirma()}catch(e){toast('Firmen-Standard nicht gespeichert: '+(e?.message||e),5000)}}
+  dlg.close();render();panel();changed();toast(`Installationshöhen gespeichert${n?' · '+n+' Symbole angepasst':''}`)};
+}
+$('bHt').onclick=heightsDlg;
 
 /* ================= Liste / Legende ================= */
 function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': '+knxBrand(i.m)+' '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
@@ -1879,7 +1911,7 @@ $('qeDxf').onclick=async()=>{try{await save(fname('x').slice(0,-2)+' Verteiler.d
 const menu=$('menu');
 function closeMenu(){menu.classList.remove('open');$('bMore').setAttribute('aria-expanded','false')}
 $('bMore').onclick=e=>{e.stopPropagation();if(menu.classList.contains('open')){closeMenu();return}
- const ids=['bRedo','bPen','bMeas','bList','bNote','bRoom','bQe','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
+ const ids=['bRedo','bPen','bMeas','bList','bNote','bRoom','bQe','bHt','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
  menu.innerHTML=ids.map(id=>{const b=$(id);return `<button role="menuitem" data-m="${id}" class="${b.classList.contains('on')?'on':''}">${b.querySelector('svg').outerHTML}<span>${esc(b.title.split(':')[0])}</span></button>`}).join('');
  menu.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{closeMenu();$(x.dataset.m).click()});
  menu.classList.add('open');$('bMore').setAttribute('aria-expanded','true')};
