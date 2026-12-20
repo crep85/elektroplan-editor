@@ -59,12 +59,12 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
 #menu button{display:flex;align-items:center;gap:12px;border:0;justify-content:flex-start;min-height:48px;font-size:16px;background:transparent}
 #menu button.on{background:var(--em);color:#fff}
 #menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-@media (max-width:760px){header .sec{display:none}#bMore{display:flex}header button{padding:0;width:42px;justify-content:center}header{gap:3px;padding-left:6px;padding-right:6px}header h1{font-size:16px}#st{font-size:12px}header .tt{padding:0 4px}}
+@media (max-width:820px){header .sec{display:none}#bMore{display:flex}header button{padding:0;width:42px;justify-content:center}header{gap:3px;padding-left:6px;padding-right:6px}header h1{font-size:16px}#st{font-size:12px}header .tt{padding:0 4px}}
 @media (max-width:400px){header .sec2{display:none}}
 @media (max-width:1100px),(orientation:portrait){header .hlogo{height:32px;max-width:78px;padding:2px 4px}#bProj span{display:none}#bProj{padding:0 10px}}
-@media (max-width:760px){header .tt{min-width:0}}
+@media (max-width:820px){header .tt{min-width:0}}
 @media (max-width:640px){header .hlogo{height:30px;max-width:62px;padding:2px 3px}}
-@media (max-width:960px) and (min-width:761px){header button{padding:0;width:42px;justify-content:center}header{gap:3px}header .tt{min-width:0}}
+@media (max-width:1060px) and (min-width:821px){header button{padding:0;width:42px;justify-content:center}header{gap:3px}header .tt{min-width:0}}
 @media (max-height:500px) and (orientation:landscape){header{padding-top:3px;padding-bottom:3px}header button{min-height:40px}header h1{font-size:16px}#st{display:none}}
 #st{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
@@ -80,6 +80,7 @@ header h1{font-size:18px;font-weight:800;margin:0;white-space:nowrap;overflow:hi
   <button id="bNote" class="sec" title="Notizblatt A4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Notizblatt</span></button>
   <button id="bRoom" class="sec" title="Räume und Standard-Installation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span>Räume</span></button>
   <button id="bQe" class="sec" title="Verteilerplan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8v4m4-4v4m4-4v4M7 16h10"/></svg><span>Verteiler</span></button>
+  <button id="bCk" class="sec" title="Stromkreise zuordnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Kreise</span></button>
   <button id="bHt" class="sec" title="Installationshöhen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 6l3-3 3 3M4 18l3 3 3-3"/><path d="M14 4h6M14 8h3M14 12h6M14 16h3M14 20h6"/></svg><span>Höhen</span></button>
   <button id="bSet" class="sec" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Einstellungen</span></button>
   <button id="bMore" title="Weitere Funktionen" aria-label="Weitere Funktionen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg></button>
@@ -614,7 +615,7 @@ function itemSVG(it,opt={}){
   return `<g data-id="${esc(it.id)}"><circle cx="${it.x}" cy="${it.y}" r="${14*s}" fill="transparent"/><text x="${it.x}" y="${it.y}" font-size="${fs*1.25}" text-anchor="middle" dominant-baseline="central" fill="#111" font-weight="700" font-family="Arial,sans-serif" transform="rotate(${it.r||0} ${it.x} ${it.y})">${esc(it.lab||'Text')}</text>${sel===it.id&&!opt.clean?`<circle cx="${it.x}" cy="${it.y}" r="${16*s}" fill="none" stroke="#ff8a00" stroke-width="${2/view.z}" stroke-dasharray="${6/view.z} ${4/view.z}"/>`:''}</g>`;
  }
  const c=col(it.t),lp=labelPos(it);
- let h=`<g data-id="${esc(it.id)}"><g transform="translate(${it.x} ${it.y}) rotate(${it.r||0}) scale(${s})">${opt.clean?'':'<circle r="14" fill="transparent"/>'}${symInner(it.t)}</g>`;
+ let h=`<g data-id="${esc(it.id)}">${ckRing(it,s,opt)}<g transform="translate(${it.x} ${it.y}) rotate(${it.r||0}) scale(${s})">${opt.clean?'':'<circle r="14" fill="transparent"/>'}${symInner(it.t)}</g>`;
  if(it.n>1)h+=`<text x="${lp.nx}" y="${lp.ny}" font-size="${fs*1.15}" fill="${c}" font-weight="800" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif">${it.n}</text>`;
  const lab=[it.lab,(P.showH!==false&&it.h)?'h'+Math.round(it.h/10):''].filter(Boolean).join(' ');
  if(lab)h+=`<text x="${lp.lx}" y="${lp.ly}" font-size="${fs}" fill="${c}" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${fs*0.22}">${esc(lab)}</text>`;
@@ -627,6 +628,7 @@ function render(){
  if(!P)return;
  const ov=$('ov');
  let h=roomsSVG()+P.items.map(it=>itemSVG(it)).join('');
+ if(ckDrag?.mv){const x=Math.min(ckDrag.sx,ckDrag.ex),y=Math.min(ckDrag.sy,ckDrag.ey),c=ckCur()?.col||'#888';h+=`<rect x="${x}" y="${y}" width="${Math.abs(ckDrag.ex-ckDrag.sx)}" height="${Math.abs(ckDrag.ey-ckDrag.sy)}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="${2/view.z}" stroke-dasharray="${6/view.z} ${4/view.z}"/>`}
  if(pts.length){
   const sw=2.5/view.z;
   h+=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${6/view.z}" fill="#ff8a00"/>`).join('');
@@ -672,8 +674,9 @@ function setMode(m,t){
  else if(m==='measure'){$('bTxt').textContent='Messen: zwei Punkte antippen';b.style.display='flex'}
  else if(m==='cal'){$('bTxt').textContent='Maßstab: Anfang und Ende einer bekannten Strecke antippen';b.style.display='flex'}
  else if(m==='room'){$('bTxt').textContent='Raum aufziehen: an der Ecke mit der Tür beginnen';b.style.display='flex'}
+ else if(m==='ck'){ckBanner();b.style.display='flex'}
  else b.style.display='none';
- $('bMeas').classList.toggle('on',m==='measure');
+ $('bMeas').classList.toggle('on',m==='measure');$('bCk').classList.toggle('on',m==='ck');if(m!=='ck')$('bTxt').style.cssText='';
  markPal();
  render();
 }
@@ -738,6 +741,7 @@ stage.addEventListener('pointerdown',e=>{
   drag={id:it.id,sx:w.x,sy:w.y,ox:it.x,oy:it.y,moved:true,snapped:true};return;
  }
  if(mode==='room'&&canEdit){roomDrag={sx:w.x,sy:w.y,ex:w.x,ey:w.y};render();return}
+ if(mode==='ck'&&canEdit){if(g&&item(g.dataset.id)){ckToggle(item(g.dataset.id));return}ckDrag={sx:w.x,sy:w.y,ex:w.x,ey:w.y,cx:e.clientX,cy:e.clientY};return}
  if((mode==='measure'||mode==='cal')&&canEdit){
   if(pts.length>=2)pts=[];pts.push(w);render();
   if(mode==='cal'&&pts.length===2)calDialog();
@@ -754,6 +758,7 @@ stage.addEventListener('pointermove',e=>{
   const wx=(pinch.mx-r.left-pinch.v.x)/pinch.v.z,wy=(pinch.my-r.top-pinch.v.y)/pinch.v.z;
   view={z,x:mx-r.left-wx*z,y:my-r.top-wy*z};fitted=false;applyView();return}
  if(roomDrag){const w=toWorld(e.clientX,e.clientY);roomDrag.ex=w.x;roomDrag.ey=w.y;render();return}
+ if(ckDrag){const w=toWorld(e.clientX,e.clientY);ckDrag.ex=w.x;ckDrag.ey=w.y;ckDrag.mv=ckDrag.mv||Math.hypot(e.clientX-ckDrag.cx,e.clientY-ckDrag.cy)>8;render();return}
  if(drag){const w=toWorld(e.clientX,e.clientY);const it=item(drag.id);if(!it)return;
   const dx=w.x-drag.sx,dy=w.y-drag.sy;
   if(!drag.moved&&Math.hypot(dx,dy)*view.z<4)return;
@@ -765,6 +770,7 @@ function up(e){
  if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(pinch){if(ptrs.size<2){pinch=null;render()}return}
  if(roomDrag){const r=roomDrag;roomDrag=null;render();if(Math.abs(r.ex-r.sx)*view.z>25&&Math.abs(r.ey-r.sy)*view.z>25)roomTypeDlg(r);return}
+ if(ckDrag){const r=ckDrag;ckDrag=null;if(r.mv)ckRect(r);else render();return}
  if(drag){if(drag.moved)changed();drag=null}
  if(pan){if(!pan.moved&&mode==='select'&&sel){sel=null;panel();render()}pan=null}
 }
@@ -800,6 +806,7 @@ function panel(){
  <div><label for="pL">${it.t==='tx'?'Text':'Beschriftung'}</label><input id="pL" value="${esc(it.lab||'')}" autocomplete="off" placeholder="${it.t==='tx'?'Text':it.t==='pt'?'z. B. PT1':'z. B. 1, 2b, ext, L3'}"></div>
  ${KNXM[it.t]?`<div class="full"><label for="pMd">KNX-Gerät (MDT, Gira, Berker, Hager)</label><select id="pMd"><option value="">offen (noch nicht gewählt)</option>${knxOpts(it.t,it.m)}</select></div>`:''}
  ${it.t==='pt'?`<div class="full"><div class="chips">${Array.from({length:12},(_,k)=>'PT'+(k+1)).map(v=>`<button data-pt="${v}"${String(it.lab||'').replace(/\s+/g,'').toUpperCase()===v?' class="on"':''}>${v}</button>`).join('')}</div></div>`:''}
+ ${ckPwr(it)||it.ck?`<div class="full"><label for="pCk">Stromkreis</label><select id="pCk">${ckOpts(it.ck)}</select></div>`:''}
  <div><label for="pH">Höhe ab FFB (cm)</label><input id="pH" type="number" inputmode="decimal" value="${it.h!=null?it.h/10:''}" placeholder="z. B. 105"></div>
  <div class="full"><div class="chips">${HP.map(v=>`<button data-h="${v}"${+it.h===v?' class="on"':''}>${v/10}</button>`).join('')}<button data-h="">ohne</button><button data-hs="1" title="Standardhöhe aus „Höhen“">Standard${hDef(it.hk||it.t)!=null?' '+hDef(it.hk||it.t)/10:''}</button></div></div>
  <div class="full"><label for="pO">Notiz (vor Ort mit Kunde)</label><textarea id="pO" rows="2" placeholder="z. B. Kunde wünscht 2-fach, Höhe 1,10 m">${esc(it.note||'')}</textarea></div>
@@ -822,6 +829,7 @@ function panel(){
  $('pH').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));upd(i=>i.h=v>=0?Math.round(v*10):null);sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',!!x.dataset.h&&+x.dataset.h===item(sel)?.h))};
  const hs=sd.querySelector('[data-hs]');if(hs)hs.onclick=()=>{const d=hDef(it.hk||it.t);upd(i=>i.h=d);$('pH').value=d!=null?d/10:'';sd.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',!!x.dataset.h&&+x.dataset.h===d))};
  $('pO').oninput=e=>upd(i=>i.note=e.target.value);
+ if($('pCk'))$('pCk').onchange=e=>{const v=e.target.value;if(v==='+'){e.target.value=it.ck||'';qeStart();return}upd(i=>{if(v)i.ck=v;else delete i.ck})};
  $('pD').onclick=()=>{const i=item(sel);snap();const c={...i,id:uid(),x:i.x+(P.sym||30),y:i.y};P.items.push(c);sel=c.id;render();panel();changed()};
  $('pDel').onclick=delSel;
  if($('pOk')){$('pOk').onclick=()=>{snap();delete item(sel).imp;render();panel();changed()};$('pOkA').onclick=()=>{snap();P.items.forEach(i=>delete i.imp);render();panel();changed();toast('Alle importierten Symbole als geprüft markiert')}}
@@ -1208,12 +1216,110 @@ function heightsDlg(){
 }
 $('bHt').onclick=heightsDlg;
 
+
+/* ================= Stromkreise: Symbole den Leitungsschutzschaltern im Verteiler zuordnen ================= */
+const CKC=['#e6194b','#2f9e44','#1c64f2','#f08c00','#9c36b5','#0c8599','#d6336c','#8d5524','#5c940d','#364fc7','#c2255c','#087f5b','#e67700','#495057','#7048e8'];
+const VSK={HS:'F',SPD:'F',FI:'F',LS:'F',FILS:'F',SCH:'K',SST:'K',REL:'K',TLA:'K',ZAE:'P',KNXN:'G',KNXA:'A',TRF:'T',SD:'X',SON:'A',MDT:'A',LSK:'Q',NH:'Q',MA:'Q'};
+const CKT=['LS','FILS','LSK','NH','MA'];
+const LIGHTT=['li','wl','le','sw','sw2','swS','swW','swWS','swK','swC','swT','swTS','swTW','swTL','swTZ','swZ','swSl','dim','dimT','swZt','pmK','bm','dz'];
+const NOPWR=['tx','pt','qe','dv','mmv','tr','td','tv','ap','rm','knx','knx1','knx2','knx3','knx4','kth','kpm','kbe','kbe2','kbe4','kbe6','kdi'];
+let ckDrag=null,ckAct=null;
+function ckPwr(it){return !!SYM[it.t]&&!NOPWR.includes(it.t)}
+function ckList(){if(!P?.vs?.rows)return [];const c={},L=[];let n=0;
+ for(const d of P.vs.rows.flat()){const k=VSK[d.t];if(!k)continue;c[k]=(c[k]||0)+1;if(!CKT.includes(d.t))continue;
+  L.push({id:d.id,ref:'F'===k?'F'+c[k]:k+c[k],lbl:d.lbl||'',a:+d.a||0,ch:d.c||'',cab:+d.cab||0,p:d.p||'1N',len:+d.len||0,col:CKC[n%CKC.length],t:d.t});n++}
+ return L}
+const ckOf=it=>it.ck?ckList().find(c=>c.id===it.ck):null;
+function ckCur(){const L=ckList();return L.find(c=>c.id===ckAct)||null}
+function ckName(c){return `${c.ref} ${c.lbl||''} (${c.ch}${c.a} A, ${String(c.cab).replace('.',',')} mm²)`}
+function ckOpts(v){const L=ckList();return `<option value="">– kein Stromkreis –</option>${L.map(c=>`<option value="${esc(c.id)}"${c.id===v?' selected':''}>${esc(ckName(c))}</option>`).join('')}${v&&!L.some(c=>c.id===v)?`<option value="${esc(v)}" selected>(Kreis im Verteiler gelöscht)</option>`:''}${L.length?'':'<option value="+">Zuerst Verteiler anlegen …</option>'}`}
+function ckRing(it,s,opt){if(!(mode==='ck'||P.showCk))return '';const c=ckOf(it);
+ if(c)return `<circle cx="${it.x}" cy="${it.y}" r="${15.5*s}" fill="${c.col}" fill-opacity=".16" stroke="${c.col}" stroke-width="${2.6*s}"/>${opt.clean&&!P.showCk?'':`<text x="${it.x+13*s}" y="${it.y+15*s}" font-size="${7*s}" font-weight="800" fill="${c.col}" font-family="Arial,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="${1.6*s}">${esc(c.ref)}</text>`}`;
+ if(mode==='ck'&&!opt.clean&&ckPwr(it))return `<circle cx="${it.x}" cy="${it.y}" r="${15.5*s}" fill="none" stroke="#868e96" stroke-width="${1.6*s}" stroke-dasharray="${3*s} ${2.5*s}"/>`;return ''}
+function ckStats(){const L=ckList(),st=new Map(L.map(c=>[c.id,{c,sd:0,li:0,ot:0,items:[],warn:[]}]));let open=0;
+ for(const it of P.items){if(!ckPwr(it)&&!it.ck)continue;const e=it.ck&&st.get(it.ck);if(!e){if(ckPwr(it))open++;continue}e.items.push(it);
+  if(isSD(it.t)&&!/^sdC/.test(it.t))e.sd+=it.n||1;else if(LIGHTT.includes(it.t))e.li+=it.n||1;else e.ot+=it.n||1}
+ const mx=P.ckMax||10;
+ for(const e of st.values()){const c=e.c;if(e.sd>mx)e.warn.push(`${e.sd} Steckdosen (Grenze ${mx})`);
+  if(c.a&&c.a<=10&&e.items.some(i=>isSD(i.t)&&!['sd10','sdUSB'].includes(i.t)&&!/^sdC/.test(i.t)))e.warn.push('Steckdosen 16 A an 10-A-Kreis');
+  if(e.items.some(i=>/^sdC/.test(i.t))&&!/^(3|4)/.test(c.p))e.warn.push('CEE 5-polig an einphasigem Kreis');
+  if(c.cab&&c.a&&((c.cab<1.5)||(c.cab<2.5&&c.a>10)||(c.cab<4&&c.a>20)||(c.cab<6&&c.a>25)))e.warn.push(`${String(c.cab).replace('.',',')} mm² zu klein für ${c.a} A`)}
+ return {L,st,open}}
+function ckTable(){const {st,open}=ckStats();return `<table class="lt"><thead><tr><th></th><th>Kreis</th><th>Steckd.</th><th>Licht</th><th>Sonst.</th><th></th></tr></thead><tbody>${[...st.values()].map(e=>`<tr><td><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${e.c.col}"></span></td><td><b>${esc(e.c.ref)}</b> ${esc(e.c.lbl)}<br><small class="hint">${esc(e.c.ch+e.c.a)} A · ${String(e.c.cab).replace('.',',')} mm²</small>${e.warn.map(w=>`<br><small style="color:#c92a2a;font-weight:600">⚠ ${esc(w)}</small>`).join('')}</td><td>${e.sd||''}</td><td>${e.li||''}</td><td>${e.ot||''}</td><td><button data-cka="${esc(e.c.id)}">Zuordnen</button></td></tr>`).join('')}</tbody></table>${open?`<p class="msg">${open} Symbole ohne Stromkreis.</p>`:'<p class="hint">Alle Verbraucher sind einem Stromkreis zugeordnet.</p>'}`}
+function ckDlg(){if(!P)return;const L=ckList();
+ if(!L.length){openDlg('Stromkreise',`<p>Im Projekt gibt es noch keinen Verteiler mit Leitungsschutzschaltern. Lege zuerst den Verteiler an (Vorschlag vom Programm oder selbst zeichnen), dann kannst du hier jedes Symbol einem Automaten zuordnen.</p><div class="row"><button class="pri" id="ckQe">Verteiler anlegen</button></div>`);$('ckQe').onclick=()=>{dlg.close();qeStart()};return}
+ openDlg('Stromkreise',`<p class="hint">Jedes Symbol einem Leitungsschutzschalter aus dem Verteiler zuordnen. Im Plan: Kreis wählen, dann Symbole antippen oder ein Rechteck darüber ziehen. Nochmals antippen entfernt die Zuordnung.</p>
+ <div class="row"><button class="pri" id="ckGo">Im Plan zuordnen</button><button id="ckAu">Automatisch zuordnen</button><button id="ckQ">Verteiler öffnen</button></div>
+ <label class="chk"><input type="checkbox" id="ckSh" ${P.showCk?'checked':''}> Stromkreise immer im Plan und im PDF zeigen (Farbe und Kreisnummer)</label>
+ <label for="ckMx">Höchstens Steckdosen je Kreis (Warnung)</label><input id="ckMx" type="number" min="1" max="40" value="${P.ckMax||10}" style="width:100px">
+ <div id="ckT">${ckTable()}</div>`);
+ const bind=()=>$('dB').querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>{ckAct=b.dataset.cka;dlg.close();setMode('ck')});bind();
+ $('ckGo').onclick=()=>{dlg.close();setMode('ck')};
+ $('ckQ').onclick=()=>{dlg.close();vsOpen({proj:P.vs})};
+ $('ckSh').onchange=e=>{P.showCk=e.target.checked;render();changed()};
+ $('ckMx').oninput=e=>{P.ckMax=Math.max(1,parseInt(e.target.value)||10);changed();$('ckT').innerHTML=ckTable();bind()};
+ $('ckAu').onclick=()=>{const has=P.items.some(i=>i.ck&&ckOf(i));const go=all=>{const n=ckAuto(all);$('ckT').innerHTML=ckTable();bind();render();toast(n+' Symbole zugeordnet. Bitte prüfen.',4000)};
+  if(!has){go(false);return}
+  openDlg('Automatisch zuordnen',`<p>Einige Symbole haben schon einen Stromkreis.</p><div class="row"><button class="pri" id="ckA1">Nur offene zuordnen</button><button id="ckA2" class="warn">Alle neu zuordnen</button></div>`);
+  $('ckA1').onclick=()=>{ckDlg();go(false)};$('ckA2').onclick=()=>{ckDlg();go(true)}};
+}
+function ckBanner(){const L=ckList();if(!ckCur()&&L.length)ckAct=L[0].id;const c=ckCur();
+ $('bTxt').innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c?.col||'#888'};flex:none"></span><select id="ckSel" aria-label="Stromkreis" style="min-height:36px;max-width:min(60vw,420px);color:#111;background:#fff">${L.map(x=>`<option value="${esc(x.id)}"${x.id===ckAct?' selected':''}>${esc(ckName(x))}</option>`).join('')}</select><span class="hint" style="margin:0;color:inherit;opacity:.8">antippen oder Rechteck ziehen</span>`;
+ $('bTxt').style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+ $('ckSel').onchange=e=>{ckAct=e.target.value;ckBanner();render()}}
+function ckToggle(it){const c=ckCur();if(!c)return;snap();if(it.ck===c.id)delete it.ck;else it.ck=c.id;render();changed();
+ const e=ckStats().st.get(c.id);if(e?.warn.length)toast('⚠ '+c.ref+': '+e.warn.join(', '),3500)}
+function ckRect(r){const c=ckCur();if(!c){render();return}const x0=Math.min(r.sx,r.ex),x1=Math.max(r.sx,r.ex),y0=Math.min(r.sy,r.ey),y1=Math.max(r.sy,r.ey);
+ const hit=P.items.filter(i=>ckPwr(i)&&i.x>=x0&&i.x<=x1&&i.y>=y0&&i.y<=y1);if(!hit.length){render();return}snap();hit.forEach(i=>i.ck=c.id);render();changed();
+ const e=ckStats().st.get(c.id);toast(`${hit.length} Symbole → ${c.ref}${e?.warn.length?' · ⚠ '+e.warn.join(', '):''}`,3500)}
+function ckAuto(all){const L=ckList();if(!L.length)return 0;snap();let n=0;const sock=[];
+ const zone=it=>{const r=roomOf(it);const z=r?RTZ[r.type]:'';return z==='aussen'?'tag':z};
+ const pick=(re,it)=>{const m=L.filter(c=>re.test(c.lbl));if(!m.length)return null;if(m.length===1)return m[0];const z=zone(it);
+  return m.find(c=>z==='nacht'?/nacht|notte/i.test(c.lbl):z==='tag'?/tag|giorno/i.test(c.lbl):false)||m.find(c=>!/nacht|notte|tag|giorno/i.test(c.lbl))||m[0]};
+ for(const it of P.items){if(!ckPwr(it))continue;if(!all&&it.ck&&ckOf(it))continue;let c=null;const t=it.t,lab=String(it.lab||'');
+  if(LIGHTT.includes(t))c=pick(/licht|luce|illum|beleucht/i,it);
+  else if(t==='sdC16')c=pick(/cee.*16|16.*cee/i,it)||pick(/cee/i,it);
+  else if(t==='sdC32')c=pick(/cee.*32|32.*cee/i,it)||pick(/cee/i,it);
+  else if(t==='ev'||t==='evD')c=pick(/wallbox|ladest|ricarica/i,it);
+  else if(t==='ac')c=pick(/klima|clima/i,it);
+  else if(t==='vmc')c=pick(/lüft|vmc|ventil/i,it);
+  else if(['ro','roS','roZT','roZS','mo'].includes(t))c=pick(/roll|tappar|jalous|beschatt/i,it);
+  else if(['vs','kl','th'].includes(t))c=pick(/schwach|sprech|klingel|citof/i,it);
+  else if(t==='ga'){const w=lab.toLowerCase();c=L.find(x=>w&&x.lbl&&(x.lbl.toLowerCase().includes(w)||w.includes(x.lbl.toLowerCase())))||pick(/gerät|appar/i,it)}
+  else if(isSD(t)){if(lab==='WM')c=pick(/wasch|lavatr/i,it);if(!c&&(lab==='AP'||inType(it,['kueche','kochnische'])))c=pick(/küche|kueche|cucina/i,it);if(!c&&inType(it,['bad']))c=pick(/bad|bagno/i,it);if(!c){sock.push(it);continue}}
+  if(c&&it.ck!==c.id){it.ck=c.id;n++}}
+ // allgemeine Steckdosen: raumweise auffüllen, bis die Grenze je Kreis erreicht ist, dann nächster Kreis derselben Zone
+ const mx=P.ckMax||10,load=new Map();for(const it of P.items)if(it.ck&&isSD(it.t)&&!sock.includes(it))load.set(it.ck,(load.get(it.ck)||0)+(it.n||1));
+ const ri=it=>{const r=roomOf(it);return r?(P.rooms||[]).indexOf(r):999};
+ sock.sort((a,b)=>ri(a)-ri(b)||a.y-b.y||a.x-b.x);
+ for(const it of sock){const z=zone(it);let m=L.filter(c=>/steckd|prese|presa/i.test(c.lbl)&&!/küche|kueche|cucina|bad|bagno|wasch/i.test(c.lbl));const mz=m.filter(c=>z==='nacht'?/nacht|notte/i.test(c.lbl):z==='tag'?/tag|giorno/i.test(c.lbl):false);if(mz.length)m=mz;if(!m.length)continue;
+  const c=m.find(c=>(load.get(c.id)||0)+(it.n||1)<=mx)||m.reduce((a,c)=>(load.get(c.id)||0)<(load.get(a.id)||0)?c:a);load.set(c.id,(load.get(c.id)||0)+(it.n||1));if(it.ck!==c.id){it.ck=c.id;n++}}
+ render();changed();return n}
+function ckPDF(doc){const {st,open}=ckStats();if(!st.size||![...st.values()].some(e=>e.items.length))return;
+ doc.addPage('a3','landscape');doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Stromkreise – ${P.name||''}`,15,18);
+ let y=30;doc.setFontSize(9);const H=['Kreis','Bezeichnung','Schutz','Querschnitt','Steckd.','Licht','Sonst.','Räume / Hinweise'],X=[15,32,110,135,162,180,196,214];H.forEach((h,i)=>doc.text(h,X[i],y));y+=6;doc.setFont('helvetica','normal');
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ for(const e of st.values()){if(y>285){doc.addPage('a3','landscape');y=20}const c=e.c;doc.setFillColor(...hex(c.col));doc.circle(17,y-1.2,1.8,'F');doc.setTextColor(0);
+  const rooms=[...new Set(e.items.map(i=>{const r=roomOf(i);return r?(r.name||RTN[r.type].split(' (')[0]):''}).filter(Boolean))].join(', ');
+  const fx=t=>String(t).replace(/²/g,'2').replace(/[–—]/g,'-');
+  doc.text(c.ref,21,y);doc.text(fx(doc.splitTextToSize(c.lbl||'',75)[0]||''),32,y);doc.text(`${c.ch}${c.a} A`,110,y);doc.text(`${String(c.cab).replace('.',',')} mm2`,135,y);doc.text(String(e.sd||''),162,y);doc.text(String(e.li||''),180,y);doc.text(String(e.ot||''),196,y);
+  const note=fx([rooms,...e.warn.map(w=>'! '+w)].filter(Boolean).join(' | '));const ln=doc.splitTextToSize(note,190);doc.text(ln,214,y);y+=Math.max(6.5,ln.length*4+2.5)}
+ if(open){doc.setTextColor(200,30,30);doc.text(`${open} Symbole ohne Stromkreis.`,15,y+4)}doc.setTextColor(0)}
+function ckXLSX(wb){const {st}=ckStats();if(!st.size)return;const w=wb.addWorksheet('Stromkreise');
+ w.columns=[{header:'Kreis',width:8},{header:'Bezeichnung',width:30},{header:'Schutz',width:10},{header:'Querschnitt mm²',width:15},{header:'Steckdosen',width:11},{header:'Licht',width:8},{header:'Sonstige',width:10},{header:'Räume',width:34},{header:'Hinweise',width:40}];
+ w.getRow(1).font={bold:true};
+ for(const e of st.values()){const c=e.c;const rooms=[...new Set(e.items.map(i=>{const r=roomOf(i);return r?(r.name||RTN[r.type].split(' (')[0]):''}).filter(Boolean))].join(', ');
+  const r=w.addRow([c.ref,c.lbl,`${c.ch}${c.a} A`,c.cab,e.sd,e.li,e.ot,rooms,e.warn.join('; ')]);r.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c.col.slice(1).toUpperCase()}};r.getCell(1).font={bold:true,color:{argb:'FFFFFFFF'}}}}
+$('bCk').onclick=()=>{if(mode==='ck'){setMode('select');return}ckDlg()};
+
 /* ================= Liste / Legende ================= */
 function counts(){const c={};for(const i of P.items){if(i.t==='tx')continue;let k=i.t,name=SYM[i.t].n;if(i.t==='pt'){const g=String(i.lab||'').replace(/\s+/g,'').toUpperCase()||'ohne Größe';k='pt|'+g;name='Abzweigdose '+g}else if(KNXM[i.t]&&i.m){k=i.t+'|'+i.m;name=SYM[i.t].n+': '+knxBrand(i.m)+' '+i.m+' '+knxName(i.m)}c[k]=c[k]||{t:i.t,name,items:0,n:0};c[k].items++;c[k].n+=(i.t==='pt'?1:(i.n||1))}
  const e=Object.entries(c).sort((a,b)=>a[1].t===b[1].t&&a[1].t==='pt'?(parseInt(a[0].slice(5))||99)-(parseInt(b[0].slice(5))||99):0);return Object.fromEntries(e)}
 $('bList').onclick=()=>{if(!P)return;const c=counts();const notes=P.items.filter(i=>i.note);
  openDlg('Stückliste & Notizen',`<table class="lt"><thead><tr><th></th><th>Symbol</th><th>Stellen</th><th>Stück</th></tr></thead><tbody>${Object.entries(c).map(([t,v])=>`<tr><td>${icon(v.t)}</td><td>${esc(v.name)}</td><td>${v.items}</td><td>${v.n}</td></tr>`).join('')}</tbody></table>
+ ${ckList().length?`<h4>Stromkreise</h4>${ckTable()}`:''}
  <h4>Notizen (${notes.length})</h4>${notes.length?notes.map(i=>`<div class="pl"><div><b>${esc(SYM[i.t].n)} ${esc(i.lab||'')}</b><small>${esc(i.note)}</small></div><span class="pb"><button data-g="${esc(i.id)}">Zeigen</button></span></div>`).join(''):'<p class="hint">Keine Notizen.</p>'}`);
+ $('dB').querySelectorAll('[data-cka]').forEach(b=>b.onclick=()=>{ckAct=b.dataset.cka;dlg.close();setMode('ck')});
  $('dB').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{dlg.close();const i=item(b.dataset.g);const r=stage.getBoundingClientRect();view.z=Math.max(view.z,1);view.x=r.width/2-i.x*view.z;view.y=r.height/2-i.y*view.z;applyView();setSel(i.id)});
 };
 $('bFit').onclick=fit;
@@ -1307,10 +1413,11 @@ async function exportPDF(){
  // Seite 2
  if(noted.length||Object.keys(c).length){doc.addPage('a3','landscape');doc.setTextColor(0);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(`Stückliste und Notizen – ${P.name||''}`,15,18);
   let yy=30;doc.setFontSize(9);doc.text('Symbol',15,yy);doc.text('Stellen',110,yy);doc.text('Stück',140,yy);yy+=6;doc.setFont('helvetica','normal');
-  for(const [t,v] of Object.entries(c)){pdfSym(doc,v.t,19,yy-1,0.3,0);doc.setTextColor(0);doc.text(v.name,27,yy);doc.text(String(v.items),110,yy);doc.text(String(v.n),140,yy);yy+=7.5}
+  for(const [t,v] of Object.entries(c)){if(yy>287){doc.addPage('a3','landscape');yy=20}pdfSym(doc,v.t,19,yy-1,0.3,0);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(doc.splitTextToSize(v.name,80)[0],27,yy);doc.text(String(v.items),110,yy);doc.text(String(v.n),140,yy);yy+=7.5}
   let ny=30;doc.setFont('helvetica','bold');doc.text('Notizen',200,ny);ny+=6;doc.setFont('helvetica','normal');
   noted.forEach((it,i)=>{const ln=doc.splitTextToSize(`${i+1}. ${SYM[it.t].n} ${it.lab||''}${it.h?' (h '+it.h+' mm)':''}: ${it.note}`,200);if(ny+ln.length*4>285){doc.addPage('a3','landscape');ny=20}doc.text(ln,200,ny);ny+=ln.length*4+1.5})}
  if(P.vs)await vsPDFPage(doc);else if(P.qe?.devs?.length)await vsPDFPage(doc,P.qe);
+ ckPDF(doc);
  if(NB.pid!==P.id)await nbLoad();
  if(NB.pages.some(p=>p.s.length)){if(!nbLogo)nbLogo=await loadImg(logoSrc()).catch(()=>null);pdfNotes(doc,false)}
  await save(fname('pdf'),doc.output('blob'));
@@ -1652,7 +1759,8 @@ function qePropose(){
  const C=[];const add=(label,In,cs,o={})=>C.push(qeDev('mcb',{label,In,cs,...o}));
  for(const z of zones){const zn=z==='alle'?'':z==='tag'?' Tag':' Nacht';
   if(has(i=>['li','wl','le','sw','sw2','swS','swW','swWS','swK','swC','swT','swTS','swTW','swTL','swTZ','swZ','swSl','dim','dimT','swZt','pmK','dz'].includes(i.t)&&zoneOf(i)===z))add('Licht'+zn,10,1.5,{zone:z});
-  if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&!['AP','WM'].includes(i.lab)&&!inType(i,['kueche','kochnische','bad'])&&zoneOf(i)===z))add('Steckdosen'+zn,16,2.5,{zone:z});
+  {const nS=P.items.filter(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&!['AP','WM'].includes(i.lab)&&!inType(i,['kueche','kochnische','bad'])&&zoneOf(i)===z).reduce((a,i)=>a+(i.n||1),0);
+   const k=Math.ceil(nS/(P.ckMax||10));for(let j=1;j<=k;j++)add('Steckdosen'+zn+(k>1?' '+j:''),16,2.5,{zone:z})}
  }
  if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&(i.lab==='AP'||inType(i,['kueche','kochnische']))))add('Steckdosen Küche',16,2.5,{zone:'tag'});
  if(has(i=>isSD(i.t)&&!/^sdC/.test(i.t)&&inType(i,['bad'])&&i.lab!=='WM'))add('Steckdosen Bad',16,2.5,{zone:'nacht'});
@@ -1896,6 +2004,7 @@ async function exportXLSX(){
  const w2=wb.addWorksheet('Summe je Position');w2.columns=[{header:'Bezeichnung',width:46},{header:'Menge',width:10}];w2.getRow(1).font={bold:true};
  const all=new Map();for(const g of groups.values())for(const e of g.values())all.set(e.name,(all.get(e.name)||0)+e.n);
  [...all].sort((a,b)=>a[0].localeCompare(b[0],'de')).forEach(([n,m])=>w2.addRow([n,m]));
+ ckXLSX(wb);
  const buf=await wb.xlsx.writeBuffer();
  await save(fname('x').slice(0,-2)+' Angebot.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
@@ -1911,7 +2020,7 @@ $('qeDxf').onclick=async()=>{try{await save(fname('x').slice(0,-2)+' Verteiler.d
 const menu=$('menu');
 function closeMenu(){menu.classList.remove('open');$('bMore').setAttribute('aria-expanded','false')}
 $('bMore').onclick=e=>{e.stopPropagation();if(menu.classList.contains('open')){closeMenu();return}
- const ids=['bRedo','bPen','bMeas','bList','bNote','bRoom','bQe','bHt','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
+ const ids=['bRedo','bPen','bMeas','bList','bNote','bRoom','bQe','bCk','bHt','bSet'].filter(id=>getComputedStyle($(id)).display==='none');
  menu.innerHTML=ids.map(id=>{const b=$(id);return `<button role="menuitem" data-m="${id}" class="${b.classList.contains('on')?'on':''}">${b.querySelector('svg').outerHTML}<span>${esc(b.title.split(':')[0])}</span></button>`}).join('');
  menu.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{closeMenu();$(x.dataset.m).click()});
  menu.classList.add('open');$('bMore').setAttribute('aria-expanded','true')};
